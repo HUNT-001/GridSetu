@@ -1,0 +1,14 @@
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+.git
+.github
+.cache
+.env
+*.zip
+outputs
+docs
+tests
+web/dist
+web/dist-demo
+web/src/snapshot.gen.json

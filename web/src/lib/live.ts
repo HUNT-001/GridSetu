@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { IS_DEMO } from "./api";
+import { IS_DEMO, apiUrl } from "./api";
 import { queryClient } from "./queries";
 import { useUI } from "./store";
 
@@ -27,7 +27,7 @@ export const useLive = create<LiveState>((set, get) => ({
     const runs = queryClient.getQueryData<{ reference: string }>(["runs"]);
     const run = ui.runId ?? runs?.reference ?? "";
     const qs = new URLSearchParams({ run, week: ui.week, start: String(Math.floor(ui.step)), speed: String(ui.speed) });
-    es = new EventSource(`/api/v1/live/stream?${qs}`);
+    es = new EventSource(apiUrl(`/live/stream?${qs}`));
     set({ on: true, error: null, messages: 0 });
     es.onmessage = (e) => {
       const ev = JSON.parse(e.data);

@@ -1,0 +1,47 @@
+# Test, then publish the live demo to a Hugging Face Space on every push to main.
+# Repository settings > Secrets and variables > Actions:
+#   secret   HF_TOKEN   Hugging Face token with write access
+#   variable HF_SPACE   <hf-username>/gridsetu
+#   secrets  GROQ_API_KEY / GEMINI_API_KEY / ANTHROPIC_API_KEY ... (optional, copied to the Space)
+name: Deploy live demo
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "config/**", "data/**", "web/**", "Dockerfile", "deploy/**", "requirements.txt"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: deploy/requirements.lock }
+      - run: pip install -r deploy/requirements.lock pytest
+      - run: pytest -q
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: web
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: ${{ vars.HF_SPACE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install huggingface_hub
+      - run: python deploy/push_space.py "${{ vars.HF_SPACE }}" --secrets
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

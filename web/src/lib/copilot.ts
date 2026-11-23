@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { navigate } from "wouter/use-browser-location";
-import { IS_DEMO } from "./api";
+import { IS_DEMO, apiUrl } from "./api";
 import { queryClient } from "./queries";
 import { useUI } from "./store";
 
@@ -91,7 +91,7 @@ export const useCopilot = create<CopilotState>((set, get) => ({
     let raf = 0;
     const flush = () => { raf = 0; if (pending) { const p = pending; pending = ""; patch((m) => ({ ...m, content: m.content + p })); } };
     try {
-      const res = await fetch("/api/v1/copilot/chat", {
+      const res = await fetch(apiUrl("/copilot/chat"), {
         method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history, context: {
           run_id: ui.runId ?? runs?.reference ?? null, week: ui.week, step: Math.floor(ui.step),

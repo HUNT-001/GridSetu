@@ -47,6 +47,43 @@ WEB_DIST = Path(os.environ.get("GRIDSETU_WEB", ROOT / "web" / "dist"))
 RESOURCES = {"meta", "summary", "wams", "city", "feeder", "households", "island", "network", "fleet", "uc", "map"}
 WEEKLY = {"city", "feeder", "households", "island", "network", "fleet", "uc"}
 DEFAULT_SEEDS = int(os.environ.get("GRIDSETU_SEEDS", "3"))
+# Public-demo guardrails (0 = no limit, the default for a local install)
+MAX_QUEUE = int(os.environ.get("GRIDSETU_MAX_QUEUE", "0"))          # scenario runs waiting or running
+CHAT_PER_HOUR = int(os.environ.get("GRIDSETU_CHAT_PER_HOUR", "0"))  # copilot messages per visitor
+TRUST_PROXY = os.environ.get("GRIDSETU_TRUST_PROXY", "0") == "1"   # read the visitor IP from X-Forwarded-For
+
+
+class Busy(RuntimeError):
+    """The simulator queue is full."""
+
+
+class RateLimiter:
+    """Sliding one-hour window per key, in memory (one server process)."""
+
+    def __init__(self, per_hour: int):
+        self.per_hour, self.hits, self.lock = per_hour, {}, threading.Lock()
+
+    def check(self, key: str) -> float:
+        """Record a hit; return 0 if allowed, else seconds until the next slot frees up."""
+        if self.per_hour <= 0:
+            return 0.0
+        now = time.time()
+        with self.lock:
+            q = [t for t in self.hits.get(key, ()) if now - t < 3600]
+            if len(q) >= self.per_hour:
+                self.hits[key] = q
+                return 3600 - (now - q[0])
+            q.append(now)
+            self.hits[key] = q
+            if len(self.hits) > 5000:                      # drop idle visitors
+                self.hits = {k: v for k, v in self.hits.items() if v and now - v[-1] < 3600}
+            return 0.0
+
+
+def client_key(request: Request) -> str:
+    if TRUST_PROXY and (fwd := request.headers.get("x-forwarded-for")):
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
 
 
 @dataclass
@@ -71,8 +108,8 @@ class RunRecord:
 
 
 class RunStore:
-    def __init__(self, root: Path):
-        self.root = root
+    def __init__(self, root: Path, max_queue: int = 0):
+        self.root, self.max_queue = root, max_queue
         self.root.mkdir(parents=True, exist_ok=True)
         self.runs: dict[str, RunRecord] = {}
         self.lock = threading.Lock()
@@ -95,6 +132,10 @@ class RunStore:
             rec = self.runs.get(rid)
             if rec and rec.status in ("queued", "running", "ready"):
                 return rec
+            if overrides and self.max_queue:               # reference runs are never refused
+                pending = sum(r.status in ("queued", "running") for r in self.runs.values())
+                if pending >= self.max_queue:
+                    raise Busy(f"The simulator is busy with {pending} scenarios. Try again in a minute or two.")
             rec = RunRecord(rid, label, seeds, overrides, knobs or {})
             self.runs[rid] = rec
         self.pool.submit(self._execute, rec)
@@ -137,7 +178,8 @@ class RunStore:
         return blob
 
 
-store = RunStore(CACHE)
+store = RunStore(CACHE, MAX_QUEUE)
+chat_limiter = RateLimiter(CHAT_PER_HOUR)
 REFERENCE_ID = run_id_for({}, DEFAULT_SEEDS)
 # Lab runs use one seed, so they are compared against a one-seed reference (same weather and
 # load draws); otherwise seed-to-seed noise would show up as a scenario effect.
@@ -164,8 +206,10 @@ def _startup():
 
 @app.get("/api/v1/health")
 def health():
+    ref = store.runs.get(REFERENCE_ID)
     return j({"ok": True, "engine": ENGINE_VERSION, "reference_run": REFERENCE_ID,
-              "runs": len(store.runs)})
+              "reference_status": ref.status if ref else "missing", "runs": len(store.runs),
+              "limits": {"max_queue": MAX_QUEUE, "chat_per_hour": CHAT_PER_HOUR}})
 
 
 @app.get("/api/v1/runs")
@@ -182,7 +226,10 @@ class LabRequest(BaseModel):
 @app.post("/api/v1/runs", status_code=202)
 def create_run(req: LabRequest):
     overrides = knobs_to_overrides(req.knobs)
-    rec = store.submit(overrides, req.label[:60] or "Lab scenario", seeds=1, knobs=req.knobs)
+    try:
+        rec = store.submit(overrides, req.label[:60] or "Lab scenario", seeds=1, knobs=req.knobs)
+    except Busy as e:
+        raise HTTPException(429, str(e), headers={"Retry-After": "60"}) from None
     return j(rec.public(), status=202)
 
 
@@ -329,6 +376,10 @@ def copilot_status():
 
 @app.post("/api/v1/copilot/chat")
 async def copilot_chat(req: ChatRequest, request: Request):
+    wait = chat_limiter.check(client_key(request))
+    if wait:
+        raise HTTPException(429, f"This demo allows {CHAT_PER_HOUR} copilot messages per hour per visitor. "
+                                 f"Try again in {max(1, round(wait / 60))} min.", headers={"Retry-After": str(int(wait))})
     rid = req.context.run_id or REFERENCE_ID
     rec = store.runs.get(rid)
     if not rec or rec.status != "ready":

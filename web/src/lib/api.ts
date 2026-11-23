@@ -1,7 +1,10 @@
 import type { LabKnobs, Reserve, RunRecord } from "./types";
 
 export const IS_DEMO = import.meta.env.MODE === "demo";
-const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "";
+/** Where the API lives. Empty when the dashboard is served by the API itself; set VITE_API_BASE
+ * (for example https://user-gridsetu.hf.space) when the dashboard is hosted elsewhere. */
+const BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "").replace(/\/+$/, "");
+export const apiUrl = (path: string) => `${BASE}/api/v1${path}`;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body?: unknown) { super(message); }
@@ -22,7 +25,7 @@ function loadSnapshot(): Promise<Snapshot> {
 }
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}/api/v1${path}`, init);
+  const res = await fetch(apiUrl(path), init);
   const body = res.headers.get("content-type")?.includes("json") ? await res.json() : await res.text();
   if (!res.ok) {
     const msg = typeof body === "object" && body && "detail" in body ? String((body as { detail: unknown }).detail)
@@ -70,7 +73,7 @@ export const api = {
     if (IS_DEMO) return { items: [] };
     return http("/adms/inbox");
   },
-  progressUrl: (id: string) => `${BASE}/api/v1/runs/${id}/progress`,
+  progressUrl: (id: string) => apiUrl(`/runs/${id}/progress`),
 };
 
 export interface AdmsAck {

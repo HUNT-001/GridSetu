@@ -251,7 +251,10 @@ def run_scenario(ctx: Context, label: str | None = None, battery_kwh: float | No
     name = (label or ", ".join(f"{k}={v}" for k, v in given.items()))[:60]
     if ctx.lab_reference_id and ctx.get_record and not getattr(ctx.get_record(ctx.lab_reference_id), "status", None):
         ctx.submit_run({}, "Reference, 1 seed (lab baseline)", load_scenario_defaults())
-    rec = ctx.submit_run(knobs_to_overrides(knobs), f"Copilot: {name}", knobs)
+    try:
+        rec = ctx.submit_run(knobs_to_overrides(knobs), f"Copilot: {name}", knobs)
+    except RuntimeError as e:          # the public demo caps how many scenarios can queue
+        return {"error": str(e)}
     t0 = time.time()
     last = ""
     while rec.status not in ("ready", "failed") and time.time() - t0 < 240:

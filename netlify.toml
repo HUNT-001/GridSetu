@@ -1,0 +1,19 @@
+# Netlify: hosts the dashboard; the simulator API runs on the Hugging Face Space.
+# Set VITE_API_BASE (Site configuration > Environment variables) to https://<user>-gridsetu.hf.space
+[build]
+  base = "web"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

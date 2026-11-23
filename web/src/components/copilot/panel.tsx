@@ -4,7 +4,7 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/tooltip";
-import { IS_DEMO } from "@/lib/api";
+import { IS_DEMO, apiUrl } from "@/lib/api";
 import { providerLabel, useCopilot, type ChatMsg, type CopilotStatus } from "@/lib/copilot";
 import { useCity } from "@/lib/queries";
 import { useStepInt, useUI } from "@/lib/store";
@@ -35,7 +35,7 @@ export function CopilotButton() {
 function useStatus() {
   return useQuery({
     queryKey: ["copilot-status"], enabled: !IS_DEMO, staleTime: 60_000,
-    queryFn: async (): Promise<CopilotStatus> => (await fetch("/api/v1/copilot/status")).json(),
+    queryFn: async (): Promise<CopilotStatus> => (await fetch(apiUrl("/copilot/status"))).json(),
   });
 }
 

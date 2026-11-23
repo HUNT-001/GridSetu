@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import warnings
 
 
@@ -18,9 +19,11 @@ def main(argv=None):
     r.add_argument("--pf-every", type=int, default=2, help="run AC power flow every N steps")
     r.add_argument("--quiet", action="store_true")
     sv = sub.add_parser("serve", help="start the API (and the built dashboard, if web/dist exists)")
-    sv.add_argument("--host", default="127.0.0.1")
-    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--host", default=os.environ.get("GRIDSETU_HOST", "127.0.0.1"))
+    sv.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     sv.add_argument("--seeds", type=int, default=3, help="seeds for the reference run")
+    wm = sub.add_parser("warm", help="compute the reference runs into the cache (used when building the Docker image)")
+    wm.add_argument("--seeds", type=int, default=int(os.environ.get("GRIDSETU_SEEDS", "3")))
     rp = sub.add_parser("replay", help="publish a finished run as live telemetry to an MQTT broker")
     rp.add_argument("--broker", default="127.0.0.1:1883", help="MQTT broker host:port")
     rp.add_argument("--run", default=None, help="run id (default: the cached reference run)")
@@ -37,11 +40,13 @@ def main(argv=None):
     logging.getLogger("pandapower").setLevel(logging.ERROR)
     logging.getLogger("pyomo").setLevel(logging.ERROR)
     if args.cmd == "serve":
-        import os
         import uvicorn
         os.environ.setdefault("GRIDSETU_SEEDS", str(args.seeds))
         print(f"GridSetu control room on http://{args.host}:{args.port}")
         uvicorn.run("gridsetu.api.app:app", host=args.host, port=args.port, log_level="warning")
+        return
+    if args.cmd == "warm":
+        warm(args.seeds)
         return
     if args.cmd == "fetch-osm":
         from .citymap import DEFAULT_BBOX, OSM_FILE, fetch_osm
@@ -67,6 +72,35 @@ def main(argv=None):
         from .runner import run_all
         run_all(args.out, seeds=args.seeds, config_path=args.config, pf_every=args.pf_every,
                 verbose=not args.quiet)
+
+
+def warm(seeds: int) -> None:
+    """Fill the run cache with the reference runs so a fresh server is ready at once."""
+    import time
+    os.environ["GRIDSETU_SEEDS"] = str(seeds)
+    # Pyomo swaps sys.stdout and file descriptors 1/2 while HiGHS solves in the worker thread, so
+    # progress goes through a private duplicate of the original stdout descriptor.
+    out_fd = os.dup(1)
+
+    def say(msg: str) -> None:
+        os.write(out_fd, (msg + "\n").encode())
+
+    from .api import app as api
+    recs = [api.store.submit({}, "Reference scenario", api.DEFAULT_SEEDS)]
+    if api.LAB_REFERENCE_ID != api.REFERENCE_ID:
+        recs.append(api.store.submit({}, "Reference, 1 seed (lab baseline)", 1))
+    t0, last = time.time(), None
+    while any(r.status not in ("ready", "failed") for r in recs):
+        msg = " | ".join(f"{r.id} {int(r.progress * 100)}% {r.message}" for r in recs)
+        if msg != last:
+            say(f"[{time.time() - t0:5.0f}s] {msg}")
+            last = msg
+        time.sleep(1)
+    api.store.pool.shutdown(wait=True)
+    failed = [r for r in recs if r.status != "ready"]
+    if failed:
+        raise SystemExit("Warm-up failed: " + "; ".join(f"{r.id}: {r.error}" for r in failed))
+    say(f"Cached {len(recs)} reference runs in {time.time() - t0:.0f}s under {api.CACHE}")
 
 
 if __name__ == "__main__":

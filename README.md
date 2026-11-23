@@ -6,12 +6,12 @@
 
 Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliability and renewable intermittency
 
-[Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results) · [City-wide fleet](#city-map-and-fleet)
+[Live demo](https://claude.ai/artifact/212NufWD9xhznBwTKwGAYc) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results) · [City-wide fleet](#city-map-and-fleet)
 
 ![Python](https://img.shields.io/badge/python-3.11-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![React](https://img.shields.io/badge/UI-React%2019-61DAFB)
-![Tests](https://img.shields.io/badge/tests-45%20passing-2DD4BF)
+![Tests](https://img.shields.io/badge/tests-49%20passing-2DD4BF)
 ![Data](https://img.shields.io/badge/data-synthetic%20simulation-F5A623)
 
 ![Power flowing through the simulated city from 13:00 to midnight on the stress day](docs/images/power-flow.gif)
@@ -32,6 +32,7 @@ Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliab
 - [How it works](#how-it-works)
 - [Results](#results)
 - [Run it locally](#run-it-locally)
+- [Deploy a live demo](#deploy-a-live-demo)
 - [Project structure](#project-structure)
 - [Modelling assumptions](#modelling-assumptions)
 - [Limitations](#limitations)
@@ -475,7 +476,7 @@ Feeder results use the linear market so they stay comparable with Phase 1.
 
 ## Run it locally
 
-**Requirements:** Python 3.11, Node 20 or newer. About 2 GB of RAM; no GPU needed.
+**Requirements:** Python 3.11, Node 22 or newer. About 2 GB of RAM; no GPU needed.
 
 ```bash
 git clone https://github.com/HUNT-001/gridsetu.git
@@ -499,7 +500,8 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 |---|---|
 | `python -m gridsetu serve` | API plus built dashboard on port 8000 |
 | `python -m gridsetu run --seeds 3` | Batch study: charts, CSVs and `outputs/summary.txt` |
-| `pytest -q` | 45 tests: physics and safety invariants, unit commitment, the fleet and the map, copilot tools, the Claude and OpenAI-compatible tool loops, offline answers and replay |
+| `pytest -q` | 49 tests: physics and safety invariants, unit commitment, the fleet and the map, copilot tools, the Claude and OpenAI-compatible tool loops, offline answers, replay and the public-demo limits |
+| `python -m gridsetu warm` | Precompute the reference runs into the cache (the Docker build does this) |
 | `python -m gridsetu fetch-osm` | Download real OpenStreetMap streets for the city map (`--bbox south,west,north,east` to choose the area) |
 | `python -m gridsetu replay --broker host:1883` | Publish a run as live telemetry to MQTT |
 | `cd web && npm run dev` | Dashboard with hot reload on port 5173, with the API proxied |
@@ -517,6 +519,23 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 | `GET /api/v1/copilot/status` | Which copilot backend is active |
 | `POST /api/v1/copilot/chat` | Copilot turn as Server-Sent Events: text deltas, tool calls, dashboard actions |
 | `GET /api/v1/live/stream?week=&start=&speed=` | Live telemetry replay as Server-Sent Events |
+
+## Deploy a live demo
+
+The whole control room, including the scenario lab and the copilot, runs from one Docker image on any
+host with at least 1 GB of RAM. The image precomputes the reference simulation, so the demo opens instantly.
+`deploy/push_space.py` publishes it to a Hugging Face Space (Docker Spaces need Hugging Face PRO).
+
+```bash
+pip install huggingface_hub
+export HF_TOKEN=hf_xxxxxxxx                      # write token from huggingface.co/settings/tokens
+python deploy/push_space.py <hf-username>/gridsetu --secrets
+# about 10 minutes later: https://<hf-username>-gridsetu.hf.space
+```
+
+Vercel and Netlify can host the dashboard too (`web/vercel.json`, `netlify.toml`) with `VITE_API_BASE` pointing
+at the Space; they cannot run the simulator themselves. The public image caps queued scenarios at 3 and
+copilot messages at 30 per visitor per hour. Step-by-step guide, GitHub auto-deploy and settings: [DEPLOY.md](DEPLOY.md).
 
 ---
 
@@ -553,7 +572,10 @@ gridsetu/
 │       ├── components/copilot/  chat panel and safe Markdown renderer
 │       ├── lib/              API client, query hooks, UI store and clock, copilot and live stores
 │       └── pages/            control room, city, feeder, city map, households, protection, architecture, lab
-├── tests/                    invariants, Phase 2 studies, copilot
+├── tests/                    invariants, Phase 2 studies, copilot, public-demo limits
+├── Dockerfile                live demo image: dashboard build, pinned simulator, precomputed reference runs
+├── deploy/                   push_space.py (Hugging Face Space), requirements.lock (pinned versions)
+├── DEPLOY.md                 deployment guide; netlify.toml, web/vercel.json, .github/workflows/deploy-space.yml
 ├── .env.example              copilot keys and settings
 └── docs/images/              screenshots and animations used in this README
 ```
