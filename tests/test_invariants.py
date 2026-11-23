@@ -12,11 +12,6 @@ from gridsetu.simulate import run_week
 from gridsetu.wams import wams_study
 
 
-@pytest.fixture(scope="session")
-def week():
-    sc = load_scenario()
-    return run_week(sc, "stress week", cloudy_days=[2, 4], verbose=False)
-
 
 def test_city_power_balance_closes(week):
     sc = week.sc

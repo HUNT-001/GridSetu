@@ -24,6 +24,10 @@ def main(argv=None):
     sv.add_argument("--seeds", type=int, default=3, help="seeds for the reference run")
     wm = sub.add_parser("warm", help="compute the reference runs into the cache (used when building the Docker image)")
     wm.add_argument("--seeds", type=int, default=int(os.environ.get("GRIDSETU_SEEDS", "3")))
+    mx = sub.add_parser("export-matlab", help="write bus-level feeder profiles for the MATLAB load-flow model")
+    mx.add_argument("--out", default="outputs/matlab", help="folder for the profile CSVs")
+    mx.add_argument("--buses", default="matlab/f07_buses.csv", help="where to write the bus table")
+    mx.add_argument("--config", default=None, help="scenario YAML (default config/city.yaml)")
     rp = sub.add_parser("replay", help="publish a finished run as live telemetry to an MQTT broker")
     rp.add_argument("--broker", default="127.0.0.1:1883", help="MQTT broker host:port")
     rp.add_argument("--run", default=None, help="run id (default: the cached reference run)")
@@ -47,6 +51,15 @@ def main(argv=None):
         return
     if args.cmd == "warm":
         warm(args.seeds)
+        return
+    if args.cmd == "export-matlab":
+        from pathlib import Path
+        from .matlab_export import export
+        from .simulate import stress_and_representative
+        print("Simulating the stress and representative weeks (about a minute) ...")
+        weeks = stress_and_representative(args.config, verbose=False)
+        export(Path(args.out), Path(args.buses), weeks)
+        print("Done.")
         return
     if args.cmd == "fetch-osm":
         from .citymap import DEFAULT_BBOX, OSM_FILE, fetch_osm

@@ -13,11 +13,6 @@ from gridsetu.uc import COMMITTABLE, lp_cost, run_uc
 
 
 @pytest.fixture(scope="session")
-def week():
-    return run_week(load_scenario(), "stress week", cloudy_days=[2, 4], verbose=False)
-
-
-@pytest.fixture(scope="session")
 def uc(week):
     return run_uc(week.sc, week.city["baseline"]["inputs"])
 
