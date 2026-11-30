@@ -443,7 +443,7 @@ Every study behind the results, with its method, tool and standard. Each row lin
 | 16 | [Battery ageing](#looking-ahead-2047-rooftop-solar-an-ageing-battery-second-life-batteries) | How much benefit is lost as the battery fades? | Feeder rerun at 100%, 87.5% and 75% of battery energy (years 0, 5, 10); one seed | Python (`python -m gridsetu futures`) | LFP fade 20 to 30% in the first decade (Energy-Storage.news) | Keeps 98.7% of the benefit at year 5, 96.1% at year 10, 98.4% on average; evening shortfall 651 → 735 kWh a month by year 10 |
 | 17 | [Second-life batteries](#looking-ahead-2047-rooftop-solar-an-ageing-battery-second-life-batteries) | Would retired EV packs be cheaper? | Cost of 200 kWh usable from packs at 75% capacity; price and life ASSUMED | Python | WRI (retired packs keep 70 to 80%) | At half the new price and a 5-year life they cost 1.33× new; they pay off only below 37.5% of the new price, or with at least 6.7 years of life |
 | 18 | [Rooftop solar 2× to 10×](#looking-ahead-2047-rooftop-solar-an-ageing-battery-second-life-batteries) | Does GridSetu absorb a midday surplus, and does the feeder stay within limits? | Feeder rerun at 90, 180, 270 and 900 kWp; LV model checks reverse flow and overvoltage | Python + LV model | ±6% voltage limit; transformer export limit | Up to 270 kWp the 1,090 homes use every unit, no reverse flow. At 900 kWp (300 homes × 3 kWp) reverse flow reaches 378 kW on a 315 kVA transformer and voltage 1.14 pu; the battery cuts overvoltage 14% and uses a little more solar. Needs volt-watt control on rooftop inverters or more storage |
-| 19 | [Peer-to-peer sharing](#peer-to-peer-sharing) | Can rooftop owners be paid for what neighbours use? | Sharing ledger on 15-minute meter readings: surplus matched to neighbours, then to the battery, then exported | Python (`python -m gridsetu p2p`) | DISCOM-mediated settlement on the bill | P2P_RESULT |
+| 19 | [Peer-to-peer sharing](#peer-to-peer-sharing) | Can rooftop owners be paid for what neighbours use? | Sharing ledger on 15-minute meter readings: surplus matched to neighbours, then to the battery, then exported | Python (`python -m gridsetu p2p`) | DISCOM-mediated settlement on the bill | Today (30 solar homes, 90 kWp): 22% used at home, 78% shared with neighbours, about ₹1,150 a month per solar home at ₹4/kWh (ASSUMED). At 900 kWp: 55% shared, 15% stored in the community battery for the evening, 10% beyond the export limit |
 | 20 | [Phase unbalance](#losses-voltage-and-transformer-ageing-matlab-low-voltage-model) | What if one phase carries 40% of the load? | Worst-phase drop ≈ (1.2 + 0.3 R_N/R_ph) × balanced drop, applied to every step; no invented phase assignment | Python LV model | ±6% voltage limit | Worst phase down to 0.84 pu and below the limit in 73% of steps (balanced: 0.91 pu, 33%). Rebalancing homes across phases is the cheapest fix, and GridSetu's meter data shows which to move |
 | 21 | [Household data privacy](#privacy-theft-and-the-service-design) | What household data leaves the feeder? | Data-flow review of the code: the ADMS message carries feeder totals only | [`docs/PRIVACY.md`](docs/PRIVACY.md) | DPDP Act 2023 and Rules 2025 | Readings stay at the edge; DISCOM gets aggregates; pseudonymous fairness ledger; 90-day raw retention (ASSUMED) |
 | 22 | [Theft and tamper detection](#privacy-theft-and-the-service-design) | Can GridSetu flag theft? | Energy balance: transformer meter against the sum of home meters, less the LV model's technical loss | LV model | – | Technical loss is about 6% of energy on this feeder; a larger, persistent gap flags unmetered load to the street and the hour |
@@ -543,7 +543,18 @@ A command that moves the battery, pauses homes or closes the tie must be signed.
 
 ### Peer-to-peer sharing
 
-P2P_SECTION
+The rooftops' surplus already flows to the neighbours on the same street; what is missing is a record of it. [`src/gridsetu/p2p.py`](src/gridsetu/p2p.py) keeps that record from the 15-minute meter readings: each step, a solar home's surplus is matched to its neighbours' demand, then offered to the community battery (credited to its owners and returned in the evening), and only the rest is exported. Solar homes are credited at one local price and buyers pay it instead of the DISCOM tariff; the DISCOM settles it on the bill, so no money moves between households directly (`outputs/p2p/p2p.json`; representative week, one seed).
+
+| | Today: 30 solar homes, 90 kWp | PM Surya Ghar scale: 300 homes, 900 kWp |
+|---|--:|--:|
+| Used in the solar home | 21.8% | 17.2% |
+| Shared with neighbours | 78.2% | 55.2% |
+| Stored in the community battery for the evening | 0% | 14.9% |
+| Exported within the transformer's limit | 0% | 2.6% |
+| Beyond the export limit (reverse flow, overvoltage) | 0% | 10.2% |
+| Credit per solar home, at ₹4/kWh (ASSUMED) | ₹1,152 a month | ₹1,032 a month |
+
+Today, almost all rooftop surplus is used next door, so sharing is a matter of paying the owners for it. At 900 kWp the community battery starts to matter: it moves 15% of the solar to the evening peak, the hours this project is about.
 
 ### Privacy, theft and the service design
 
