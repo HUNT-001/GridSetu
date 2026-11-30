@@ -46,21 +46,27 @@ Contradictions that need fixing whatever the team decides:
    section (see `HOW_IT_WORKS_PHYSICALLY.md`).
 2. **The battery is in three places**: 11 kV node 3, the LV busbar, or split mid-circuit.
 3. **Python limits the load, MATLAB adds the losses.** Python's 300 kW limit applies to
-   customer load. MATLAB draws that load *plus* the line losses through the transformer (up
-   to about 55 kW at the 18:30 peak, section 5), so its transformer loading (1.37 pu) is
-   higher than the 340 kW / 315 kVA ratio suggests.
+   customer load. MATLAB draws that load *plus* the line and transformer losses (up to about
+   31 kW at the 18:45 peak in the stress-week baseline, `matlab/results/f07_stress_baseline_steps.csv`),
+   so its peak transformer loading (1.26 pu, `matlab/results/summary.json`) is higher than
+   the 300 kW / 315 kVA ratio suggests.
 4. **300 kW vs 315 kVA.** 315 kVA × 0.95 = 299 kW, so these are consistent, but the config
    calls it kW and the MATLAB model kVA.
 5. **The voltage limit.** `f07_params.json` uses ±6% (0.94–1.06 pu), marked "pending the
    Tamil Nadu clause". The TNERC Distribution Standards of Performance Regulations (Reg. 14,
    added by the 2013 amendment) appear to set **+6% / −10%** for 240 V and 415 V supply,
-   *to verify against the gazette text*. With a 0.90 pu lower limit, the stress-week
-   baseline has 847 violation bus-hours (71% of steps) instead of 1,869 (99.8%). Recount
-   from `matlab/results/f07_stress_*_steps.csv`; not yet a committed output.
-6. **Stale loss figures in the docs.** `docs/QA_BANK.md` says the split battery "cuts
-   technical losses about 7%, to 2,047 kWh". `docs/TEAM_BRIEF.md` says 7% and 0.83 pu.
-   `matlab/results/summary.json` says 4,480 → 4,203 kWh (−6%, or −4.7% against the
-   baseline's 4,411 kWh) and 0.79 → 0.81 pu. The README agrees with `summary.json`.
+   *to verify against the gazette text*. On the aerial-bunched-cable network now modelled,
+   the lowest voltage in the stress week is 0.906 pu (baseline) and 0.914 pu (split
+   battery), so with a 0.90 pu lower limit there are no violation bus-hours in any case,
+   against 191 / 183 / 110 bus-hours under ±6%. Recount from
+   `matlab/results/f07_stress_*_steps.csv`; not yet a committed output. (The 847 vs 1,869
+   bus-hours quoted earlier were for the bare-Rabbit network.)
+6. **Loss figures in the docs (fixed).** `matlab/results/summary.json` gives stress-week
+   technical losses of 2,461 kWh (baseline), 2,501 kWh (battery at the transformer) and
+   2,370 kWh (split battery, about 4% below the baseline), and a worst voltage of
+   0.906 → 0.914 pu. The README, `docs/QA_BANK.md`, `docs/TEAM_BRIEF.md` and
+   `docs/NUMBERS_LEDGER.md` now quote these, and `python -m gridsetu numbers --check`
+   checks the loss and transformer figures in each of them.
 
 ### Every place that assumes a view
 
