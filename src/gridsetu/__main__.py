@@ -48,6 +48,10 @@ def main(argv=None):
     fs.add_argument("--out", default="outputs/faults")
     sc = sub.add_parser("security-check", help="signed control commands: replay a week of traffic with attacks")
     sc.add_argument("--out", default="outputs/security")
+    fu = sub.add_parser("futures", help="2x/3x rooftop solar, battery ageing, second-life batteries (~6 min)")
+    fu.add_argument("--out", default="outputs/futures")
+    pp = sub.add_parser("p2p", help="peer-to-peer sharing ledger for rooftop solar (~2 min)")
+    pp.add_argument("--out", default="outputs/p2p")
     rd = sub.add_parser("real-data", help="validate the scenario against real weather (NASA POWER) and prices (IEX)")
     rd.add_argument("--out", default="outputs/real_data")
     sv = sub.add_parser("serve", help="start the API (and the built dashboard, if web/dist exists)")
@@ -141,6 +145,15 @@ def main(argv=None):
     if args.cmd == "security-check":
         from .security import run_check
         print(json.dumps(run_check(args.out), indent=1))
+        return
+    if args.cmd == "futures":
+        from .futures import run_study as run_fut
+        r = run_fut(args.out)
+        print(json.dumps({k: v for k, v in r.items() if k != "about"}, indent=1))
+        return
+    if args.cmd == "p2p":
+        from .p2p import run_study as run_p2p
+        print(json.dumps(run_p2p(args.out)["scenarios"], indent=1))
         return
     if args.cmd == "real-data":
         from .realstudy import run_study
