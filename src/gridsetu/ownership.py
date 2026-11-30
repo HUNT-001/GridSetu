@@ -44,6 +44,23 @@ INPUTS = {
                 "million per MWh of battery storage, 30 GWh (Mercom, 10 June 2025). For grid-scale "
                 "tenders; community batteries would need to be aggregated into a state tender",
         "url": "https://mercomindia.com/government-54-billion-vgf-battery-storage"},
+    "critical_circuit_cable_inr_per_km": {
+        "value": 6.109 * LAKH, "tag": "SOURCED",
+        "note": "MSEDCL activity rates (Nov 2024), item 1413, LT XLPE armoured cable 3.5 x 70 mm2, supply and "
+                "erection, DPR rate; read as per km (ASSUMED unit)",
+        "url": "https://mahadiscom.in/supplier/wp-content/uploads/2024/11/Activity_Rates.pdf"},
+    "critical_circuit_km": {"value": 1.286, "tag": "ASSUMED",
+                            "note": "one leg per site: clinic 343 m, school 343 m, pump 600 m (fault study)"},
+    "critical_feeder_pillar_inr": {"value": 0.883 * LAKH, "tag": "SOURCED",
+                                   "note": "MSEDCL activity rates, item 2001, 6-way LT feeder pillar, DPR rate"},
+    "static_transfer_switch_inr": {"value": 3.0 * LAKH, "tag": "ASSUMED",
+                                   "note": "100 kVA, 3-pole static transfer switch; no public Indian rate found"},
+    "pump_soft_starter_inr": {"value": 0.25 * LAKH, "tag": "ASSUMED", "note": "15 kW soft starter"},
+    "island_asset_life_years": {"value": 15, "tag": "ASSUMED", "note": "for annualising the island equipment"},
+    "battery_ten_year_benefit_share": {
+        "value": 0.984, "tag": "SOURCED",
+        "note": "outputs/futures/futures.json: without capacity top-ups, the ageing battery keeps 98.4% of the "
+                "reliability benefit on average over ten years"},
 }
 
 
@@ -75,6 +92,11 @@ def run_study(out_dir: str | Path = "outputs/economics") -> dict:
     total = battery + plugs + controller + operator
     tn_per_home_month = _v("tn_free_power_subsidy_inr_per_year") / _v("tn_free_power_extra_consumers") / 12
 
+    # the critical-load island (fault and safety studies): dedicated circuit, static switch, soft starter
+    island_capex = (_v("critical_circuit_cable_inr_per_km") * _v("critical_circuit_km") + _v("critical_feeder_pillar_inr")
+                    + _v("static_transfer_switch_inr") + _v("pump_soft_starter_inr"))
+    r, n = _v("discom_cost_of_capital"), _v("island_asset_life_years")
+    island_annual = island_capex * r / (1 - (1 + r) ** -n)
     res = {
         "about": {"label": "SIMULATION-based costs; funding model for one feeder (1 battery, "
                            f"{homes} homes). Rs per year unless stated.",
@@ -98,6 +120,16 @@ def run_study(out_dir: str | Path = "outputs/economics") -> dict:
         "discom_net_cost": round(discom_net),
         "discom_net_cost_per_avoided_outage_kwh": round(discom_net / avoided, 2),
         "unserved_avoided_kwh_per_year": round(avoided),
+        "critical_island": {
+            "capex_inr": round(island_capex),
+            "annualised_inr": round(island_annual),
+            "if_grant_funded": {"grant_one_off_inr": round(plugs * 5 + island_capex),
+                                "discom_net_cost_per_avoided_outage_kwh": round(discom_net / avoided, 2)},
+            "if_in_availability_fee": {"discom_net_cost": round(discom_net + island_annual),
+                                       "discom_net_cost_per_avoided_outage_kwh": round((discom_net + island_annual) / avoided, 2)},
+        },
+        "if_battery_not_topped_up": {
+            "discom_net_cost_per_avoided_outage_kwh": round(discom_net / (avoided * _v("battery_ten_year_benefit_share")), 2)},
         "vgf_if_aggregated_inr_one_off": round(_v("vgf_inr_per_mwh") * 0.2),
         "tn_free_power_increase_per_home_per_month_inr": round(tn_per_home_month, 1),
     }

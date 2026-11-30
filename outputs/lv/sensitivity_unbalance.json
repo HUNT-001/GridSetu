@@ -1,0 +1,16 @@
+{
+  "worst_phase_share": 0.4,
+  "drop_factor": 1.661,
+  "baseline": {
+    "balanced_min_pu": 0.9064,
+    "worst_phase_min_pu": 0.8444,
+    "balanced_steps_below_limit_pct": 33.44,
+    "worst_phase_steps_below_limit_pct": 73.37
+  },
+  "gridsetu_distributed": {
+    "balanced_min_pu": 0.9144,
+    "worst_phase_min_pu": 0.8577,
+    "balanced_steps_below_limit_pct": 30.91,
+    "worst_phase_steps_below_limit_pct": 71.97
+  }
+}

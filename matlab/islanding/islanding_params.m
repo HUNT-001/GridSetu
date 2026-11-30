@@ -43,6 +43,8 @@ p.sync_f_max = 0.3;    % Hz, largest frequency offset used for phase matching
 p.sync_angle = 10*pi/180;   % rad, close the tie only within 10 deg ...
 p.sync_df    = 0.1;    % Hz ... and 0.1 Hz ...
 p.sync_dv    = 0.05;   % pu ... and 5 % voltage
+p.z_tie_pu   = 0.045*100/315;  % pu on the inverter's 100 kVA base: the 315 kVA transformer's 4.5 % impedance (IS 1180),
+                              % the only impedance between the tie and the grid source; switch and cable ignored (upper bound)
 p.sync_hold  = 0.2;    % s, for this long
 p.ramp_back = 60;      % kW/s, ramp back to the dispatch after reconnection
 

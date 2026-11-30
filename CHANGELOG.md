@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: safety, security, 2047 solar, sharing, privacy (November 2026)
+
+### Added
+- Lineworker safety and reconnection metrics in the islanding model: battery tied to the dead feeder 4 ms (grid-forming) or 100 ms; never closes onto a dead feeder; reclosing at 5.4 deg drives up to 6.6 x inverter current (upper bound). Summary committed to `outputs/islanding/`.
+- `docs/SAFETY.md`: lineworker safety, earthing (neutral never switched, battery-yard electrode, 300 mA RCDs), battery fire safety (CEA 2026 BESS amendment; IEC 62619, IEC 62933-5-2, UL 9540A, NFPA 855).
+- Signed control commands (`src/gridsetu/security.py`, `POST /api/v1/edge/command`, `python -m gridsetu security-check`): HMAC-SHA256 with timestamp, sequence and nonce; 5,000 legitimate accepted, 0 of 1,250 attacks accepted.
+- `python -m gridsetu futures`: rooftop solar at 1x, 2x, 3x and 10x; battery ageing (98.4% of the benefit kept over ten years); second-life battery break-even.
+- `python -m gridsetu p2p`: peer-to-peer sharing ledger for rooftop solar, settled through the DISCOM bill.
+- Phase-unbalance sensitivity in the LV study (`outputs/lv/sensitivity_unbalance.json`).
+- `docs/PRIVACY.md` (DPDP Act 2023 and Rules 2025), `docs/SERVICE_BLUEPRINT.md` (design artefact).
+- Ownership: the critical-load island's equipment (Rs 12.0 lakh); as a grant the DISCOM cost stays Rs 8.92/kWh, inside the fee Rs 11.86/kWh; unmaintained battery Rs 9.06/kWh.
+- README: Power-system studies rows 12 to 22, design artefacts, new sections.
+
+### Changed
+- Feeder day-ahead plan: a penalised slack for rooftop reverse flow beyond the export limit, so very high rooftop solar no longer makes the plan infeasible. Existing results are unchanged (reproduce check).
+
 ## Unreleased: realistic LV network, fault study (November 2026)
 
 ### Changed

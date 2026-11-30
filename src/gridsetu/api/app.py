@@ -10,6 +10,8 @@ Routes (all under /api/v1):
   GET  /lab/defaults                  editable scenario knobs with current values
   POST /adms/ingest                   mock EcoStruxure ADMS/DERMS ingest of a Reliability Reserve
   GET  /adms/inbox                    what the mock ADMS has received
+  POST /edge/command                  signed command to the edge controller (HMAC; unsigned or replayed: 401)
+  GET  /edge/commands                 accepted and rejected commands
 
 Payload URLs contain a content-hash run id, so they are served with
 Cache-Control: immutable and a strong ETag: the browser fetches each one exactly once."""
@@ -279,6 +281,37 @@ def adms_ingest(r: ReserveIn):
     adms_inbox.insert(0, ack)
     del adms_inbox[50:]
     return j(ack, status=201)
+
+
+# ---------------------------------------------------------------- signed control commands
+from ..security import Verifier  # noqa: E402
+
+_cmd_key = os.environ.get("GRIDSETU_COMMAND_KEY", "")
+_verifier = Verifier({"adms": bytes.fromhex(_cmd_key)}) if _cmd_key else None
+edge_log: list[dict] = []
+
+
+@app.post("/api/v1/edge/command")
+async def edge_command(request: Request):
+    """A command for the feeder's edge controller, in a signed envelope (see gridsetu.security).
+    Unsigned, altered, stale or replayed commands are rejected and change nothing."""
+    if _verifier is None:
+        return j({"accepted": False, "reason": "commands disabled: no GRIDSETU_COMMAND_KEY configured"}, status=503)
+    try:
+        env = await request.json()
+    except Exception:
+        env = None
+    ok, reason = _verifier.check(env)
+    entry = {"received_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "accepted": ok, "reason": reason,
+             "command": env.get("payload") if ok else None}
+    edge_log.insert(0, entry)
+    del edge_log[50:]
+    return j(entry, status=202 if ok else 401)
+
+
+@app.get("/api/v1/edge/commands")
+def edge_commands():
+    return j({"items": edge_log})
 
 
 @app.get("/api/v1/adms/inbox")

@@ -11,7 +11,7 @@ Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliab
 ![Python](https://img.shields.io/badge/python-3.11-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![React](https://img.shields.io/badge/UI-React%2019-61DAFB)
-![Tests](https://img.shields.io/badge/tests-77%20passing-2DD4BF)
+![Tests](https://img.shields.io/badge/tests-82%20passing-2DD4BF)
 ![Data](https://img.shields.io/badge/data-synthetic%20simulation-F5A623)
 
 ![Power flowing through the simulated city from 13:00 to midnight on the stress day](docs/images/power-flow.gif)
@@ -436,21 +436,26 @@ Every study behind the results, with its method, tool and standard. Each row lin
 | 9 | [Forecasting and the Reliability Reserve](#does-the-reliability-reserve-keep-its-word) | Can the feeder promise relief a day ahead and keep the promise? | Quantile gradient boosting with cross-conformal, self-adjusting bands; reserve confidence checked on 1,260 forecasts | LightGBM; Python | IEC 61968-5 (DER group forecast to ADMS/DERMS) | Band covers 78% of outcomes (target 80%); calls bounded by the offer met on 53 of 60 evenings |
 | 10 | Communication loss | What if 60% of control messages are lost? | Stress week rerun with message loss on the control slice | Python | – | Critical-load outage still 0.0 h |
 | 11 | [Faults: grid mode against island mode](#faults-grid-mode-against-island-mode) | Is every fault seen and cleared, with the grid and in the island? Can GridSetu say where it is? | Short-circuit calculation with an equivalent voltage source (c max, c min, hot cable); phase-to-neutral loop on the ABC messenger; breaker pickups against fault and motor-start currents; fault location from meter voltages with 1% noise | Python (`python -m gridsetu fault-study`) | IEC 60909-0; Schneider ComPacT NSX MicroLogic 2.2 setting ranges | Grid: 9.4 kA at the transformer, 365 A at the far end; a 300 A short-time pickup clears every street fault in 80 ms. Island: only 153 A from the inverter; clinic and school legs still clear, the pump leg clears only with a soft starter. Faulted bus found in 99.1% of trials |
+| 12 | [Lineworker safety and reconnection](#safety-lineworkers-earthing-and-the-battery) | Can the battery ever energise a line a crew is working on? What happens when the grid returns? | Time the battery stays tied to the dead feeder; dead-line closing check; voltage step and current at the moment the tie recloses | MATLAB/Octave islanding model (`run_islanding.m`) | IEEE 1547 / 1547.1 (cease to energise an unintentional island within 2 s) | Tied to the dead feeder 4 ms (grid-forming) or 100 ms (grid-following); never closes onto a dead feeder. Reclosing at 5.4° drives up to 6.6 × inverter current (upper bound): switch surge rating, or a tighter window |
+| 13 | [Earthing](#safety-lineworkers-earthing-and-the-battery) | How is the island earthed so faults are still detected? | Design review against neutral-switching guidance; fault-current result from study 11 | [`docs/SAFETY.md`](docs/SAFETY.md) | TN-C-S; Eaton 3-/4-pole switching guidance | Neutral never switched (3-pole static switch); battery-yard earth electrode; 300 mA RCDs on critical legs because the island gives only 153 A |
+| 14 | [Signed control commands](#signed-control-commands) | Can a forged or replayed command move the battery or pause homes? | HMAC-SHA256 envelopes with timestamp, sequence number and nonce; 5,000 commands with 1,250 attacks mixed in | Python (`python -m gridsetu security-check`); API `POST /api/v1/edge/command` | IEC 62351-style (not certified) | 5,000 of 5,000 legitimate accepted; 0 of 1,250 attacks accepted (unsigned, altered, replayed, stale, wrong key); about 6 µs to verify |
+| 15 | [Battery fire safety](#safety-lineworkers-earthing-and-the-battery) | What must the battery container meet? | Requirements checklist (not simulated) | [`docs/SAFETY.md`](docs/SAFETY.md) | CEA safety regulations, 2026 BESS amendment; IEC 62619, IEC 62933-5-2, UL 9540A, NFPA 855 | Two-fault-tolerant design, BMS shutdown, detection and suppression in the container, spacing, audit; LFP chemistry |
+| 16 | [Battery ageing](#looking-ahead-2047-rooftop-solar-an-ageing-battery-second-life-batteries) | How much benefit is lost as the battery fades? | Feeder rerun at 100%, 87.5% and 75% of battery energy (years 0, 5, 10); one seed | Python (`python -m gridsetu futures`) | LFP fade 20 to 30% in the first decade (Energy-Storage.news) | Keeps 98.7% of the benefit at year 5, 96.1% at year 10, 98.4% on average; evening shortfall 651 → 735 kWh a month by year 10 |
+| 17 | [Second-life batteries](#looking-ahead-2047-rooftop-solar-an-ageing-battery-second-life-batteries) | Would retired EV packs be cheaper? | Cost of 200 kWh usable from packs at 75% capacity; price and life ASSUMED | Python | WRI (retired packs keep 70 to 80%) | At half the new price and a 5-year life they cost 1.33× new; they pay off only below 37.5% of the new price, or with at least 6.7 years of life |
+| 18 | [Rooftop solar 2× to 10×](#looking-ahead-2047-rooftop-solar-an-ageing-battery-second-life-batteries) | Does GridSetu absorb a midday surplus, and does the feeder stay within limits? | Feeder rerun at 90, 180, 270 and 900 kWp; LV model checks reverse flow and overvoltage | Python + LV model | ±6% voltage limit; transformer export limit | Up to 270 kWp the 1,090 homes use every unit, no reverse flow. At 900 kWp (300 homes × 3 kWp) reverse flow reaches 378 kW on a 315 kVA transformer and voltage 1.14 pu; the battery cuts overvoltage 14% and uses a little more solar. Needs volt-watt control on rooftop inverters or more storage |
+| 19 | [Peer-to-peer sharing](#peer-to-peer-sharing) | Can rooftop owners be paid for what neighbours use? | Sharing ledger on 15-minute meter readings: surplus matched to neighbours, then to the battery, then exported | Python (`python -m gridsetu p2p`) | DISCOM-mediated settlement on the bill | Today (30 solar homes, 90 kWp): 22% used at home, 78% shared with neighbours, about ₹1,150 a month per solar home at ₹4/kWh (ASSUMED). At 900 kWp: 55% shared, 15% stored in the community battery for the evening, 10% beyond the export limit |
+| 20 | [Phase unbalance](#losses-voltage-and-transformer-ageing-matlab-low-voltage-model) | What if one phase carries 40% of the load? | Worst-phase drop ≈ (1.2 + 0.3 R_N/R_ph) × balanced drop, applied to every step; no invented phase assignment | Python LV model | ±6% voltage limit | Worst phase down to 0.84 pu and below the limit in 73% of steps (balanced: 0.91 pu, 33%). Rebalancing homes across phases is the cheapest fix, and GridSetu's meter data shows which to move |
+| 21 | [Household data privacy](#privacy-theft-and-the-service-design) | What household data leaves the feeder? | Data-flow review of the code: the ADMS message carries feeder totals only | [`docs/PRIVACY.md`](docs/PRIVACY.md) | DPDP Act 2023 and Rules 2025 | Readings stay at the edge; DISCOM gets aggregates; pseudonymous fairness ledger; 90-day raw retention (ASSUMED) |
+| 22 | [Theft and tamper detection](#privacy-theft-and-the-service-design) | Can GridSetu flag theft? | Energy balance: transformer meter against the sum of home meters, less the LV model's technical loss | LV model | – | Technical loss is about 6% of energy on this feeder; a larger, persistent gap flags unmetered load to the street and the hour |
 
 ### Line model (short line)
 
 LT lines here are 600 m long, so we model them as series R + jX. To check that, we bounded the shunt capacitance of the aerial bunched cable from its geometry, taking only one 1.5 mm layer of XLPE (relative permittivity 2.3) between conductors, which overstates it: at most 0.53 µF/km. At 240 V and 50 Hz, 600 m of cable then draws at most 24 mA of charging current against about 160 A of evening load, and the Ferranti voltage rise at the open end is about 2.5 × 10⁻⁶ pu. A nominal-π or T model would change no result, so we use the short-line model, as is standard for lines well under 80 km.
 
-### In progress (added by 2 December)
+### Design artefacts
 
-Each item gets its own row in the table above when it is done.
-
-- **Lineworker safety and earthing:** proof that the feeder side stays dead while the critical bus is islanded; the reconnection transient; neutral–earth bonding of the island.
-- **Signed control commands:** authenticated, time-stamped commands; unsigned, altered or replayed commands rejected.
-- **2× and 3× rooftop solar:** the battery absorbing midday surplus; reverse power flow and overvoltage on the LV feeder.
-- **Peer-to-peer sharing:** surplus solar credited to its owners and shared with neighbours through the community battery.
-- **Battery capacity fade and second-life batteries** in the business case.
-- **Household data privacy** (DPDP Act 2023 and Rules 2025), **battery fire safety** (CEA safety regulations, 2026 amendment), **phase unbalance** sensitivity, and **theft and tamper detection** from transformer and meter energy balance.
+- [Service blueprint](docs/SERVICE_BLUEPRINT.md): one stress evening, hour by hour, for the resident, the local operator, the DISCOM control room and the platform, with failure points and a service-flow diagram.
+- [Ownership, operations and funding](docs/OWNERSHIP.md), [safety design basis](docs/SAFETY.md), [household data](docs/PRIVACY.md).
 
 ## Results
 
@@ -510,6 +515,53 @@ When the feeder is islanded, the battery inverter is the only source, and an inv
   - Backup: if the island voltage stays below 0.5 pu for 0.5 s with no breaker open, the inverter stops (ASSUMPTION for the setting), so a fault is never fed indefinitely.
 - **Fault location.** During a phase-to-neutral fault the meters on the faulted circuit read lower voltage toward the fault and the same voltage beyond it. With 1% meter noise, GridSetu placed the fault on the right bus in 99.1% of 1,400 trials, which it can pass to the DISCOM's outage management. This assumes the meters capture voltage during the fault; slower meter event logs would locate the circuit, not the bus.
 - **Limits.** The network, source fault level (250 MVA at 11 kV; 100 to 500 MVA changes the far-end current by under 1 A) and breaker settings are assumptions, marked in the code. This is a screening study, not a protection design; earth faults in the island are covered with the earthing study.
+
+### Safety: lineworkers, earthing and the battery
+
+Full design basis: [`docs/SAFETY.md`](docs/SAFETY.md). Figures from the islanding model (`outputs/islanding/islanding_summary.json`).
+
+- **The battery never energises a dead line.** It feeds only the dedicated critical-load circuit, through a static switch that opens when the grid is lost. The battery stays tied to the dead feeder for 4 ms with the grid-forming design (100 ms with grid-following), well inside the 2 s within which an inverter must stop energising an unintentional island. The tie closes only when grid voltage is present, so it never closes onto a dead feeder; the switch state goes to the DISCOM with the reserve so a crew's permit can lock it open.
+- **Reconnection.** The tie closes at 5.4° and a 0.094 pu voltage difference. Across the transformer impedance alone that drives up to 6.6 times the inverter's rated current for the first cycles (an upper bound). The static switch must be rated for it, or the closing window tightened; at 3° it would roughly halve.
+- **Earthing.** The neutral is never switched: a 3-pole static switch keeps the critical circuit's neutral connected to the transformer's earthed star point, because switching it would cut the earth-fault path when an inverter, which gives only 153 A into a fault, is the source. Each critical leg has a 300 mA RCD, and the battery yard has its own earth electrode.
+- **Battery fire safety.** The container is specified to the CEA's 2026 battery-storage safety amendment (two-fault-tolerant design, battery management shutdown, detection and automatic suppression, spacing, independent audit) and to IEC 62619, IEC 62933-5-2, UL 9540A and NFPA 855; the chemistry is lithium iron phosphate.
+
+### Signed control commands
+
+A command that moves the battery, pauses homes or closes the tie must be signed. [`src/gridsetu/security.py`](src/gridsetu/security.py) wraps every command in an envelope with an HMAC-SHA256 signature over the command, the sender's key, a timestamp, a sequence number and a random nonce. The edge controller rejects any command that is unsigned, signed with an unknown key, altered, more than 30 s old or replayed, and a rejected command changes nothing: the device keeps its last safe state, as when a command is lost. The API takes such commands at `POST /api/v1/edge/command`, and is off unless a key is configured.
+
+`python -m gridsetu security-check` sends 5,000 legitimate commands with 1,250 attacks mixed in (250 each: unsigned, altered value, replayed, two minutes old, wrong key). All 5,000 legitimate commands were accepted and none of the 1,250 attacks; checking a signature takes about 6 µs. This follows the approach of IEC 62351 but is not a certified implementation; in the field it would run inside an encrypted, authenticated channel (TLS, IEC 62351-3) with keys in the device's secure element.
+
+### Looking ahead: 2047 rooftop solar, an ageing battery, second-life batteries
+
+`python -m gridsetu futures` (`outputs/futures/futures.json`; one seed, monthly composite; the LV checks cover the stress and representative weeks).
+
+<img src="outputs/futures/rooftop_solar.png" alt="Solar energy used and highest LV voltage at 90, 180, 270 and 900 kWp of rooftop solar, with and without GridSetu" width="100%">
+
+- **More rooftop solar.** Up to three times today's 90 kWp, this feeder's 1,090 homes and workshops use every unit the rooftops make: no reverse flow, highest voltage 1.04 pu. The evening problem is unchanged, because the sun has set by 17:30. At PM Surya Ghar scale, 900 kWp (300 homes with 3 kWp each), the midday surplus pushes up to 378 kW back through a 315 kVA transformer and lifts voltage to 1.14 pu. GridSetu's 100 kW battery soaks up part of it (overvoltage bus-hours down 14%, a little more solar used, a slightly smaller evening shortfall), but one community battery is not enough: at that scale the feeder also needs volt-watt control on the rooftop inverters, more storage, or a bigger transformer.
+- **An ageing battery.** Lithium iron phosphate batteries lose 20 to 30% of capacity in their first decade. Rerunning the feeder with 25% less energy, GridSetu keeps 96.1% of its reliability benefit at year 10, 98.4% on average over ten years, because the battery's power, not its energy, is usually the limit. The money effect is in the ownership section.
+- **Second-life batteries.** Retired EV packs keep 70 to 80% of their capacity, so 200 kWh usable needs about 267 kWh of packs. At half the new price but a 5-year life (both ASSUMED) they cost 1.33 times a new battery over ten years. They pay off only below 37.5% of the new price, or with at least 6.7 years of life: worth a tender option, not a default.
+
+### Peer-to-peer sharing
+
+The rooftops' surplus already flows to the neighbours on the same street; what is missing is a record of it. [`src/gridsetu/p2p.py`](src/gridsetu/p2p.py) keeps that record from the 15-minute meter readings: each step, a solar home's surplus is matched to its neighbours' demand, then offered to the community battery (credited to its owners and returned in the evening), and only the rest is exported. Solar homes are credited at one local price and buyers pay it instead of the DISCOM tariff; the DISCOM settles it on the bill, so no money moves between households directly (`outputs/p2p/p2p.json`; representative week, one seed).
+
+| | Today: 30 solar homes, 90 kWp | PM Surya Ghar scale: 300 homes, 900 kWp |
+|---|--:|--:|
+| Used in the solar home | 21.8% | 17.2% |
+| Shared with neighbours | 78.2% | 55.2% |
+| Stored in the community battery for the evening | 0% | 14.9% |
+| Exported within the transformer's limit | 0% | 2.6% |
+| Beyond the export limit (reverse flow, overvoltage) | 0% | 10.2% |
+| Credit per solar home, at ₹4/kWh (ASSUMED) | ₹1,152 a month | ₹1,032 a month |
+
+Today, almost all rooftop surplus is used next door, so sharing is a matter of paying the owners for it. At 900 kWp the community battery starts to matter: it moves 15% of the solar to the evening peak, the hours this project is about.
+
+### Privacy, theft and the service design
+
+- **Household data.** A smart meter's 15-minute readings are personal data under the DPDP Act, 2023 and Rules, 2025. GridSetu keeps them on the feeder's edge controller; only feeder totals go to the DISCOM (the ADMS message has no household field), the fairness ledger uses pseudonymous home numbers, and raw readings are cut to daily totals after 90 days. Details and open questions: [`docs/PRIVACY.md`](docs/PRIVACY.md). The demo uses synthetic homes only.
+- **Theft and tampering.** GridSetu reads both the transformer's meter and every home's meter, and the LV model gives the expected technical loss at each step (about 6% of energy on this feeder). A persistent gap above that, beyond meter accuracy, points to unmetered load, and the bus-level voltage map narrows down where. Aerial bunched cable, which the CEA recommends for theft-prone lanes, also makes hooking harder. We have not simulated theft; this is a detection method, not a result.
+- **Phase unbalance.** A full three-phase model would need a phase for every home, which we would have to invent. Instead we bound it: if one phase carries 40% of the load, its far-end voltage falls to 0.84 pu and is below the limit in 73% of steps (0.91 pu and 33% balanced; `outputs/lv/sensitivity_unbalance.json`). Rebalancing homes across phases is the cheapest fix, and GridSetu's meter data shows which homes to move.
+- **Service design.** [`docs/SERVICE_BLUEPRINT.md`](docs/SERVICE_BLUEPRINT.md) follows one stress evening hour by hour for a resident, the local operator, the DISCOM control room and the platform, with what can go wrong at each touchpoint.
 
 ### Unit commitment study
 
@@ -670,6 +722,8 @@ Full model, roles and maintenance plan: [`docs/OWNERSHIP.md`](docs/OWNERSHIP.md)
 - **Who pays:** the DISCOM pays ₹6.73 lakh a year (battery, controller, local operator); the smart plugs are a one-off grant of ₹16.4 lakh (state scheme or company CSR). **Homes pay nothing extra.**
 - **What the DISCOM gets back:** a ₹20.0 lakh transformer upgrade put off (₹1.90 lakh a year) and fewer technical losses (₹0.19 lakh a year). Its net cost is ₹4.64 lakh a year, **₹8.92 per kWh of outage avoided**.
 - **Affordable?** The whole cost is ₹76.5 per home per month. Tamil Nadu's May 2026 move from 100 to 200 free units per bill costs about ₹99 per benefiting home per month; GridSetu costs less and buys reliability, not units.
+- **The critical-load island costs extra.** The dedicated circuit, feeder pillar, static switch and pump soft starter that the fault and safety studies call for come to ₹12.0 lakh (cable and pillar at MSEDCL rates; switch and soft starter ASSUMED), ₹1.53 lakh a year over 15 years. Funded as a one-off grant with the plugs (₹28.3 lakh in all; the island protects a clinic, a school and drinking water), the DISCOM's cost stays ₹8.92 per kWh. Inside the availability fee it would be ₹11.86 per kWh, above the exchange ceiling, so we recommend the grant.
+- **An ageing battery.** If the operator never tops up capacity, the battery keeps 98.4% of its reliability benefit on average over ten years (study 16) and the DISCOM's cost rises to ₹9.06 per kWh. A contract that obliges the operator to keep 200 kWh available holds it at ₹8.92.
 
 ```mermaid
 flowchart LR
@@ -711,7 +765,7 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 |---|---|
 | `python -m gridsetu serve` | API plus built dashboard on port 8000 |
 | `python -m gridsetu run --seeds 3` | Batch study: charts, CSVs and `outputs/summary.txt` |
-| `pytest -q` | 77 tests: physics and safety invariants, unit commitment, the fleet and the map, copilot tools, the Claude and OpenAI-compatible tool loops, offline answers and replay |
+| `pytest -q` | 82 tests: physics and safety invariants, unit commitment, the fleet and the map, copilot tools, the Claude and OpenAI-compatible tool loops, offline answers and replay |
 | `python -m gridsetu calibrate --seeds 30` | Checks every published reserve confidence against the outcome (about 14 minutes on 2 cores) |
 | `python -m gridsetu numbers --check README.md` | Rebuilds `outputs/numbers.json` and fails if the README quotes a figure that no longer matches |
 | `bash scripts/reproduce.sh` | Re-runs the full study and fails if any committed result changes by more than one part in a billion (install `requirements-lock.txt` first) |
@@ -814,7 +868,7 @@ All values live in [`config/city.yaml`](config/city.yaml).
 ## Limitations
 
 - The headline results use synthetic data. Weather and exchange prices have been checked against real 2025 data, and household load is fitted to measured homes in Maharashtra and Uttar Pradesh (not Tamil Nadu); the city's generation and the feeder itself are still synthetic. No live DISCOM telemetry or feeder measurement was used.
-- The island needs a dedicated critical-load circuit and a soft starter on the pump (fault study); their cost is not yet in the business case.
+- The static transfer switch and pump soft starter are priced by assumption (₹3.0 and ₹0.25 lakh); no public Indian rate was found. The second-life battery price and life are assumed.
 - The ownership model (docs/OWNERSHIP.md) has not had legal or regulatory review; the DISCOM contract, the local operator wage and the cost of the grid-forming inverter and static switch are assumptions or still to be quoted.
 - Feeder results use the linear market. Unit commitment is a separate study, and its schedule leaves ramp limits out. Real time assumes perfect foresight for fast units within each day.
 - In the fleet study, feeders respond to the city but the city does not respond to them: the fleet's reserve is not yet offered back into the market.

@@ -68,6 +68,20 @@ year in subsidy for 1.46 crore consumers: about ₹99 per home per month. GridSe
 storage (June 2025, 30 GWh). It is meant for grid-scale tenders; a state aggregating many
 community batteries into one tender could claim about ₹3.6 lakh per 200 kWh battery.
 
+## The critical-load island (added after the fault and safety studies)
+
+| One-off cost | ₹ | Source |
+|---|--:|---|
+| Dedicated critical-load circuit, 1.29 km of LT XLPE cable | 7.86 lakh | MSEDCL activity rate 1413 (unit read as per km) |
+| 6-way LT feeder pillar | 0.88 lakh | MSEDCL activity rate 2001 |
+| 100 kVA static transfer switch | 3.00 lakh | ASSUMED |
+| Pump soft starter | 0.25 lakh | ASSUMED |
+| **Total** | **12.0 lakh** (₹1.53 lakh a year over 15 years at 9.5%) | |
+
+- **As a grant** with the smart plugs (₹28.3 lakh in all): the DISCOM's net cost stays ₹8.92 per kWh of outage avoided. Recommended: the island protects a clinic, a school and drinking water.
+- **Inside the availability fee:** ₹11.86 per kWh, above the exchange ceiling.
+- **Battery ageing:** if capacity is never topped up, the battery keeps 98.4% of its benefit on average over ten years and the cost becomes ₹9.06 per kWh; a contract that obliges the operator to keep 200 kWh available holds it at ₹8.92.
+
 ## Money flow
 
 ```mermaid
@@ -103,8 +117,7 @@ first-line faults, explaining a pause to a resident.
 
 - Model contract between DISCOM and operator: availability target, penalty, how the reserve is
   tested. Needs DISCOM and regulator input.
-- The cost of the recommended grid-forming inverter and static transfer switch (islanding study)
-  is not yet in the numbers.
+- A quoted price for the static transfer switch and soft starter (assumed above).
 - Whether the 2× community premium on the battery benchmark holds for 200 kWh units.
 - Legal review of the cooperative option.
 

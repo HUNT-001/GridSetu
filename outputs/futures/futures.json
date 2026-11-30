@@ -1,0 +1,186 @@
+{
+  "about": {
+    "label": "SIMULATION, one seed (42), monthly composite; LV checks on two weeks.",
+    "inputs": {
+      "rooftop_today_kwp": {
+        "value": 90,
+        "tag": "SOURCED",
+        "note": "config/city.yaml pilot_feeder.rooftop_solar_kwp"
+      },
+      "multipliers": {
+        "value": [
+          1,
+          2,
+          3,
+          10
+        ],
+        "tag": "ASSUMED",
+        "note": "2x and 3x today's rooftop solar, and 10x: 900 kWp, about 300 of the 1,090 homes with 3 kWp each, the system size PM Surya Ghar subsidises in full"
+      },
+      "fade_first_decade": {
+        "value": 0.25,
+        "tag": "SOURCED",
+        "note": "grid-scale LFP batteries lose 20 to 30% of capacity in their first decade; central value (Energy-Storage.news, 'The degradation of LFP cells in BESS')",
+        "url": "https://www.energy-storage.news/the-degradation-of-lfp-cells-in-bess/"
+      },
+      "second_life_remaining_capacity": {
+        "value": 0.75,
+        "tag": "SOURCED",
+        "note": "retired EV batteries keep 70 to 80% of their original capacity (WRI, June 2026)",
+        "url": "https://wri.org/insights/second-life-ev-batteries-clean-energy-access"
+      },
+      "second_life_price_vs_new": {
+        "value": 0.5,
+        "tag": "ASSUMED",
+        "note": "price per nameplate kWh, repurposed and tested, relative to new"
+      },
+      "second_life_years": {
+        "value": 5,
+        "tag": "ASSUMED",
+        "note": "useful life before replacement, against 10 for new"
+      }
+    }
+  },
+  "rooftop_solar": [
+    {
+      "rooftop_kwp": 90,
+      "solar_used_pct": {
+        "baseline": 100.0,
+        "gridsetu": 100.0
+      },
+      "evening_unserved_kwh_month": {
+        "baseline": 2483.4,
+        "gridsetu": 650.9
+      },
+      "battery_discharge_kwh_month": 3818.5,
+      "lv": {
+        "baseline": {
+          "reverse_flow_hours_2wk": 0.0,
+          "max_reverse_kw": -0.0,
+          "max_voltage_pu": 1.0218,
+          "overvoltage_bus_hours_2wk": 0.0
+        },
+        "gridsetu": {
+          "reverse_flow_hours_2wk": 0.0,
+          "max_reverse_kw": -0.0,
+          "max_voltage_pu": 1.0243,
+          "overvoltage_bus_hours_2wk": 0.0
+        }
+      }
+    },
+    {
+      "rooftop_kwp": 180,
+      "solar_used_pct": {
+        "baseline": 100.0,
+        "gridsetu": 100.0
+      },
+      "evening_unserved_kwh_month": {
+        "baseline": 2483.4,
+        "gridsetu": 646.5
+      },
+      "battery_discharge_kwh_month": 3540.2,
+      "lv": {
+        "baseline": {
+          "reverse_flow_hours_2wk": 0.0,
+          "max_reverse_kw": -0.0,
+          "max_voltage_pu": 1.0293,
+          "overvoltage_bus_hours_2wk": 0.0
+        },
+        "gridsetu": {
+          "reverse_flow_hours_2wk": 0.0,
+          "max_reverse_kw": -0.0,
+          "max_voltage_pu": 1.0316,
+          "overvoltage_bus_hours_2wk": 0.0
+        }
+      }
+    },
+    {
+      "rooftop_kwp": 270,
+      "solar_used_pct": {
+        "baseline": 100.0,
+        "gridsetu": 100.0
+      },
+      "evening_unserved_kwh_month": {
+        "baseline": 2483.4,
+        "gridsetu": 646.5
+      },
+      "battery_discharge_kwh_month": 3357.1,
+      "lv": {
+        "baseline": {
+          "reverse_flow_hours_2wk": 0.0,
+          "max_reverse_kw": -0.0,
+          "max_voltage_pu": 1.0382,
+          "overvoltage_bus_hours_2wk": 0.0
+        },
+        "gridsetu": {
+          "reverse_flow_hours_2wk": 0.0,
+          "max_reverse_kw": -0.0,
+          "max_voltage_pu": 1.046,
+          "overvoltage_bus_hours_2wk": 0.0
+        }
+      }
+    },
+    {
+      "rooftop_kwp": 900,
+      "solar_used_pct": {
+        "baseline": 95.3,
+        "gridsetu": 96.0
+      },
+      "evening_unserved_kwh_month": {
+        "baseline": 2483.4,
+        "gridsetu": 602.4
+      },
+      "battery_discharge_kwh_month": 3545.3,
+      "lv": {
+        "baseline": {
+          "reverse_flow_hours_2wk": 81.0,
+          "max_reverse_kw": 378.3,
+          "max_voltage_pu": 1.1426,
+          "overvoltage_bus_hours_2wk": 1022.0
+        },
+        "gridsetu": {
+          "reverse_flow_hours_2wk": 87.75,
+          "max_reverse_kw": 378.3,
+          "max_voltage_pu": 1.1426,
+          "overvoltage_bus_hours_2wk": 879.25
+        }
+      }
+    }
+  ],
+  "battery_ageing": {
+    "rows": [
+      {
+        "year": 0,
+        "usable_kwh": 200.0,
+        "evening_unserved_kwh_month": 650.9,
+        "unserved_avoided_kwh_month": 4366.1,
+        "benefit_vs_new_pct": 100.0
+      },
+      {
+        "year": 5,
+        "usable_kwh": 175.0,
+        "evening_unserved_kwh_month": 657.1,
+        "unserved_avoided_kwh_month": 4308.2,
+        "benefit_vs_new_pct": 98.7
+      },
+      {
+        "year": 10,
+        "usable_kwh": 150.0,
+        "evening_unserved_kwh_month": 734.6,
+        "unserved_avoided_kwh_month": 4197.8,
+        "benefit_vs_new_pct": 96.1
+      }
+    ],
+    "ten_year_mean_benefit_vs_new_pct": 98.4
+  },
+  "second_life": {
+    "nameplate_kwh_for_200_usable": 267,
+    "cost_vs_new": 1.33,
+    "breakeven_price_vs_new_at_assumed_life": 0.375,
+    "breakeven_life_years_at_assumed_price": 6.7,
+    "battery_service_inr_per_year": {
+      "new": 552000,
+      "second_life": 736000
+    }
+  }
+}

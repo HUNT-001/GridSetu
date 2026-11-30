@@ -1,0 +1,61 @@
+{
+  "about": {
+    "label": "SIMULATION: representative week, one seed; a sharing ledger on the simulated meter readings, settled through the DISCOM bill.",
+    "inputs": {
+      "kwp_per_solar_home": {
+        "value": 3.0,
+        "tag": "SOURCED",
+        "note": "the system size PM Surya Ghar subsidises in full"
+      },
+      "scenarios_kwp": {
+        "value": [
+          90,
+          900
+        ],
+        "tag": "ASSUMED",
+        "note": "today's 90 kWp (30 solar homes) and 900 kWp (300 solar homes)"
+      },
+      "local_price_inr_kwh": {
+        "value": 4.0,
+        "tag": "ASSUMED",
+        "note": "paid to the seller and by the buyer; between a feed-in rate and the domestic tariff"
+      },
+      "battery_charge_headroom_kw": {
+        "value": 100.0,
+        "tag": "SOURCED",
+        "note": "battery power rating, config/city.yaml"
+      },
+      "export_limit_kw": {
+        "value": 25.0,
+        "tag": "SOURCED",
+        "note": "config/city.yaml pilot_feeder.export_limit_kw"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "rooftop_kwp": 90,
+      "solar_homes": 30,
+      "generation_kwh": 2549.3,
+      "used_at_home_pct": 21.8,
+      "shared_with_neighbours_pct": 78.2,
+      "stored_in_community_battery_pct": 0.0,
+      "exported_pct": 0.0,
+      "beyond_export_limit_pct": 0.0,
+      "credit_per_solar_home_inr_month": 1152.0,
+      "buyers_saving_basis": "buyers pay the local price instead of the DISCOM tariff for shared energy"
+    },
+    {
+      "rooftop_kwp": 900,
+      "solar_homes": 300,
+      "generation_kwh": 25492.9,
+      "used_at_home_pct": 17.2,
+      "shared_with_neighbours_pct": 55.2,
+      "stored_in_community_battery_pct": 14.9,
+      "exported_pct": 2.6,
+      "beyond_export_limit_pct": 10.2,
+      "credit_per_solar_home_inr_month": 1032.0,
+      "buyers_saving_basis": "buyers pay the local price instead of the DISCOM tariff for shared energy"
+    }
+  ]
+}
