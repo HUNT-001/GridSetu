@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from gridsetu.calibration import score, window_outcomes
-from gridsetu.numbers import _pct_change, build_numbers, check_files
+from gridsetu.numbers import DOC_FIGURES, _pct_change, build_numbers, check_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +38,8 @@ def test_registry_covers_city_wams_power_flow_and_planning(tmp_path):
 
 
 def test_new_outputs_register_when_present(tmp_path):
-    # reliability indices and 11 kV losses appear once results.json carries them (not quoted yet: unchecked)
+    # reliability indices and 11 kV losses appear once results.json carries them; the README quotes
+    # SAIDI, SAIFI and evening availability for the baseline and GridSetu, so those are checked
     import json
     r = json.loads((ROOT / "outputs" / "results.json").read_text(encoding="utf-8"))
     for side in ("baseline", "gridsetu", "gridsetu_coordinated"):
@@ -51,7 +52,11 @@ def test_new_outputs_register_when_present(tmp_path):
     assert figs["reliability.baseline.saidi_h"]["display"] == "10.0 h"
     assert figs["reliability.gridsetu.saidi_h_per_year"]["value"] == 120
     assert figs["losses.python_11kv.gridsetu.pct"]["display"] == "0.25%"
-    assert not figs["reliability.baseline.saidi_h"]["check"]
+    for side in ("baseline", "gridsetu"):
+        for k in ("saidi_h", "saifi", "evening_availability_pct"):
+            assert figs[f"reliability.{side}.{k}"]["check"], (side, k)
+    assert not figs["reliability.coordinated.saidi_h"]["check"]
+    assert not figs["reliability.baseline.caidi_h"]["check"]
 
 
 def test_checker_catches_a_drifted_figure(tmp_path):
@@ -61,6 +66,27 @@ def test_checker_catches_a_drifted_figure(tmp_path):
     page = tmp_path / "doc.md"
     page.write_text("Evening unserved energy fell from 9,999 kWh.", encoding="utf-8")
     assert any(target in p for p in check_files(tmp_path, [str(page)]))
+
+
+def test_docs_quote_their_listed_figures():
+    # read-only against the committed registry; each doc is checked only for the figures it quotes
+    docs = [str(ROOT / d) for d in DOC_FIGURES]
+    assert check_files(ROOT / "outputs", docs) == []
+
+
+def test_doc_list_checks_only_its_figures(tmp_path, monkeypatch):
+    import json
+    figs = {"lv.stress.baseline.technical_loss_kwh": {"display": "2,461 kWh", "check": False},
+            "pilot.baseline.evening_unserved_kwh": {"display": "2,223 kWh", "check": True}}
+    (tmp_path / "numbers.json").write_text(json.dumps({"figures": figs}), encoding="utf-8")
+    page = tmp_path / "docs" / "QA_BANK.md"
+    page.parent.mkdir()
+    monkeypatch.setattr("gridsetu.numbers.DOC_FIGURES",
+                        {"docs/QA_BANK.md": ["lv.stress.*.technical_loss_kwh", "lv.nothing.*"]})
+    page.write_text("Losses are 2,461 kWh.", encoding="utf-8")
+    assert check_files(tmp_path, [str(page)]) == ["%s: no figure matches 'lv.nothing.*'" % page]
+    page.write_text("Losses are 4,411 kWh.", encoding="utf-8")
+    assert any("2,461 kWh" in p for p in check_files(tmp_path, [str(page)]))
 
 
 def test_pct_change_uses_true_minus_sign():

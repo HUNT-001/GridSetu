@@ -85,7 +85,7 @@ temperature and an ageing rate V = 2^((θh − 98)/6).
 up to the Python simulator's import at every step; MATLAB and the independent Python twin agree
 to 1e-8 at every step of every case.
 
-**What it found.** GridSetu cuts the transformer's peak loading from 1.26 to 1.10 pu and its
+**What it found.** GridSetu cuts the transformer's peak loading from 1.26 pu to 1.10 pu and its
 hot-spot peak by about 5 °C. A battery at the transformer cannot reduce line losses or voltage
 drop; splitting the same storage across the circuits cuts losses about 4%, voltage violations
 42%, and lifts the worst voltage from 0.906 to 0.914 pu. Losses are about 6% of energy.
