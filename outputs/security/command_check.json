@@ -1,0 +1,36 @@
+{
+  "about": {
+    "label": "Command authentication check: HMAC-SHA256 envelopes with timestamp, sequence number and nonce; IEC 62351-style, not certified.",
+    "max_age_s": 30.0,
+    "max_future_s": 5.0
+  },
+  "by_kind": {
+    "legitimate": {
+      "sent": 5000,
+      "accepted": 5000
+    },
+    "unsigned": {
+      "sent": 250,
+      "accepted": 0
+    },
+    "altered value": {
+      "sent": 250,
+      "accepted": 0
+    },
+    "replayed": {
+      "sent": 250,
+      "accepted": 0
+    },
+    "stale (2 minutes old)": {
+      "sent": 250,
+      "accepted": 0
+    },
+    "wrong key": {
+      "sent": 250,
+      "accepted": 0
+    }
+  },
+  "legitimate_accepted_pct": 100.0,
+  "attacks_sent": 1250,
+  "attacks_accepted": 0
+}

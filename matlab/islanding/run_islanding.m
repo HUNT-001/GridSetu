@@ -118,6 +118,18 @@ if isempty(i_close)
 else
     m.reconnected_at_s = rnd(t(i_close), 3);
 end
+% lineworker safety: how long the battery was tied to the dead feeder, and whether it ever closed onto it
+down = t >= p.t_trip & t < p.t_return;
+m.dead_feeder_energised_ms = round(1e3*sum(down & G(:, 10) > 0.5)*step);
+m.closed_onto_dead_feeder = any(down & t > p.t_trip + 0.2 & G(:, 10) > 0.5);
+% reconnection: voltage step across the tie at the moment it closes, and the current it drives
+if ~isempty(i_close)
+    th = G(i_close - 1, 12)*pi/180; v1 = G(i_close - 1, 3);
+    dv = abs(p.v_grid - v1*exp(1i*th));
+    m.closing_angle_deg = rnd(abs(G(i_close - 1, 12)), 2);
+    m.closing_voltage_step_pu = rnd(dv, 4);
+    m.closing_current_pu = rnd(dv/p.z_tie_pu, 3);
+end
 m.peak_inverter_kva = rnd(max(hypot(G(:, 4), G(:, 5))), 1);
 m.peak_battery_current_a = rnd(max(G(:, 7)), 1);
 m.critical_energy_served_kwh = rnd(x(13), 4);

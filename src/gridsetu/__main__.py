@@ -46,6 +46,8 @@ def main(argv=None):
     ow.add_argument("--out", default="outputs/economics")
     fs = sub.add_parser("fault-study", help="fault current in grid and island mode, protection and fault location")
     fs.add_argument("--out", default="outputs/faults")
+    sc = sub.add_parser("security-check", help="signed control commands: replay a week of traffic with attacks")
+    sc.add_argument("--out", default="outputs/security")
     rd = sub.add_parser("real-data", help="validate the scenario against real weather (NASA POWER) and prices (IEX)")
     rd.add_argument("--out", default="outputs/real_data")
     sv = sub.add_parser("serve", help="start the API (and the built dashboard, if web/dist exists)")
@@ -135,6 +137,10 @@ def main(argv=None):
         from .faults import run_study as run_faults
         r = run_faults(args.out)
         print(json.dumps({k: v for k, v in r.items() if k != "about"}, indent=1))
+        return
+    if args.cmd == "security-check":
+        from .security import run_check
+        print(json.dumps(run_check(args.out), indent=1))
         return
     if args.cmd == "real-data":
         from .realstudy import run_study

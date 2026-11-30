@@ -436,6 +436,10 @@ Every study behind the results, with its method, tool and standard. Each row lin
 | 9 | [Forecasting and the Reliability Reserve](#does-the-reliability-reserve-keep-its-word) | Can the feeder promise relief a day ahead and keep the promise? | Quantile gradient boosting with cross-conformal, self-adjusting bands; reserve confidence checked on 1,260 forecasts | LightGBM; Python | IEC 61968-5 (DER group forecast to ADMS/DERMS) | Band covers 78% of outcomes (target 80%); calls bounded by the offer met on 53 of 60 evenings |
 | 10 | Communication loss | What if 60% of control messages are lost? | Stress week rerun with message loss on the control slice | Python | – | Critical-load outage still 0.0 h |
 | 11 | [Faults: grid mode against island mode](#faults-grid-mode-against-island-mode) | Is every fault seen and cleared, with the grid and in the island? Can GridSetu say where it is? | Short-circuit calculation with an equivalent voltage source (c max, c min, hot cable); phase-to-neutral loop on the ABC messenger; breaker pickups against fault and motor-start currents; fault location from meter voltages with 1% noise | Python (`python -m gridsetu fault-study`) | IEC 60909-0; Schneider ComPacT NSX MicroLogic 2.2 setting ranges | Grid: 9.4 kA at the transformer, 365 A at the far end; a 300 A short-time pickup clears every street fault in 80 ms. Island: only 153 A from the inverter; clinic and school legs still clear, the pump leg clears only with a soft starter. Faulted bus found in 99.1% of trials |
+| 12 | [Lineworker safety and reconnection](#safety-lineworkers-earthing-and-the-battery) | Can the battery ever energise a line a crew is working on? What happens when the grid returns? | Time the battery stays tied to the dead feeder; dead-line closing check; voltage step and current at the moment the tie recloses | MATLAB/Octave islanding model (`run_islanding.m`) | IEEE 1547 / 1547.1 (cease to energise an unintentional island within 2 s) | Tied to the dead feeder 4 ms (grid-forming) or 100 ms (grid-following); never closes onto a dead feeder. Reclosing at 5.4° drives up to 6.6 × inverter current (upper bound): switch surge rating, or a tighter window |
+| 13 | [Earthing](#safety-lineworkers-earthing-and-the-battery) | How is the island earthed so faults are still detected? | Design review against neutral-switching guidance; fault-current result from study 11 | [`docs/SAFETY.md`](docs/SAFETY.md) | TN-C-S; Eaton 3-/4-pole switching guidance | Neutral never switched (3-pole static switch); battery-yard earth electrode; 300 mA RCDs on critical legs because the island gives only 153 A |
+| 14 | [Signed control commands](#signed-control-commands) | Can a forged or replayed command move the battery or pause homes? | HMAC-SHA256 envelopes with timestamp, sequence number and nonce; 5,000 commands with 1,250 attacks mixed in | Python (`python -m gridsetu security-check`); API `POST /api/v1/edge/command` | IEC 62351-style (not certified) | 5,000 of 5,000 legitimate accepted; 0 of 1,250 attacks accepted (unsigned, altered, replayed, stale, wrong key); about 6 µs to verify |
+| 15 | [Battery fire safety](#safety-lineworkers-earthing-and-the-battery) | What must the battery container meet? | Requirements checklist (not simulated) | [`docs/SAFETY.md`](docs/SAFETY.md) | CEA safety regulations, 2026 BESS amendment; IEC 62619, IEC 62933-5-2, UL 9540A, NFPA 855 | Two-fault-tolerant design, BMS shutdown, detection and suppression in the container, spacing, audit; LFP chemistry |
 
 ### Line model (short line)
 
@@ -445,12 +449,10 @@ LT lines here are 600 m long, so we model them as series R + jX. To check that, 
 
 Each item gets its own row in the table above when it is done.
 
-- **Lineworker safety and earthing:** proof that the feeder side stays dead while the critical bus is islanded; the reconnection transient; neutral–earth bonding of the island.
-- **Signed control commands:** authenticated, time-stamped commands; unsigned, altered or replayed commands rejected.
 - **2× and 3× rooftop solar:** the battery absorbing midday surplus; reverse power flow and overvoltage on the LV feeder.
 - **Peer-to-peer sharing:** surplus solar credited to its owners and shared with neighbours through the community battery.
 - **Battery capacity fade and second-life batteries** in the business case.
-- **Household data privacy** (DPDP Act 2023 and Rules 2025), **battery fire safety** (CEA safety regulations, 2026 amendment), **phase unbalance** sensitivity, and **theft and tamper detection** from transformer and meter energy balance.
+- **Household data privacy** (DPDP Act 2023 and Rules 2025), **phase unbalance** sensitivity, and **theft and tamper detection** from transformer and meter energy balance.
 
 ## Results
 
@@ -510,6 +512,21 @@ When the feeder is islanded, the battery inverter is the only source, and an inv
   - Backup: if the island voltage stays below 0.5 pu for 0.5 s with no breaker open, the inverter stops (ASSUMPTION for the setting), so a fault is never fed indefinitely.
 - **Fault location.** During a phase-to-neutral fault the meters on the faulted circuit read lower voltage toward the fault and the same voltage beyond it. With 1% meter noise, GridSetu placed the fault on the right bus in 99.1% of 1,400 trials, which it can pass to the DISCOM's outage management. This assumes the meters capture voltage during the fault; slower meter event logs would locate the circuit, not the bus.
 - **Limits.** The network, source fault level (250 MVA at 11 kV; 100 to 500 MVA changes the far-end current by under 1 A) and breaker settings are assumptions, marked in the code. This is a screening study, not a protection design; earth faults in the island are covered with the earthing study.
+
+### Safety: lineworkers, earthing and the battery
+
+Full design basis: [`docs/SAFETY.md`](docs/SAFETY.md). Figures from the islanding model (`outputs/islanding/islanding_summary.json`).
+
+- **The battery never energises a dead line.** It feeds only the dedicated critical-load circuit, through a static switch that opens when the grid is lost. The battery stays tied to the dead feeder for 4 ms with the grid-forming design (100 ms with grid-following), well inside the 2 s within which an inverter must stop energising an unintentional island. The tie closes only when grid voltage is present, so it never closes onto a dead feeder; the switch state goes to the DISCOM with the reserve so a crew's permit can lock it open.
+- **Reconnection.** The tie closes at 5.4° and a 0.094 pu voltage difference. Across the transformer impedance alone that drives up to 6.6 times the inverter's rated current for the first cycles (an upper bound). The static switch must be rated for it, or the closing window tightened; at 3° it would roughly halve.
+- **Earthing.** The neutral is never switched: a 3-pole static switch keeps the critical circuit's neutral connected to the transformer's earthed star point, because switching it would cut the earth-fault path when an inverter, which gives only 153 A into a fault, is the source. Each critical leg has a 300 mA RCD, and the battery yard has its own earth electrode.
+- **Battery fire safety.** The container is specified to the CEA's 2026 battery-storage safety amendment (two-fault-tolerant design, battery management shutdown, detection and automatic suppression, spacing, independent audit) and to IEC 62619, IEC 62933-5-2, UL 9540A and NFPA 855; the chemistry is lithium iron phosphate.
+
+### Signed control commands
+
+A command that moves the battery, pauses homes or closes the tie must be signed. [`src/gridsetu/security.py`](src/gridsetu/security.py) wraps every command in an envelope with an HMAC-SHA256 signature over the command, the sender's key, a timestamp, a sequence number and a random nonce. The edge controller rejects any command that is unsigned, signed with an unknown key, altered, more than 30 s old or replayed, and a rejected command changes nothing: the device keeps its last safe state, as when a command is lost. The API takes such commands at `POST /api/v1/edge/command`, and is off unless a key is configured.
+
+`python -m gridsetu security-check` sends 5,000 legitimate commands with 1,250 attacks mixed in (250 each: unsigned, altered value, replayed, two minutes old, wrong key). All 5,000 legitimate commands were accepted and none of the 1,250 attacks; checking a signature takes about 6 µs. This follows the approach of IEC 62351 but is not a certified implementation; in the field it would run inside an encrypted, authenticated channel (TLS, IEC 62351-3) with keys in the device's secure element.
 
 ### Unit commitment study
 
