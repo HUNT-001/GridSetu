@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased: safety, security, 2047 solar, sharing, privacy (November 2026)
+
+### Added
+- Lineworker safety and reconnection metrics in the islanding model: battery tied to the dead feeder 4 ms (grid-forming) or 100 ms; never closes onto a dead feeder; reclosing at 5.4 deg drives up to 6.6 x inverter current (upper bound). Summary committed to `outputs/islanding/`.
+- `docs/SAFETY.md`: lineworker safety, earthing (neutral never switched, battery-yard electrode, 300 mA RCDs), battery fire safety (CEA 2026 BESS amendment; IEC 62619, IEC 62933-5-2, UL 9540A, NFPA 855).
+- Signed control commands (`src/gridsetu/security.py`, `POST /api/v1/edge/command`, `python -m gridsetu security-check`): HMAC-SHA256 with timestamp, sequence and nonce; 5,000 legitimate accepted, 0 of 1,250 attacks accepted.
+- `python -m gridsetu futures`: rooftop solar at 1x, 2x, 3x and 10x; battery ageing (98.4% of the benefit kept over ten years); second-life battery break-even.
+- `python -m gridsetu p2p`: peer-to-peer sharing ledger for rooftop solar, settled through the DISCOM bill.
+- Phase-unbalance sensitivity in the LV study (`outputs/lv/sensitivity_unbalance.json`).
+- `docs/PRIVACY.md` (DPDP Act 2023 and Rules 2025), `docs/SERVICE_BLUEPRINT.md` (design artefact).
+- Ownership: the critical-load island's equipment (Rs 12.0 lakh); as a grant the DISCOM cost stays Rs 8.92/kWh, inside the fee Rs 11.86/kWh; unmaintained battery Rs 9.06/kWh.
+- README: Power-system studies rows 12 to 22, design artefacts, new sections.
+
+### Changed
+- Feeder day-ahead plan: a penalised slack for rooftop reverse flow beyond the export limit, so very high rooftop solar no longer makes the plan infeasible. Existing results are unchanged (reproduce check).
+
+## Unreleased: realistic LV network, fault study (November 2026)
+
+### Changed
+- LV feeder reconductored to 3x95 mm2 LT aerial bunched cable (MSEDCL specification, IS 14255; CEA guidelines recommend ABC for congested, theft-prone lanes). The earlier bare ACSR Rabbit layout, which put voltage outside limits in 93% to over 99% of steps, is kept as a sensitivity (`outputs/lv/sensitivity_bare_rabbit.json`). Stress week: losses about 6%; storage split across the circuits cuts losses about 4% and voltage violations 42%; peak transformer loading 1.26 -> 1.10 pu. MATLAB and Python still agree to 5e-9.
+- Ownership: losses avoided now worth Rs 0.19 lakh a year (was 0.43), so the DISCOM's net cost is Rs 8.92 per kWh of outage avoided (was 8.45).
+- Line-model check redone for the cable: charging current at most 24 mA, Ferranti rise about 2.5e-6 pu.
+
+### Added
+- `python -m gridsetu fault-study` (`src/gridsetu/faults.py`, `tests/test_faults.py`): IEC 60909-0 fault currents in grid and island mode, breaker pickups (MicroLogic 2.2 ranges), fault location from meter voltages. Grid 9.4 kA at the transformer to 365 A at the tail; island 153 A; the pump leg needs a soft starter for island faults to clear; faulted bus found in 99.1% of trials. Added to `scripts/reproduce.sh` and the number registry.
+- README: Power-system studies rows 3, 4, 5 updated and row 11 (faults) added; new section "Faults: grid mode against island mode".
+
+## Unreleased: dashboard screenshots retaken (November 2026)
+
+### Changed
+- Every README screenshot and both feeder animations retaken from the current run (1,090 fitted homes): control room (dark, light, phone), city and market, pilot feeder, city map, households, protection, architecture, scenario lab, copilot what-if, live ticker.
+- The one-day chart now also plots what the feeder draws from the grid (demand minus solar). With the fitted homes gross demand peaks mid-morning, but rooftop solar covers it; the draw from the grid peaks in the evening window (337 kW on the chart day).
+- Figures in `numbers.json` round halves up (2.25 h is 2.3 h), as the dashboard does, so the README and the dashboard show the same value. Whole-feeder outage with GridSetu now reads 2.3 h (−87%).
+
 ## Unreleased: fast-transfer islanding, recalibrated forecast band, ownership model (November 2026)
 
 ### Added

@@ -12,6 +12,8 @@ the README, deck text and submission answers cannot drift from the simulator.
 """
 from __future__ import annotations
 
+from decimal import ROUND_HALF_UP, Decimal
+
 import json
 import platform
 import subprocess
@@ -29,12 +31,17 @@ def _get(d: dict, path: str):
     return d
 
 
+def _half_up(v: float, dp: int = 0) -> Decimal:
+    """Round halves away from zero (2.25 -> 2.3), as the dashboard does, not to even."""
+    return Decimal(repr(v)).quantize(Decimal(1).scaleb(-dp), rounding=ROUND_HALF_UP)
+
+
 def _num(v: float, dp: int) -> str:
-    return f"{v:,.{dp}f}"
+    return f"{_half_up(v, dp):,.{dp}f}"
 
 
 def _pct_change(b: float, p: float) -> str:
-    c = round((p - b) / b * 100) if b else 0
+    c = int(_half_up((p - b) / b * 100)) if b else 0
     return f"{MINUS}{abs(c)}%" if c < 0 else f"+{c}%"
 
 
@@ -366,6 +373,21 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
         add("ownership.tn_free_power_per_home_month", o["tn_free_power_increase_per_home_per_month_inr"],
             "INR/home/month", f"₹{o['tn_free_power_increase_per_home_per_month_inr']:.0f}",
             f"{src}:tn_free_power_increase_per_home_per_month_inr", check=False)
+
+    # fault study (python -m gridsetu fault-study)
+    fs_path = out / "faults" / "faults.json"
+    if fs_path.exists():
+        f = json.loads(fs_path.read_text(encoding="utf-8"))
+        src = "faults/faults.json"
+        g, isl = f["grid_mode"], f["island_mode"]
+        add("faults.transformer_ik3_max_a", g["transformer_terminals_ik3_max_a"], "A",
+            f"{_num(g['transformer_terminals_ik3_max_a'] / 1e3, 1)} kA", f"{src}:grid_mode.transformer_terminals_ik3_max_a")
+        add("faults.tail_ik1_min_a", g["tail_ik1_min_a"], "A", f"{g['tail_ik1_min_a']} A",
+            f"{src}:grid_mode.tail_ik1_min_a")
+        add("faults.island_fault_a", isl["fault_current_a"], "A", f"{isl['fault_current_a']:.0f} A",
+            f"{src}:island_mode.fault_current_a")
+        add("faults.located_pct", f["fault_location"]["located_on_right_bus_pct"], "%",
+            f"{f['fault_location']['located_on_right_bus_pct']:.1f}%", f"{src}:fault_location.located_on_right_bus_pct")
 
     # households against real Indian smart-meter data (python -m gridsetu household-check)
     hh_path = out / "households" / "households.json"

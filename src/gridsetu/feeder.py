@@ -66,13 +66,14 @@ def plan_day(sc: Scenario, steps: np.ndarray, net_q50: np.ndarray, pv_q50: np.nd
     lo = b["soc_min"] * E if soc_floor_kwh is None else soc_floor_kwh
     m.soc = pyo.Var(m.T, bounds=(min(lo, soc0), b["soc_max"] * E))
     m.spill = pyo.Var(m.T, domain=nn)
+    m.revx = pyo.Var(m.T, domain=nn)          # rooftop surplus beyond the export limit (behind the meter, cannot be spilled here)
     m.over = pyo.Var(m.T, domain=nn)
     m.capslack = pyo.Var(m.T, domain=nn)
     m.floorslack = pyo.Var(m.T, domain=nn)
     m.peak = pyo.Var(domain=nn)
 
     def bal(mm, t):
-        return mm.imp[t] - mm.exp[t] == net_q50[t] - (pv_q50[t] - mm.spill[t]) + mm.ch[t] - mm.dis[t]
+        return mm.imp[t] - mm.exp[t] - mm.revx[t] == net_q50[t] - (pv_q50[t] - mm.spill[t]) + mm.ch[t] - mm.dis[t]
     m.bal = pyo.Constraint(m.T, rule=bal)
     m.spill_lim = pyo.Constraint(m.T, rule=lambda mm, t: mm.spill[t] <= pv_q50[t])
 
@@ -103,7 +104,7 @@ def plan_day(sc: Scenario, steps: np.ndarray, net_q50: np.ndarray, pv_q50: np.nd
         price[t] * m.imp[t] * dt - 0.5 * price[t] * m.exp[t] * dt
         + deg * (m.ch[t] + m.dis[t]) * dt
         + 200 * m.over[t] * dt + 150 * m.capslack[t] * dt + 80 * m.floorslack[t]
-        + 5 * m.spill[t] * dt for t in T) + f["peak_charge_inr_kw_day"] * m.peak,
+        + 5 * m.spill[t] * dt + 50 * m.revx[t] * dt for t in T) + f["peak_charge_inr_kw_day"] * m.peak,
         sense=pyo.minimize)
     res = pyo.SolverFactory(SOLVER).solve(m)
     if str(res.solver.termination_condition) != "optimal":

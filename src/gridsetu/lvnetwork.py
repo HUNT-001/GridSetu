@@ -195,4 +195,37 @@ def run_study(in_dir: str | Path = "outputs/matlab", out_dir: str | Path = "outp
             df.to_csv(out / f"f07_{week}_{name}_steps.csv")
             summary[f"{week}/{name}"] = summarise(df)
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if "line_bare_acsr_rabbit" in p:          # sensitivity: the earlier bare-conductor layout
+        pb = {**p, "line": p["line_bare_acsr_rabbit"]}
+        sens = {}
+        for week in WEEKS:
+            for name, sc in p["scenarios"].items():
+                loads = pd.read_csv(ind / f"f07_loads_{week}_{sc['variant']}.csv", index_col=0, parse_dates=True)
+                feeder = pd.read_csv(ind / f"f07_feeder_{week}_{sc['variant']}.csv", index_col=0, parse_dates=True)
+                sens[f"{week}/{name}"] = summarise(run_case(loads, feeder, pb, sc["storage_buses"]))
+        (out / "sensitivity_bare_rabbit.json").write_text(json.dumps(sens, indent=2), encoding="utf-8")
+    # sensitivity: phase unbalance, without inventing a phase assignment for every home.
+    # Worst case: one phase carries 40% of the load (40/30/30). Its current is 1.2x the balanced
+    # phase current, and the neutral carries the 0.1-of-total imbalance, 0.3x the balanced phase
+    # current, through the messenger (R_N/R_ph). The worst phase's drop on the lines is then about
+    # (1.2 + 0.3 R_N/R_ph) times the balanced drop. Applied to the balanced model's worst bus voltage
+    # at every step (transformer drop included, so slightly pessimistic).
+    ln = p["line"]
+    rn = ln.get("neutral_messenger", {}).get("r_ohm_per_km_20c")
+    if rn:
+        k = 1.2 + 0.3 * rn / ln["r_ohm_per_km_20c"]
+        lo = p["v_limit_pu"][0]
+        unb = {"worst_phase_share": 0.4, "drop_factor": round(k, 3)}
+        for name in ("baseline", "gridsetu_distributed"):
+            sc = p["scenarios"][name]
+            loads = pd.read_csv(ind / f"f07_loads_stress_{sc['variant']}.csv", index_col=0, parse_dates=True)
+            feeder = pd.read_csv(ind / f"f07_feeder_stress_{sc['variant']}.csv", index_col=0, parse_dates=True)
+            df = run_case(loads, feeder, p, sc["storage_buses"])
+            on = df["energized"] == 1
+            vb = df.loc[on, "v_min_pu"]
+            vw = 1 - k * (1 - vb)
+            unb[name] = {"balanced_min_pu": round(float(vb.min()), 4), "worst_phase_min_pu": round(float(vw.min()), 4),
+                         "balanced_steps_below_limit_pct": round(100 * float((vb < lo).mean()), 2),
+                         "worst_phase_steps_below_limit_pct": round(100 * float((vw < lo).mean()), 2)}
+        (out / "sensitivity_unbalance.json").write_text(json.dumps(unb, indent=2), encoding="utf-8")
     return summary

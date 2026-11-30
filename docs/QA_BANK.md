@@ -55,19 +55,19 @@ named bus; a test proves the bus loads add up to the feeder import at every step
 
 **Q: Does GridSetu reduce technical losses?**
 Not with the battery at the transformer. In the stress week, technical losses (lines plus
-transformer) are 4,411 kWh in the baseline and 4,480 kWh with GridSetu: about 2% more, because
+transformer) are 2,461 kWh in the baseline and 2,501 kWh with GridSetu: about 2% more, because
 GridSetu supplies energy that the baseline shed. Split across the three circuits, the same
-battery brings them to 4,203 kWh, about 5% below the baseline. So only the placement cuts
+battery brings them to 2,370 kWh, about 4% below the baseline. So only the placement cuts
 losses, and we recommend the split layout. (`matlab/results/summary.json`; see `docs/NUMBERS_LEDGER.md`.)
 
 **Q: What does it do for the transformer?**
-Peak loading falls from 1.37 to 1.20 pu and the hot-spot peak by about 5.6 °C, from 89.0 to 83.4 °C (IEC 60076-7 model, stress week).
+Peak loading falls from 1.26 to 1.10 pu and the hot-spot peak by about 5 °C, from 82.7 to 78.0 °C (IEC 60076-7 model, stress week).
 In this IS 1180 Level-2 unit ageing is already low in absolute terms, so the real benefit is
 fewer overload trips and headroom, not years of life.
 
 **Q: Where do your network parameters come from?**
 `matlab/f07_params.json`: transformer data from a DISCOM specification to IS 1180 Level 2,
-conductor resistance from a manufacturer's ACSR datasheet, and every assumption (lengths,
+conductor resistance from MSEDCL's aerial bunched cable specification (IS 14255), and every assumption (lengths,
 spacing, power factor, voltage limit) marked as one.
 
 ## Real data
@@ -147,7 +147,7 @@ chose to pay.
 **Q: Why would the DISCOM pay?**
 It gets a transformer upgrade put off (₹20 lakh, worth about ₹1.9 lakh a year), fewer
 technical losses, no overload trips, the clinic and pump always on, and a day-ahead reserve it
-can count on. Net of those savings it pays about ₹8.45 for each kWh of outage avoided, below the
+can count on. Net of those savings it pays about ₹8.92 for each kWh of outage avoided, below the
 ₹10 exchange ceiling it faces on short evenings.
 
 **Q: At ₹10/kWh it doesn't pay. Isn't that a problem?**

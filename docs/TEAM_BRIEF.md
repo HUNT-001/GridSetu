@@ -74,7 +74,7 @@ evenly. These go on the MATLAB slide as assumptions.
 ## The low-voltage model: `matlab/run_f07.m` and its Python twin `lvnetwork.py`
 
 **What it does.** Places the exported bus loads on a radial 415 V network (3 circuits × 7
-buses, 600 m of ACSR Rabbit each, a 315 kVA IS 1180 Level-2 transformer) and, for every
+buses, 600 m of 3×95 mm² aerial bunched cable each, a 315 kVA IS 1180 Level-2 transformer) and, for every
 15-minute step, solves a backward/forward-sweep load flow: start every voltage at the source
 value, compute each bus's current from its load, add the currents up the tree (backward), then
 subtract each branch's voltage drop down the tree (forward), and repeat until nothing changes.
@@ -85,17 +85,17 @@ temperature and an ageing rate V = 2^((θh − 98)/6).
 up to the Python simulator's import at every step; MATLAB and the independent Python twin agree
 to 1e-8 at every step of every case.
 
-**What it found.** GridSetu cuts the transformer's peak loading from 1.37 to 1.20 pu and its
-hot-spot peak by about 5.6 °C (89.0 to 83.4 °C). A battery at the transformer cannot reduce
-losses or voltage drop: technical losses go from 4,411 to 4,480 kWh in the stress week, because
-more energy is served. Splitting the same storage across the circuits brings them to 4,203 kWh
-(about 5% below the baseline) and lifts the worst voltage from 0.79 to 0.80 pu. Voltage is outside ±6% on the assumed network in every case.
+**What it found.** GridSetu cuts the transformer's peak loading from 1.26 to 1.10 pu and its
+hot-spot peak by about 5 °C. A battery at the transformer cannot reduce line losses or voltage
+drop; splitting the same storage across the circuits cuts losses about 4%, voltage violations
+42%, and lifts the worst voltage from 0.906 to 0.914 pu. Losses are about 6% of energy.
 
-**Likely question.** *Your voltages look terrible. Is the model wrong?* Three 600 m circuits
-each carry about 113 kW at the evening peak: roughly 166 A per phase, above Rabbit's 156 A
-rating. Hand estimate of the drop: 166 A × 0.67 Ω/km × 0.3 km ≈ 33 V of 240 V, about 14%, plus
-the transformer drop, minus the 433 V tap boost. The model agrees. The answer is the network,
-and GridSetu's per-bus map shows where.
+**Likely question.** *Why aerial bunched cable, and did you change it to get better numbers?*
+Our first layout used bare ACSR Rabbit; it put voltage outside limits in 93% to over 99% of
+steps, which no working feeder shows, because 166 A per phase at the peak is above Rabbit's
+156 A rating. The CEA guidelines recommend aerial bunched cable for congested, theft-prone lanes
+like this one, so the feeder is modelled reconductored. The bare-conductor case is still run as a
+sensitivity, and the conclusions on storage placement and the transformer are the same.
 
 ## Real data: `realdata.py` and `realstudy.py`
 
@@ -143,7 +143,7 @@ enough, the feeder is switched off as before, with the critical loads islanded o
 The calibration scores it on calls inside the offer.
 
 **What it found.**
-- Monthly home-hours without supply fall from 18,167 to 2,483, and whole-feeder outage from 16.7 h to 2.2 h (fitted homes).
+- Monthly home-hours without supply fall from 18,167 to 2,483, and whole-feeder outage from 16.7 h to 2.3 h (fitted homes).
 - With calls bounded by the day-ahead offer, 53 of 60 call evenings are met, and the 90% call confidence held 90.8% of the time: well calibrated.
 - With calls as the DISCOM makes them today (median 2.15 times our offer), 0 of 60 are met in full.
 - Across 20 feeders, home-hours without supply in the stress week fall 44% at full adoption (75% with the first, heavier homes; 26% before lifeline).
