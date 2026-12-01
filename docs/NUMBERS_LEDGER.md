@@ -50,11 +50,11 @@ interruption is at least one 15-minute step, so all count as sustained (IEEE 136
 
 | Figure | Baseline | GridSetu | + city DR | Key | Status |
 |---|--:|--:|--:|---|---|
-| SAIDI, h per household per month | 16.7 | 2.3 | 1.2 | `reliability.{baseline,gridsetu,coordinated}.saidi_h` ← `pilot_feeder_monthly.*.saidi_h.mean` | REGISTERED |
+| SAIDI, h per household per month | 16.7 | 2.3 | 1.2 | `reliability.{baseline,gridsetu,coordinated}.saidi_h` ← `pilot_feeder_monthly.*.saidi_h.mean` | CHECKED (baseline, GridSetu) |
 | SAIDI, h per household per year (if the simulated month repeats all year) | 200 | 27 | | `reliability.*.saidi_h_per_year` | REGISTERED |
-| SAIFI, interruptions per household per month | 23.7 | 7.6 | 4.7 | `reliability.*.saifi` | REGISTERED |
+| SAIFI, interruptions per household per month | 23.7 | 7.6 | 4.7 | `reliability.*.saifi` | CHECKED (baseline, GridSetu) |
 | CAIDI, h per interruption | 0.66 | 0.30 | 0.26 | `reliability.*.caidi_h` | REGISTERED |
-| Evening supply availability, 17:00–23:00 | 91.1% | 98.6% | 99.3% | `reliability.*.evening_availability_pct` | REGISTERED |
+| Evening supply availability, 17:00–23:00 | 91.1% | 98.6% | 99.3% | `reliability.*.evening_availability_pct` | CHECKED (baseline, GridSetu) |
 | Lifeline home-hours (supplied, but capped) | 0 | 1,015 | 1,184 | `pilot.*.lifeline_home_hours` | CHECKED (committed: 1,017 / 1,185) |
 
 Notes:
@@ -68,24 +68,24 @@ losses in either model.** Only the split battery (one third mid-way along each L
 
 | Figure, stress week | Baseline | GridSetu (battery at the transformer / 11 kV node 3) | GridSetu, battery split across the 3 LV circuits | Key | Status |
 |---|--:|--:|--:|---|---|
-| MATLAB LV model: lines + transformer, kWh | 4,411 | 4,480 (+1.6%) | 4,203 (−4.7%) | `lv.stress.{baseline,gridsetu,gridsetu_distributed}.technical_loss_kwh` ← `matlab/results/summary.json` | CHECKED |
-| MATLAB LV model: % of energy | 10.40% | 10.33% | 9.75% | `lv.stress.*.technical_loss_pct` | REGISTERED |
-| MATLAB LV model, representative week, kWh (%) | 4,282 (10.01%) | 4,432 (10.03%) | 4,074 (9.29%) | `lv.representative.*` | REGISTERED |
+| MATLAB LV model: lines + transformer, kWh | 2,461 kWh | 2,501 kWh (+1.6%) | 2,370 kWh (−3.7%) | `lv.stress.{baseline,gridsetu,gridsetu_distributed}.technical_loss_kwh` ← `matlab/results/summary.json` | CHECKED |
+| MATLAB LV model: % of energy | 6.1% | 6.0% | 5.7% | `lv.stress.*.technical_loss_pct` | REGISTERED |
+| MATLAB LV model, representative week, kWh (%) | 2,410 kWh (5.9%) | 2,493 kWh (5.9%) | 2,321 kWh (5.5%) | `lv.representative.*` | REGISTERED |
 | Python power flow: pilot's 11 kV line sections, kWh | 129 | 132 | not modelled | `losses.python_11kv.{baseline,gridsetu}.kwh` ← `results.json:power_flow_stress.feeder_11kv_losses.*.loss_kwh` | REGISTERED |
 | Python power flow: % of energy into the feeder | 0.34% | 0.34% | not modelled | `losses.python_11kv.*.pct` | REGISTERED |
 
 **Do the two models agree?** On the direction, yes. Both say a battery at the head of the network
 doesn't cut losses. Losses rise slightly in kWh because GridSetu supplies energy that the baseline
-didn't, and stay flat as a percentage. On size, they differ about 30-fold, and they should:
+didn't, and stay flat as a percentage. On size, they differ about 19-fold, and they should:
 they cover **different parts of the network**. The Python model covers only the 11 kV line, where the current is
 about 26 times lower than at 415 V for the same power. MATLAB covers the 415 V circuits and the
-transformer. Total technical losses would be roughly the sum. The 10% LV figure is mostly a result of the
-assumed layout (three 600 m circuits for 1,090 homes). `docs/TOPOLOGY.md` estimates 3–5% at the
-evening peak for realistic layouts, so treat it as an upper bound, not a property of the area.
+transformer. Total technical losses would be roughly the sum. The 6% LV figure depends on the
+assumed layout (three 600 m aerial-bunched-cable circuits for 1,090 homes); the bare-Rabbit
+layout modelled first gave about 10%. Treat it as a property of the assumed layout, not of the area.
 
 Peak reduction does cut I²R at the peak itself. But GridSetu moves energy to other hours and supplies more of it, so
 the weekly total doesn't fall. A deck must not say "GridSetu reduces technical losses" on these results.
-It can say "placing the storage along the LV circuits cuts losses about 5%" (MATLAB, split battery).
+It can say "placing the storage along the LV circuits cuts losses about 4%" (MATLAB, split battery, against the baseline).
 
 ## 4. Economics (item 4)
 
@@ -173,7 +173,7 @@ run time. The 0.01% row matches the committed Linux run. `phase2` is still not p
 | Simulink islanding: 0.55 pu, 40 ms, 100 ms, 0.99 pu, 0.965 pu, 49.84 Hz, 115°, 0.3 Hz, 6.94 s, 90 kW, 115 ms | `matlab/README.md` and `README.md` prose | Commit `matlab/islanding/results/islanding_summary.json` (written by `run_islanding`) and register it |
 | "Measured playback held 16.7 ms per frame" | README line 416 | A script or output that measures it, or remove the sentence |
 | Solar utilisation 99.3 → 100% | `results.json` | Deliberately unregistered: not a GridSetu effect |
-| Voltage violations under +6/−10% (847 bus-hours stress baseline) | a recount from `matlab/results/*_steps.csv` in `docs/TOPOLOGY.md` | Only if the team adopts the TNERC limit: change `v_limit_pu` and rerun MATLAB |
+| Voltage violations under +6/−10% (none in the stress week on the aerial-bunched-cable network) | a recount from `matlab/results/*_steps.csv` in `docs/TOPOLOGY.md` | Only if the team adopts the TNERC limit: change `v_limit_pu` and rerun MATLAB |
 
 ## 8. The brief's four goals: which figure or feature answers each
 

@@ -6,9 +6,11 @@ unit, the exact text used in the README, deck and forms, and the path it came fr
 the provenance of the run (git commit, Python and library versions).
 
 ``check_files`` fails if a document quotes a headline figure that no longer matches, so
-the README, deck text and submission answers cannot drift from the simulator.
+the README, deck text and submission answers cannot drift from the simulator. The README
+must quote every figure marked ``check``; a document listed in ``DOC_FIGURES`` must quote
+the figures listed for it there (it quotes only a few).
 
-    python -m gridsetu numbers --check README.md docs/submission/phase2_answers.md
+    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ import json
 import platform
 import subprocess
 from datetime import datetime, timezone
+from fnmatch import fnmatchcase
 from importlib import metadata
 from pathlib import Path
 
@@ -114,21 +117,23 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
     add("pilot.gridsetu.battery_cycles", round(g["battery_cycles"]["mean"], 1), "per month",
         f"{g['battery_cycles']['mean']:.1f}", f"results.json:{PILOT}.gridsetu.battery_cycles.mean")
 
-    # reliability in the DISCOM's terms (reliability.py); not yet quoted in the README, so not checked
+    # reliability in the DISCOM's terms (reliability.py); the README quotes SAIDI, SAIFI and
+    # evening availability for the baseline and GridSetu
+    quoted = ("baseline", "gridsetu")
     if "saidi_h" in g:
         for side in ("baseline", "gridsetu", "gridsetu_coordinated"):
             m = res[PILOT][side]
             tag = "coordinated" if side == "gridsetu_coordinated" else side
             src = f"results.json:{PILOT}.{side}"
             add(f"reliability.{tag}.saidi_h", round(m["saidi_h"]["mean"], 1), "h per household per month",
-                f"{m['saidi_h']['mean']:.1f} h", f"{src}.saidi_h.mean", check=False)
+                f"{m['saidi_h']['mean']:.1f} h", f"{src}.saidi_h.mean", check=side in quoted)
             add(f"reliability.{tag}.saifi", round(m["saifi"]["mean"], 1), "interruptions per household per month",
-                f"{m['saifi']['mean']:.1f}", f"{src}.saifi.mean", check=False)
+                f"{m['saifi']['mean']:.1f}", f"{src}.saifi.mean", check=side in quoted)
             add(f"reliability.{tag}.caidi_h", round(m["caidi_h"]["mean"], 2), "h per interruption",
                 f"{m['caidi_h']['mean']:.2f} h", f"{src}.caidi_h.mean", check=False)
             add(f"reliability.{tag}.evening_availability_pct", round(m["evening_supply_availability_pct"]["mean"], 1),
                 "% of household-hours 17:00-23:00", f"{m['evening_supply_availability_pct']['mean']:.1f}%",
-                f"{src}.evening_supply_availability_pct.mean", check=False)
+                f"{src}.evening_supply_availability_pct.mean", check=side in quoted)
         for side, tag in (("baseline", "baseline"), ("gridsetu", "gridsetu")):
             s = res[PILOT][side]["saidi_h"]["mean"]
             add(f"reliability.{tag}.saidi_h_per_year", round(12 * s), "h per household per year",
@@ -487,9 +492,26 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
     return doc
 
 
+# Documents that quote only some figures: the registry keys (glob patterns) each must quote,
+# whatever their ``check`` flag. Any other file must quote every figure marked ``check``.
+DOC_FIGURES = {
+    "docs/QA_BANK.md": ["lv.stress.*.technical_loss_kwh",
+                        "lv.stress.baseline.peak_transformer_loading_pu", "lv.stress.gridsetu.peak_transformer_loading_pu",
+                        "lv.stress.baseline.max_hotspot_c", "lv.stress.gridsetu.max_hotspot_c"],
+    "docs/TEAM_BRIEF.md": ["lv.stress.baseline.peak_transformer_loading_pu",
+                           "lv.stress.gridsetu.peak_transformer_loading_pu"],
+    "docs/NUMBERS_LEDGER.md": ["lv.*.technical_loss_kwh", "lv.*.technical_loss_pct"],
+    "docs/TOPOLOGY.md": ["lv.stress.*.technical_loss_kwh", "lv.stress.baseline.peak_transformer_loading_pu"],
+}
+
+
 def check_files(out_dir: str | Path, files: list[str]) -> list[str]:
-    """Every figure marked check=True must appear, as written in `display`, in each file."""
+    """Each file must quote its figures exactly as written in `display`.
+
+    For a file in ``DOC_FIGURES`` those are the keys listed there; for any other file, every
+    figure marked check=True. A pattern that matches no figure is itself a problem."""
     doc = json.loads((Path(out_dir) / "numbers.json").read_text(encoding="utf-8"))
+    figures = doc["figures"]
     problems = []
     for f in files:
         p = Path(f)
@@ -497,7 +519,18 @@ def check_files(out_dir: str | Path, files: list[str]) -> list[str]:
             problems.append(f"{f}: file not found")
             continue
         text = p.read_text(encoding="utf-8")
-        for key, fig in doc["figures"].items():
-            if fig["check"] and fig["display"] not in text:
-                problems.append(f"{f}: '{fig['display']}' ({key}) not found")
+        where = p.resolve().as_posix()
+        patterns = next((v for k, v in DOC_FIGURES.items() if where.endswith("/" + k)), None)
+        if patterns is None:
+            keys = [k for k, fig in figures.items() if fig["check"]]
+        else:
+            keys = []
+            for pat in patterns:
+                hits = [k for k in figures if fnmatchcase(k, pat)]
+                if not hits:
+                    problems.append(f"{f}: no figure matches '{pat}'")
+                keys += [k for k in hits if k not in keys]
+        for key in keys:
+            if figures[key]["display"] not in text:
+                problems.append(f"{f}: '{figures[key]['display']}' ({key}) not found")
     return problems

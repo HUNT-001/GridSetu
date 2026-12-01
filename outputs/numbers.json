@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-11-30T18:06:22+00:00",
-    "git_commit": "af7f68d",
+    "generated_at": "2026-11-30T18:39:51+00:00",
+    "git_commit": "b9c6115",
     "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
@@ -247,14 +247,14 @@
       "unit": "h per household per month",
       "display": "16.7 h",
       "source": "results.json:pilot_feeder_monthly.baseline.saidi_h.mean",
-      "check": false
+      "check": true
     },
     "reliability.baseline.saifi": {
       "value": 23.7,
       "unit": "interruptions per household per month",
       "display": "23.7",
       "source": "results.json:pilot_feeder_monthly.baseline.saifi.mean",
-      "check": false
+      "check": true
     },
     "reliability.baseline.caidi_h": {
       "value": 0.66,
@@ -268,21 +268,21 @@
       "unit": "% of household-hours 17:00-23:00",
       "display": "91.1%",
       "source": "results.json:pilot_feeder_monthly.baseline.evening_supply_availability_pct.mean",
-      "check": false
+      "check": true
     },
     "reliability.gridsetu.saidi_h": {
       "value": 2.3,
       "unit": "h per household per month",
       "display": "2.3 h",
       "source": "results.json:pilot_feeder_monthly.gridsetu.saidi_h.mean",
-      "check": false
+      "check": true
     },
     "reliability.gridsetu.saifi": {
       "value": 7.6,
       "unit": "interruptions per household per month",
       "display": "7.6",
       "source": "results.json:pilot_feeder_monthly.gridsetu.saifi.mean",
-      "check": false
+      "check": true
     },
     "reliability.gridsetu.caidi_h": {
       "value": 0.3,
@@ -296,7 +296,7 @@
       "unit": "% of household-hours 17:00-23:00",
       "display": "98.6%",
       "source": "results.json:pilot_feeder_monthly.gridsetu.evening_supply_availability_pct.mean",
-      "check": false
+      "check": true
     },
     "reliability.coordinated.saidi_h": {
       "value": 1.2,

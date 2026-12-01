@@ -61,7 +61,7 @@ battery brings them to 2,370 kWh, about 4% below the baseline. So only the place
 losses, and we recommend the split layout. (`matlab/results/summary.json`; see `docs/NUMBERS_LEDGER.md`.)
 
 **Q: What does it do for the transformer?**
-Peak loading falls from 1.26 to 1.10 pu and the hot-spot peak by about 5 °C, from 82.7 to 78.0 °C (IEC 60076-7 model, stress week).
+Peak loading falls from 1.26 pu to 1.10 pu and the hot-spot peak by about 5 °C, from 82.7 °C to 78.0 °C (IEC 60076-7 model, stress week).
 In this IS 1180 Level-2 unit ageing is already low in absolute terms, so the real benefit is
 fewer overload trips and headroom, not years of life.
 

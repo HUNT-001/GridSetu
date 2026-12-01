@@ -477,6 +477,16 @@ Monthly composite of three normal weeks and one stress week (a forced 125 MW coa
 
 The feeder has 1,090 homes whose load is fitted to measured Indian smart-meter data (see "Our homes against real Indian homes"). *+ city DR* adds city-level solar-hour irrigation and 15 MW of industrial demand response. Seed ranges: baseline evening unserved energy 1,124 to 3,062 kWh; GridSetu 445 to 651 kWh.
 
+**Reliability in the DISCOM's terms** (per household, per month). The baseline is today's rotational load-shedding by the DISCOM, with no storage and no demand response on the feeder.
+
+| Index, per household per month | Baseline | GridSetu |
+|---|--:|--:|
+| SAIDI: hours without supply | 16.7 h | 2.3 h |
+| SAIFI: interruptions | 23.7 | 7.6 |
+| Evening supply availability, 17:00 to 23:00 | 91.1% | 98.6% |
+
+A home counts as interrupted only when it has no supply at all; a home on the 200 W lifeline or with one appliance paused is still supplied. Every interruption lasts at least one 15-minute step, so each rotation block counts as one, which is why SAIFI is high ([`reliability.py`](src/gridsetu/reliability.py)).
+
 **Other studies (stress week)**
 - **Fairness:** 842 of the 1,090 homes had a Tier-3 appliance running while curtailment was needed, and 830 of them shared it, at most 5.5 hours each. Gini of paused hours among those homes 0.22, with 1,486 user overrides honoured. The other homes had nothing to pause, so they were never asked.
 - **Forecast:** the q10 to q90 band covered the actual net load 78% of the time (nominal 80%), with a median error of 4.4%. The band is calibrated on all eight history weeks (cross-conformal) and then adjusts itself each day to the misses of the day before (adaptive conformal inference); before this change it covered 72%. The published reserve still uses its own, more cautious bound and held every evening (see below).
