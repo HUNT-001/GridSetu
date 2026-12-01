@@ -140,6 +140,22 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
                 f"{12 * s:,.0f} h a year", f"12 x results.json:{PILOT}.{side}.saidi_h.mean "
                 "(if the simulated month repeats all year)", check=False)
 
+    # "What the software adds": the same battery on a simple rule, no software (feeder.py battery_only)
+    bo = res[PILOT].get("battery_only")
+    if bo:
+        src = f"results.json:{PILOT}.battery_only"
+        for key, mkey, unit, dp, tmpl in SPEC:
+            v = bo[mkey]["mean"]
+            add(f"pilot.battery_only.{key}", round(v, dp), unit, tmpl.format(v=_num(v, dp)), f"{src}.{mkey}.mean",
+                check=key in ("all_hours_unserved_kwh", "critical_outage_h"))   # the README table quotes these
+        add("reliability.battery_only.saidi_h", round(bo["saidi_h"]["mean"], 1), "h per household per month",
+            f"{bo['saidi_h']['mean']:.1f} h", f"{src}.saidi_h.mean")
+        add("reliability.battery_only.saifi", round(bo["saifi"]["mean"], 1), "interruptions per household per month",
+            f"{bo['saifi']['mean']:.1f}", f"{src}.saifi.mean")
+        add("reliability.battery_only.evening_availability_pct", round(bo["evening_supply_availability_pct"]["mean"], 1),
+            "% of household-hours 17:00-23:00", f"{bo['evening_supply_availability_pct']['mean']:.1f}%",
+            f"{src}.evening_supply_availability_pct.mean")
+
     # city, protection, isolated microgrid, AC power flow, planning factors (results.json)
     cs = res["city"]["stress"]
     add("city.baseline.ens_mwh", round(cs["baseline"]["energy_not_served_mwh"]), "MWh/stress week",
@@ -311,6 +327,83 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
             add("economics.battery_cost_per_kwh_delivered", e["battery_cost_per_kwh_delivered_inr"], "INR/kWh",
                 f"₹{e['battery_cost_per_kwh_delivered_inr']:.1f} per kWh delivered",
                 f"{src}.battery_cost_per_kwh_delivered_inr", check=False)
+
+    # alternatives, targeted plugs, value of lost load (python -m gridsetu alternatives)
+    al_path = out / "economics" / "alternatives.json"
+    if al_path.exists():
+        al = json.loads(al_path.read_text(encoding="utf-8"))
+        src = "economics/alternatives.json"
+        for name, row in al["alternatives"].items():
+            m = row["monthly"]
+            add(f"alt.{name}.saidi_h", m["saidi_h"], "h per household per month", f"{m['saidi_h']:.1f} h",
+                f"{src}:alternatives.{name}.monthly.saidi_h")
+            add(f"alt.{name}.critical_outage_h", m["critical_outage_hours"], "h/month",
+                f"{m['critical_outage_hours']:.1f} h", f"{src}:alternatives.{name}.monthly.critical_outage_hours")
+            if row.get("annual_cost_inr") is not None:
+                add(f"alt.{name}.annual_cost_lakh", round(row["annual_cost_inr"] / 1e5, 2), "INR lakh/year",
+                    f"₹{row['annual_cost_inr'] / 1e5:.2f} lakh", f"{src}:alternatives.{name}.annual_cost_inr")
+            if row.get("cost_per_avoided_home_outage_hour_inr") is not None:
+                c = row["cost_per_avoided_home_outage_hour_inr"]
+                add(f"alt.{name}.cost_per_avoided_home_outage_hour", c, "INR/home-hour", f"₹{c:.2f}",
+                    f"{src}:alternatives.{name}.cost_per_avoided_home_outage_hour_inr")
+            if "home_outage_hours_avoided_per_year" in row:
+                h = row["home_outage_hours_avoided_per_year"]
+                add(f"alt.{name}.home_outage_hours_avoided", h, "home-hours/year", f"{h:,}",
+                    f"{src}:alternatives.{name}.home_outage_hours_avoided_per_year", check=False)
+        tp = al["targeted_smart_plugs"]
+        add("targeted_plugs.homes", tp["homes_with_plug"], "homes", f"{tp['homes_with_plug']:,} homes",
+            f"{src}:targeted_smart_plugs.homes_with_plug")
+        add("targeted_plugs.share_pct", round(100 * tp["homes_with_plug_share"]), "%",
+            f"{100 * tp['homes_with_plug_share']:.0f}%", f"{src}:targeted_smart_plugs.homes_with_plug_share", check=False)
+        for side in ("all_homes", "targeted"):
+            s = tp[side]
+            add(f"targeted_plugs.{side}.cost_per_home_month", s["cost_per_home_per_month_inr"], "INR/home/month",
+                f"₹{s['cost_per_home_per_month_inr']:.1f}", f"{src}:targeted_smart_plugs.{side}.cost_per_home_per_month_inr")
+            add(f"targeted_plugs.{side}.saidi_h", s["monthly"]["saidi_h"], "h per household per month",
+                f"{s['monthly']['saidi_h']:.2f} h", f"{src}:targeted_smart_plugs.{side}.monthly.saidi_h")
+            add(f"targeted_plugs.{side}.unserved_avoided_kwh", s["unserved_avoided_kwh_per_year"], "kWh/year",
+                f"{s['unserved_avoided_kwh_per_year']:,} kWh",
+                f"{src}:targeted_smart_plugs.{side}.unserved_avoided_kwh_per_year")
+            add(f"targeted_plugs.{side}.breakeven_inr_per_kwh", s["breakeven_value_inr_per_kwh"], "INR/kWh",
+                f"₹{s['breakeven_value_inr_per_kwh']:.2f}", f"{src}:targeted_smart_plugs.{side}.breakeven_value_inr_per_kwh")
+            c = s.get("cost_per_avoided_home_outage_hour_inr")
+            if c is not None:
+                add(f"targeted_plugs.{side}.cost_per_avoided_home_outage_hour", c, "INR/home-hour", f"₹{c:.2f}",
+                    f"{src}:targeted_smart_plugs.{side}.cost_per_avoided_home_outage_hour_inr")
+        vl = al["value_of_lost_load"]
+        for c, x in vl["by_class"].items():
+            add(f"voll.{c}.unserved_avoided_kwh", x["unserved_avoided_kwh_per_year"], "kWh/year",
+                f"{x['unserved_avoided_kwh_per_year']:,} kWh",
+                f"{src}:value_of_lost_load.by_class.{c}.unserved_avoided_kwh_per_year")
+            if x["value_inr_per_year"] is not None:
+                add(f"voll.{c}.value_lakh", round(x["value_inr_per_year"] / 1e5, 1), "INR lakh/year",
+                    f"₹{x['value_inr_per_year'] / 1e5:.1f} lakh", f"{src}:value_of_lost_load.by_class.{c}.value_inr_per_year")
+        add("voll.valued_bcr", vl["valued_classes_benefit_cost_ratio"], "ratio",
+            f"{vl['valued_classes_benefit_cost_ratio']:.2f}", f"{src}:value_of_lost_load.valued_classes_benefit_cost_ratio")
+        il = vl.get("all_loads_planning_illustration")
+        if il:
+            add("voll.illustration.value_lakh", round(il["value_inr_per_year"] / 1e5, 1), "INR lakh/year",
+                f"₹{il['value_inr_per_year'] / 1e5:.1f} lakh",
+                f"{src}:value_of_lost_load.all_loads_planning_illustration.value_inr_per_year")
+            add("voll.illustration.bcr", il["benefit_cost_ratio"], "ratio", f"{il['benefit_cost_ratio']:.2f}",
+                f"{src}:value_of_lost_load.all_loads_planning_illustration.benefit_cost_ratio")
+    sf_path = out / "economics" / "stress_frequency.json"
+    if sf_path.exists():
+        sf = json.loads(sf_path.read_text(encoding="utf-8"))
+        src = "economics/stress_frequency.json:cases"
+        for i, c in enumerate(sf["cases"]):
+            n = c["stress_weeks_per_year"]
+            for side in ("baseline", "gridsetu"):
+                add(f"stress_freq.{n}.{side}.saidi_h_per_year", c["saidi_h_per_year"][side], "h per household per year",
+                    f"{c['saidi_h_per_year'][side]:.0f} h", f"{src}[{i}].saidi_h_per_year.{side}")
+            add(f"stress_freq.{n}.breakeven_inr_per_kwh", c["breakeven_value_inr_per_kwh"], "INR/kWh",
+                f"₹{c['breakeven_value_inr_per_kwh']:.2f}", f"{src}[{i}].breakeven_value_inr_per_kwh")
+            if c.get("cost_per_avoided_home_outage_hour_inr") is not None:
+                add(f"stress_freq.{n}.cost_per_avoided_home_outage_hour", c["cost_per_avoided_home_outage_hour_inr"],
+                    "INR/home-hour", f"₹{c['cost_per_avoided_home_outage_hour_inr']:.2f}",
+                    f"{src}[{i}].cost_per_avoided_home_outage_hour_inr")
+            add(f"stress_freq.{n}.bcr_diesel", c["benefit_cost_ratio_diesel"], "ratio",
+                f"{c['benefit_cost_ratio_diesel']:.2f}", f"{src}[{i}].benefit_cost_ratio_diesel")
 
     # 20-feeder fleet and unit commitment (python -m gridsetu phase2)
     p2_path = out / "phase2" / "phase2.json"

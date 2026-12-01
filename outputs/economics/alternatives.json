@@ -1,0 +1,357 @@
+{
+  "about": {
+    "label": "SIMULATION: synthetic data, not field measurement",
+    "seeds": 3,
+    "baseline_definition": "today's rotational load-shedding by the DISCOM, with no storage and no demand response on the feeder",
+    "month": "3 representative weeks + 1 stress week; annual figures use 13 stress weeks a year as economics.json",
+    "upgrade": "baseline operation with layout D/E transformer capacity from outputs/lv/layouts.json, converted to kW at today's 300 kW per 315 kVA",
+    "battery_only": "cannot answer DISCOM calls (no comms), so rotation switches it off like the baseline",
+    "inverters": "lights and fans only, like the lifeline; no help for the clinic, school or pump; recharging load not added to the feeder",
+    "inverter": {
+      "rating_va": 900,
+      "battery": "150 Ah 12 V lead-acid",
+      "usable_kwh": 0.9,
+      "backup_load_kw": 0.25,
+      "recharge_kw": 0.13,
+      "ownership_share": 0.3,
+      "ownership_sensitivity": [
+        0.1,
+        0.5
+      ],
+      "price_inr": null,
+      "life_years": null
+    }
+  },
+  "alternatives": {
+    "baseline": {
+      "label": "Baseline: today's rotational load-shedding, no storage, no demand response",
+      "monthly": {
+        "saidi_h": 16.67,
+        "saifi": 23.67,
+        "critical_outage_hours": 16.67,
+        "overload_trips": 13.0,
+        "dark_home_hours": 18166.67,
+        "evening_supply_availability_pct": 91.12
+      }
+    },
+    "upgrade_D": {
+      "label": "Transformer upgrade only: layout D (4 x 100 kVA), no battery",
+      "monthly": {
+        "saidi_h": 3.83,
+        "saifi": 11.67,
+        "critical_outage_hours": 3.83,
+        "overload_trips": 0.0,
+        "dark_home_hours": 4178.33,
+        "evening_supply_availability_pct": 97.77
+      },
+      "home_outage_hours_avoided_per_year": 181848,
+      "unserved_avoided_kwh_per_year": 49371,
+      "extra_energy_cost_inr_per_year": 364907,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "upgrade_capex_inr.D",
+        "upgrade_life_years"
+      ],
+      "lv_peak_snapshot": {
+        "min_voltage_pu": 1.0055,
+        "transformer_loading_pu": 0.9256,
+        "loss_pct_of_load": 2.3
+      }
+    },
+    "upgrade_E": {
+      "label": "Transformer upgrade only: layout E (2 x 250 kVA), no battery",
+      "monthly": {
+        "saidi_h": 3.83,
+        "saifi": 11.67,
+        "critical_outage_hours": 3.83,
+        "overload_trips": 0.0,
+        "dark_home_hours": 4178.33,
+        "evening_supply_availability_pct": 97.77
+      },
+      "home_outage_hours_avoided_per_year": 181848,
+      "unserved_avoided_kwh_per_year": 49371,
+      "extra_energy_cost_inr_per_year": 364907,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "upgrade_capex_inr.E",
+        "upgrade_life_years"
+      ],
+      "lv_peak_snapshot": {
+        "min_voltage_pu": 1.0028,
+        "transformer_loading_pu": 0.7402,
+        "loss_pct_of_load": 2.47
+      }
+    },
+    "gridsetu": {
+      "label": "GridSetu (current design)",
+      "monthly": {
+        "saidi_h": 2.28,
+        "saifi": 7.63,
+        "critical_outage_hours": 0.0,
+        "overload_trips": 0.0,
+        "dark_home_hours": 2483.17,
+        "evening_supply_availability_pct": 98.64
+      },
+      "home_outage_hours_avoided_per_year": 203886,
+      "unserved_avoided_kwh_per_year": 52081,
+      "extra_energy_cost_inr_per_year": 224114,
+      "annual_cost_inr": 904000,
+      "cost_per_avoided_home_outage_hour_inr": 5.53,
+      "status": "COMPUTED"
+    },
+    "gridsetu_and_upgrade_D": {
+      "label": "GridSetu and the layout D transformer upgrade",
+      "monthly": {
+        "saidi_h": 2.28,
+        "saifi": 7.63,
+        "critical_outage_hours": 0.0,
+        "overload_trips": 0.0,
+        "dark_home_hours": 2483.0,
+        "evening_supply_availability_pct": 98.64
+      },
+      "home_outage_hours_avoided_per_year": 203888,
+      "unserved_avoided_kwh_per_year": 52297,
+      "extra_energy_cost_inr_per_year": 216672,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "upgrade_capex_inr.D",
+        "upgrade_life_years"
+      ]
+    },
+    "gridsetu_and_upgrade_E": {
+      "label": "GridSetu and the layout E transformer upgrade",
+      "monthly": {
+        "saidi_h": 2.28,
+        "saifi": 7.63,
+        "critical_outage_hours": 0.0,
+        "overload_trips": 0.0,
+        "dark_home_hours": 2483.0,
+        "evening_supply_availability_pct": 98.64
+      },
+      "home_outage_hours_avoided_per_year": 203888,
+      "unserved_avoided_kwh_per_year": 52297,
+      "extra_energy_cost_inr_per_year": 212018,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "upgrade_capex_inr.E",
+        "upgrade_life_years"
+      ]
+    },
+    "battery_only": {
+      "label": "The same battery on a simple local rule, no software",
+      "monthly": {
+        "saidi_h": 3.83,
+        "saifi": 11.67,
+        "critical_outage_hours": 0.0,
+        "overload_trips": 0.0,
+        "dark_home_hours": 4178.33,
+        "evening_supply_availability_pct": 97.77
+      },
+      "home_outage_hours_avoided_per_year": 181848,
+      "unserved_avoided_kwh_per_year": 50455,
+      "extra_energy_cost_inr_per_year": 427153,
+      "annual_cost_inr": 552000,
+      "cost_per_avoided_home_outage_hour_inr": 5.38,
+      "status": "COMPUTED",
+      "cost_note": "battery only, at the same benchmark tariff; no plugs, controller or comms"
+    },
+    "home_inverters_10pct": {
+      "label": "Home inverters in 10% of homes (900 VA, 150 Ah 12 V lead-acid)",
+      "monthly": {
+        "saidi_h": 15.0,
+        "saifi": 21.3,
+        "critical_outage_hours": 16.67,
+        "overload_trips": 13.0,
+        "dark_home_hours": 16350.0,
+        "evening_supply_availability_pct": 92.01
+      },
+      "home_outage_hours_avoided_per_year": 23617,
+      "unserved_avoided_kwh_per_year": 3397,
+      "extra_energy_cost_inr_per_year": 0,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "inverter.price_inr",
+        "inverter.life_years"
+      ],
+      "headline_share": false
+    },
+    "home_inverters_30pct": {
+      "label": "Home inverters in 30% of homes (900 VA, 150 Ah 12 V lead-acid)",
+      "monthly": {
+        "saidi_h": 11.67,
+        "saifi": 16.57,
+        "critical_outage_hours": 16.67,
+        "overload_trips": 13.0,
+        "dark_home_hours": 12716.67,
+        "evening_supply_availability_pct": 93.78
+      },
+      "home_outage_hours_avoided_per_year": 70850,
+      "unserved_avoided_kwh_per_year": 10195,
+      "extra_energy_cost_inr_per_year": 0,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "inverter.price_inr",
+        "inverter.life_years"
+      ],
+      "headline_share": true
+    },
+    "home_inverters_50pct": {
+      "label": "Home inverters in 50% of homes (900 VA, 150 Ah 12 V lead-acid)",
+      "monthly": {
+        "saidi_h": 8.33,
+        "saifi": 11.83,
+        "critical_outage_hours": 16.67,
+        "overload_trips": 13.0,
+        "dark_home_hours": 9083.33,
+        "evening_supply_availability_pct": 95.56
+      },
+      "home_outage_hours_avoided_per_year": 118083,
+      "unserved_avoided_kwh_per_year": 16891,
+      "extra_energy_cost_inr_per_year": 0,
+      "annual_cost_inr": null,
+      "cost_per_avoided_home_outage_hour_inr": null,
+      "status": "PENDING_SOURCE",
+      "missing_inputs": [
+        "inverter.price_inr",
+        "inverter.life_years"
+      ],
+      "headline_share": false
+    }
+  },
+  "targeted_smart_plugs": {
+    "definition": "a plug only in homes whose evening (17:00-23:00) Tier-3 load reaches 0.3 kW in the normal week; the feeder is re-simulated with only those homes controllable",
+    "homes_with_plug_share": 0.335,
+    "homes_with_plug": 365,
+    "all_homes": {
+      "unserved_avoided_kwh_per_year": 52081,
+      "extra_energy_cost_inr_per_year": 224114,
+      "avg_purchase_price_inr_per_kwh": {
+        "baseline": 4.0,
+        "gridsetu": 4.0
+      },
+      "costs_inr_per_year": {
+        "battery": 552000,
+        "smart_plugs": 327000,
+        "controller_comms": 25000
+      },
+      "total_cost_inr_per_year": 904000,
+      "cost_per_home_per_month_inr": 69.1,
+      "breakeven_value_inr_per_kwh": 21.66,
+      "at_reference_values": {
+        "iex_ceiling": {
+          "value_inr_per_kwh": 10.0,
+          "reliability_value_inr": 520806,
+          "net_inr_per_year": -607308,
+          "benefit_cost_ratio": 0.46
+        },
+        "diesel_backup": {
+          "value_inr_per_kwh": 33.18,
+          "reliability_value_inr": 1728210,
+          "net_inr_per_year": 600095,
+          "benefit_cost_ratio": 1.53
+        }
+      },
+      "home_outage_hours_avoided_per_year": 203886,
+      "cost_per_avoided_home_outage_hour_inr": 5.53,
+      "battery_discharge_kwh_per_year": 50745,
+      "battery_cost_per_kwh_delivered_inr": 10.88,
+      "monthly": {
+        "saidi_h": 2.28,
+        "saifi": 7.63,
+        "critical_outage_hours": 0.0,
+        "overload_trips": 0.0,
+        "dark_home_hours": 2483.17,
+        "evening_supply_availability_pct": 98.64
+      }
+    },
+    "targeted": {
+      "unserved_avoided_kwh_per_year": 51440,
+      "extra_energy_cost_inr_per_year": 217462,
+      "avg_purchase_price_inr_per_kwh": {
+        "baseline": 4.0,
+        "gridsetu": 4.0
+      },
+      "costs_inr_per_year": {
+        "battery": 552000,
+        "smart_plugs": 109500,
+        "controller_comms": 25000
+      },
+      "total_cost_inr_per_year": 686500,
+      "cost_per_home_per_month_inr": 52.5,
+      "breakeven_value_inr_per_kwh": 17.57,
+      "at_reference_values": {
+        "iex_ceiling": {
+          "value_inr_per_kwh": 10.0,
+          "reliability_value_inr": 514400,
+          "net_inr_per_year": -389562,
+          "benefit_cost_ratio": 0.57
+        },
+        "diesel_backup": {
+          "value_inr_per_kwh": 33.18,
+          "reliability_value_inr": 1706952,
+          "net_inr_per_year": 802990,
+          "benefit_cost_ratio": 1.89
+        }
+      },
+      "home_outage_hours_avoided_per_year": 203712,
+      "cost_per_avoided_home_outage_hour_inr": 4.44,
+      "battery_discharge_kwh_per_year": 50745,
+      "battery_cost_per_kwh_delivered_inr": 10.88,
+      "monthly": {
+        "saidi_h": 2.29,
+        "saifi": 7.64,
+        "critical_outage_hours": 0.0,
+        "overload_trips": 0.0,
+        "dark_home_hours": 2496.5,
+        "evening_supply_availability_pct": 98.64
+      }
+    }
+  },
+  "value_of_lost_load": {
+    "by_class": {
+      "homes": {
+        "unserved_avoided_kwh_per_year": 44902,
+        "voll_inr_per_kwh": 124.22,
+        "source": "https://doi.org/10.1016/j.reseneeco.2024.101425",
+        "value_inr_per_year": 5577773,
+        "status": "COMPUTED"
+      },
+      "enterprises": {
+        "unserved_avoided_kwh_per_year": 3343,
+        "voll_inr_per_kwh": null,
+        "source": null,
+        "value_inr_per_year": null,
+        "status": "PENDING_SOURCE"
+      },
+      "critical": {
+        "unserved_avoided_kwh_per_year": 3835,
+        "voll_inr_per_kwh": null,
+        "source": null,
+        "value_inr_per_year": null,
+        "status": "PENDING_SOURCE"
+      }
+    },
+    "valued_classes_inr_per_year": 5577773,
+    "valued_classes_benefit_cost_ratio": 4.94,
+    "note": "classes without a sourced VoLL are left out of the valued total, so it is a lower bound",
+    "all_loads_planning_illustration": {
+      "voll_inr_per_kwh": 140.0,
+      "source": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/jun/doc2023628218801.pdf",
+      "value_inr_per_year": 7291200,
+      "benefit_cost_ratio": 6.46,
+      "note": "MoP's illustrative planning value applied to every class; not a notified VoLL"
+    }
+  }
+}

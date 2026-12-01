@@ -4,9 +4,10 @@
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
     "headline_attribution": "baseline and gridsetu run on the same city signals; gridsetu_coordinated adds city-level solar-hour irrigation and industrial DR",
+    "battery_only_definition": "the same battery on a simple local rule (charge from surplus solar or off-peak, discharge above the transformer target) with no forecast, reserve, fairness ledger, lifeline, Tier-2/3 control or comms; it cannot answer DISCOM calls, so rotation switches it off like the baseline, and it islands the critical loads as GridSetu does (feeder.py)",
     "baseline_definition": "today's rotational load-shedding by the DISCOM, with no storage and no demand response on the feeder",
     "reliability_definitions": "SAIDI and SAIFI per household; interrupted = fully dark (homes on the lifeline allowance are supplied); see src/gridsetu/reliability.py",
-    "runtime_s": 93.1
+    "runtime_s": 89.1
   },
   "pilot_feeder_monthly": {
     "baseline": {
@@ -344,6 +345,118 @@
         "min": 99.08748361730014,
         "max": 99.39343053735256
       }
+    },
+    "battery_only": {
+      "evening_window_unserved_kwh": {
+        "mean": 597.6915419530623,
+        "min": 492.4921286941307,
+        "max": 684.9700803863329
+      },
+      "total_unserved_kwh": {
+        "mean": 1031.7457637868874,
+        "min": 926.9261689300007,
+        "max": 1205.6754341280484
+      },
+      "gross_unserved_kwh": {
+        "mean": 1031.7457637868874,
+        "min": 926.9261689300007,
+        "max": 1205.6754341280484
+      },
+      "critical_outage_hours": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "critical_unserved_kwh": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "feeder_outage_hours": {
+        "mean": 3.8333333333333335,
+        "min": 3.5,
+        "max": 4.5
+      },
+      "battery_cycles": {
+        "mean": 6.3492720427388925,
+        "min": 5.4048379748387125,
+        "max": 8.159307352760404
+      },
+      "battery_discharge_kwh": {
+        "mean": 1079.3762472656117,
+        "min": 918.822455722581,
+        "max": 1387.0822499692688
+      },
+      "tier3_curtailed_kwh": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "tier2_curtailed_kwh": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "overload_trips": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dark_home_hours": {
+        "mean": 4178.333333333333,
+        "min": 3815.0,
+        "max": 4905.0
+      },
+      "dark_home_hours_evening": {
+        "mean": 2361.6666666666665,
+        "min": 1907.5,
+        "max": 2725.0
+      },
+      "lifeline_home_hours": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "saidi_h": {
+        "mean": 3.8333333333333335,
+        "min": 3.5,
+        "max": 4.5
+      },
+      "saifi": {
+        "mean": 11.666666666666666,
+        "min": 11.0,
+        "max": 12.0
+      },
+      "customer_interruptions": {
+        "mean": 12716.666666666666,
+        "min": 11990.0,
+        "max": 13080.0
+      },
+      "evening_dark_home_hours": {
+        "mean": 4087.5,
+        "min": 3542.5,
+        "max": 4905.0
+      },
+      "feeder_peak_import_kw": {
+        "mean": 291.0,
+        "min": 291.0,
+        "max": 291.0
+      },
+      "solar_utilisation_pct": {
+        "mean": 99.9829238098343,
+        "min": 99.97594248178095,
+        "max": 99.9875262400873
+      },
+      "caidi_h": {
+        "mean": 0.3282828282828283,
+        "min": 0.2916666666666667,
+        "max": 0.375
+      },
+      "evening_supply_availability_pct": {
+        "mean": 97.76785714285715,
+        "min": 97.32142857142857,
+        "max": 98.06547619047619
+      }
     }
   },
   "pilot_feeder_weekly_seed1": {
@@ -428,6 +541,33 @@
         "evening_supply_availability_pct": 96.34993446920052,
         "evening_dark_home_hours": 1671.0,
         "customers": 1090
+      },
+      "battery_only": {
+        "evening_window_unserved_kwh": 684.9700803863329,
+        "total_unserved_kwh": 1205.6754341280484,
+        "gross_unserved_kwh": 1205.6754341280484,
+        "critical_outage_hours": 0.0,
+        "critical_unserved_kwh": 0.0,
+        "feeder_outage_hours": 4.5,
+        "solar_utilisation_pct": 99.9501049603492,
+        "feeder_peak_import_kw": 291.0,
+        "battery_cycles": 2.4704012092710617,
+        "battery_discharge_kwh": 419.9682055760805,
+        "tier3_curtailed_kwh": 0.0,
+        "tier2_curtailed_kwh": 0.0,
+        "overload_trips": 0,
+        "days": 7,
+        "dark_home_hours": 4905.0,
+        "dark_home_hours_evening": 2725.0,
+        "lifeline_home_hours": 0.0,
+        "lifeline_steps": 0,
+        "saidi_h": 4.5,
+        "saifi": 12.0,
+        "caidi_h": 0.375,
+        "customer_interruptions": 13080,
+        "evening_supply_availability_pct": 89.28571428571429,
+        "evening_dark_home_hours": 4905.0,
+        "customers": 1090
       }
     },
     "representative": {
@@ -497,6 +637,33 @@
         "battery_cycles": 5.447423730497396,
         "battery_discharge_kwh": 926.0620341845572,
         "tier3_curtailed_kwh": 9.159401307773924,
+        "tier2_curtailed_kwh": 0.0,
+        "overload_trips": 0,
+        "days": 7,
+        "dark_home_hours": 0.0,
+        "dark_home_hours_evening": 0.0,
+        "lifeline_home_hours": 0.0,
+        "lifeline_steps": 0,
+        "saidi_h": 0.0,
+        "saifi": 0.0,
+        "caidi_h": 0.0,
+        "customer_interruptions": 0,
+        "evening_supply_availability_pct": 100.0,
+        "evening_dark_home_hours": 0.0,
+        "customers": 1090
+      },
+      "battery_only": {
+        "evening_window_unserved_kwh": 0.0,
+        "total_unserved_kwh": 0.0,
+        "gross_unserved_kwh": 0.0,
+        "critical_outage_hours": 0.0,
+        "critical_unserved_kwh": 0.0,
+        "feeder_outage_hours": 0.0,
+        "solar_utilisation_pct": 100.0,
+        "feeder_peak_import_kw": 291.0,
+        "battery_cycles": 1.896302047829781,
+        "battery_discharge_kwh": 322.37134813106275,
+        "tier3_curtailed_kwh": 0.0,
         "tier2_curtailed_kwh": 0.0,
         "overload_trips": 0,
         "days": 7,

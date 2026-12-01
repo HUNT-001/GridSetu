@@ -1,7 +1,13 @@
 """GridSetu pilot feeder: day-ahead planning LP, uncertainty-sized reserve, and the edge
 controller that runs every 15 minutes with the fairness ledger, comms fail-safe and
 Tier-1 islanding. The same step loop runs the BASELINE (no battery, no coordination:
-the DISCOM trips the whole feeder) so both scenarios share physics and random draws."""
+the DISCOM trips the whole feeder) so both scenarios share physics and random draws.
+
+A third mode, BATTERY_ONLY, isolates what the software adds: the same battery with a simple
+local rule (charge from surplus solar or off-peak, discharge when import is above the
+transformer target) and no forecast, reserve, fairness ledger, lifeline, Tier-2/3 control or
+comms. It cannot hear the DISCOM, so rotation and protection trips switch it off like the
+baseline; while off, it islands the critical loads exactly as GridSetu does."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -18,6 +24,9 @@ from .reliability import reliability_indices
 from .reserve import ReliabilityReserve, size_reserve
 
 SOLVER = "appsi_highs"
+# battery_only charges from the grid only in this off-peak window (steps outside 06:00-22:00);
+# ASSUMPTION: the usual night valley on an Indian residential feeder
+BATTERY_ONLY_PEAK = ("06:00", "22:00")
 FEEDER_ID = "TN-CBE-PERI-11KV-F07"
 
 
@@ -133,13 +142,15 @@ def rotation_schedule(shed_frac: np.ndarray, n_groups: int, group: int) -> np.nd
 def simulate_feeder(sc: Scenario, fl: FeederLoads, fc: dict, sig: FeederSignals,
                     mode: str, trip_draws: np.ndarray, comm_cfg: dict | None = None,
                     hist_last: FeederLoads | None = None) -> FeederResult:
-    assert mode in ("baseline", "gridsetu")
+    assert mode in ("baseline", "gridsetu", "battery_only")
     f = sc.feeder
     b = f["battery"]
     dt = sc.dt_h
     n = sc.n_steps
     spd = sc.steps_per_day
     gs = mode == "gridsetu"
+    bo = mode == "battery_only"
+    has_batt = gs or bo
     E, P = b["energy_kwh"], b["power_kw"]
     cap_kw = f["capacity_kw"]
     target = cap_kw * f["import_target_margin"]
@@ -152,7 +163,7 @@ def simulate_feeder(sc: Scenario, fl: FeederLoads, fc: dict, sig: FeederSignals,
     usable = E * (b["soc_max"] - b["soc_min"])
     t1_all = fl.tier1
     # Tier-1 islanding reserve: hard floor for every use except grid-forming the island
-    island_kwh = f.get("tier1_island_hours", 0.0) * float(t1_all.max()) if gs else 0.0
+    island_kwh = f.get("tier1_island_hours", 0.0) * float(t1_all.max()) if has_batt else 0.0
     floor_kwh = b["soc_min"] * E + island_kwh
     b_res = dict(b, soc_min=floor_kwh / E)   # what planning and published reserves may use
     t2_all = (fl.ent_tier2 * fl.ent_optin[:, None])
@@ -176,7 +187,8 @@ def simulate_feeder(sc: Scenario, fl: FeederLoads, fc: dict, sig: FeederSignals,
     state = np.empty(n, dtype=object)
     relief_req = np.zeros(n)   # kW of relief the DISCOM asked of this feeder
 
-    soc = b["soc_init"] * E if gs else 0.0
+    soc = b["soc_init"] * E if has_batt else 0.0
+    offpeak = ~sc.time_mask(*BATTERY_ONLY_PEAK)
     local_trip = 0
     queue = 0.0     # shiftable energy waiting to be served (kWh)
     plan = np.zeros(n)
@@ -261,6 +273,15 @@ def simulate_feeder(sc: Scenario, fl: FeederLoads, fc: dict, sig: FeederSignals,
                     if net - pb < -f["export_limit_kw"]:
                         pb = pb - (-(net - pb) - f["export_limit_kw"])
                     pb = float(np.clip(pb, -p_ch, p_dis))
+                elif bo:   # local rule: no forecast, no plan, no reserve
+                    p_dis = min(P, max(soc - floor_kwh, 0) * b["eta_discharge"] / dt)
+                    p_ch = min(P, max(b["soc_max"] * E - soc, 0) / (b["eta_charge"] * dt))
+                    if net > target:
+                        pb = min(net - target, p_dis)
+                    elif net < 0:
+                        pb = -min(-net, p_ch)
+                    elif offpeak[t]:
+                        pb = -min(p_ch, target - net)
                 imp = net - pb
                 spill = 0.0
                 if imp < -f["export_limit_kw"]:
@@ -322,7 +343,7 @@ def simulate_feeder(sc: Scenario, fl: FeederLoads, fc: dict, sig: FeederSignals,
                 t1_served = 0.0
                 pb = 0.0
                 used_pv = 0.0
-                if gs:  # intentional island: battery grid-forms the Tier-1 segment
+                if has_batt:  # intentional island: battery grid-forms the Tier-1 segment
                     p_dis = min(P, max(soc - b["soc_min"] * E, 0) * b["eta_discharge"] / dt)
                     p_ch = min(P, max(b["soc_max"] * E - soc, 0) / (b["eta_charge"] * dt))
                     pv_load = min(cpv, t1)

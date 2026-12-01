@@ -11,7 +11,7 @@ Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliab
 ![Python](https://img.shields.io/badge/python-3.13-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![React](https://img.shields.io/badge/UI-React%2019-61DAFB)
-![Tests](https://img.shields.io/badge/tests-103%20passing-2DD4BF)
+![Tests](https://img.shields.io/badge/tests-113%20passing-2DD4BF)
 ![Data](https://img.shields.io/badge/data-synthetic%20simulation-F5A623)
 
 ![Power flowing through the simulated city from 13:00 to midnight on the stress day](docs/images/power-flow.gif)
@@ -487,6 +487,19 @@ The feeder has 1,090 homes whose load is fitted to measured Indian smart-meter d
 
 A home counts as interrupted only when it has no supply at all; a home on the 200 W lifeline or with one appliance paused is still supplied. Every interruption lasts at least one 15-minute step, so each rotation block counts as one, which is why SAIFI is high ([`reliability.py`](src/gridsetu/reliability.py)).
 
+**What the software adds.** The same battery on a simple local rule, with no software: it charges from surplus solar or off-peak, and discharges when the feeder draws more than the transformer target. It has no forecast, reserve, fairness ledger, lifeline or appliance control. While the feeder is off, it powers the clinic, school and pump exactly as GridSetu does.
+
+| Per month | Baseline | Battery only | GridSetu |
+|---|--:|--:|--:|
+| Unserved energy, all hours (net of rebound) | 4,913 kWh | 1,032 kWh | 907 kWh |
+| Critical-load outage | 16.7 h | 0.0 h | 0.0 h |
+| SAIDI: hours without supply, per household | 16.7 h | 3.8 h | 2.3 h |
+| SAIFI: interruptions, per household | 23.7 | 11.7 | 7.6 |
+| Evening supply availability, 17:00 to 23:00 | 91.1% | 97.8% | 98.6% |
+| Transformer overload trips | 13 | 0 | 0 |
+
+The battery-only feeder has no communications, so the DISCOM's rotation switches it off like the baseline and it cannot answer the DISCOM's calls: that is the difference the software makes. Most of the gain over the baseline comes from the battery itself, which takes the evening peak off the overloaded transformer and so ends the overload trips. The software takes SAIDI from 3.8 h to 2.3 h by answering the DISCOM's calls instead of being switched off.
+
 **Other studies (stress week)**
 - **Fairness:** 842 of the 1,090 homes had a Tier-3 appliance running while curtailment was needed, and 830 of them shared it, at most 5.5 hours each. Gini of paused hours among those homes 0.22, with 1,486 user overrides honoured. The other homes had nothing to pause, so they were never asked.
 - **Forecast:** the q10 to q90 band covered the actual net load 78% of the time (nominal 80%), with a median error of 4.4%. The band is calibrated on all eight history weeks (cross-conformal) and then adjusts itself each day to the misses of the day before (adaptive conformal inference); before this change it covered 72%. The published reserve still uses its own, more cautious bound and held every evening (see below).
@@ -723,6 +736,52 @@ GridSetu does not lower the average price paid for each kWh (₹4.00 in both cas
 
 <img src="outputs/economics/charts/business_case_sensitivity.png" alt="Break-even value of avoided outage under different assumptions" width="100%">
 
+### Alternatives: what else could the DISCOM buy?
+
+`python -m gridsetu alternatives` runs each option through the same feeder model, weeks, seeds and random draws as the baseline and GridSetu. The transformer upgrade uses layouts D and E from [`docs/TOPOLOGY.md`](docs/TOPOLOGY.md) (`outputs/lv/layouts.json`), so this table and the layout study tell one story. Annual cost and rupees per avoided home-outage-hour are worked out exactly as in the business case above. Results in `outputs/economics/alternatives.json`.
+
+| Option, per month | Annual cost | SAIDI | Critical-load outage | ₹ per avoided home-outage-hour |
+|---|--:|--:|--:|--:|
+| Baseline | – | 16.7 h | 16.7 h | – |
+| Transformer upgrade only, layout D | price pending | 3.8 h | 3.8 h | pending |
+| Transformer upgrade only, layout E | price pending | 3.8 h | 3.8 h | pending |
+| GridSetu | ₹9.04 lakh | 2.3 h | 0.0 h | ₹5.53 |
+| GridSetu and the layout D or E upgrade | price pending | 2.3 h | 0.0 h | pending |
+| Battery only, no software | ₹5.52 lakh | 3.8 h | 0.0 h | ₹5.38 |
+| Home inverters in 30% of homes | price pending | 11.7 h | 16.7 h | pending |
+
+- **Transformer upgrade.** It ends the overload trips: at the evening peak, layout D loads its transformers to 0.93 pu and layout E to 0.74 pu, with the lowest voltage at 1.006 pu and 1.003 pu. But it has no battery, so the clinic, school and pump still go dark whenever the DISCOM rotates the feeder off. Its price is pending a source (TNPDCL schedule of rates or the RDSS cost norm), so its cost columns stay empty.
+- **Battery only** is the cheapest per avoided home-outage-hour (₹5.38 against ₹5.53). For the difference, GridSetu answers the DISCOM's calls and brings SAIDI from 3.8 h to 2.3 h.
+- **Home inverters** (900 VA with a 150 Ah 12 V lead-acid battery, about 0.9 kWh usable; ownership ASSUMED). Like our lifeline, an inverter keeps only lights and fans on, and it does not help the clinic, school or pump. With inverters in 10% of homes SAIDI is 15.0 h, in 50% it is 8.3 h. Their recharging load is not added to the feeder, which slightly flatters them. Price pending a source.
+
+### Targeted smart plugs
+
+A plug only in homes whose evening Tier-3 load reaches 0.3 kW (an air conditioner or water heater) would go to 365 homes. Re-simulated with only those homes controllable, the feeder loses almost nothing: SAIDI 2.29 h against 2.28 h with a plug in every home, and 51,440 kWh of outage avoided a year against 52,081 kWh. The cost falls from ₹69.1 to ₹52.5 per home per month, the break-even from ₹21.66 to ₹17.57 per kWh, and the cost per avoided home-outage-hour from ₹5.53 to ₹4.44. The headline figures above still assume a plug in every home.
+
+### Value of lost load
+
+What the avoided outages are worth to each kind of customer, next to the IEX and diesel valuations above. A class without a sourced value is left out, so the total is a lower bound.
+
+| Customers | Outage avoided a year | Value of lost load | Value a year |
+|---|--:|--:|--:|
+| Homes | 44,902 kWh | ₹124.22/kWh ([Khanna & Rowe, 2024](https://doi.org/10.1016/j.reseneeco.2024.101425), Delhi households) | ₹55.8 lakh |
+| Shops and workshops | 3,343 kWh | pending source | – |
+| Clinic, school and pump | 3,835 kWh | pending source | – |
+
+Counting homes alone, benefit ÷ cost is 4.94. The Ministry of Power's resource-adequacy guidelines illustrate their method with ₹140/kWh for all load ([2023](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/jun/doc2023628218801.pdf), an illustration, not a notified value); at that value the outages avoided are worth ₹72.9 lakh a year, and benefit ÷ cost is 6.46.
+
+### How often is there a stress week?
+
+The headline month has one stress week in four, which is 13 a year. With fewer, the same weekly results give:
+
+| Stress weeks a year | SAIDI a year, baseline | SAIDI a year, GridSetu | Break-even per kWh | ₹ per avoided home-outage-hour | Benefit ÷ cost at diesel |
+|---|--:|--:|--:|--:|--:|
+| 13 (headline) | 217 h | 30 h | ₹21.66 | ₹5.53 | 1.53 |
+| 6 | 184 h | 14 h | ₹22.81 | ₹6.00 | 1.45 |
+| 3 | 170 h | 7 h | ₹23.35 | ₹6.23 | 1.42 |
+
+Most of the baseline's outage hours come from the overloaded transformer on ordinary evenings, not from the stress weeks, so the case changes little when stress weeks are rarer. Results in `outputs/economics/stress_frequency.json`.
+
 ### Who owns it, who runs it, who pays
 
 Full model, roles and maintenance plan: [`docs/OWNERSHIP.md`](docs/OWNERSHIP.md). Computed by `python -m gridsetu ownership`.
@@ -781,6 +840,7 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 | `bash scripts/reproduce.sh` | Re-runs the full study and fails if any committed result changes by more than one part in a billion (install `requirements-lock.txt` first) |
 | `python -m gridsetu lv-study` | Low-voltage network study (Python twin of the MATLAB model) and its charts, in `outputs/lv/` |
 | `python -m gridsetu layout-study` | Candidate LV layouts A–E at the evening peak (see `docs/TOPOLOGY.md`), in `outputs/lv/layouts.json` |
+| `python -m gridsetu alternatives` | Transformer upgrade, battery only, home inverters, targeted smart plugs, value of lost load and stress frequency, in `outputs/economics/alternatives.json` and `stress_frequency.json` |
 | `matlab/run_f07.m`, `matlab/make_figures.m` | The MATLAB low-voltage model and its charts (MATLAB R2019b+ or GNU Octave 7+, no toolboxes) |
 | `python -m gridsetu household-check` | Our synthetic homes against measured Indian homes; `--sensitivity` re-runs with 720 and 1,030 homes (about 10 minutes) |
 | `python -m gridsetu economics` | Rupee business case at real IEX prices, in `outputs/economics/` (about a minute) |

@@ -47,6 +47,10 @@ def main(argv=None):
     ec.add_argument("--out", default="outputs/economics")
     p2 = sub.add_parser("phase2", help="20-feeder fleet and unit-commitment studies into outputs/ (~minutes)")
     p2.add_argument("--out", default="outputs/phase2")
+    al = sub.add_parser("alternatives", help="transformer upgrade, battery only, home inverters, targeted plugs, "
+                                             "value of lost load and stress frequency (~2 min)")
+    al.add_argument("--out", default="outputs/economics")
+    al.add_argument("--seeds", type=int, default=3)
     ow = sub.add_parser("ownership", help="who owns, runs and pays: the funding model for one feeder")
     ow.add_argument("--out", default="outputs/economics")
     fs = sub.add_parser("fault-study", help="fault current in grid and island mode, protection and fault location")
@@ -142,6 +146,15 @@ def main(argv=None):
         r = run_studies(args.out)
         print(json.dumps({"fleet_curve_stress": r["fleet"]["stress"]["curve"], "uc": r["uc"]["stress"]},
                          indent=1, default=float))
+        return
+    if args.cmd == "alternatives":
+        from .alternatives import run_study as run_alt
+        r = run_alt(args.out, seeds=args.seeds)
+        for name, row in r["alternatives"]["alternatives"].items():
+            m = row["monthly"]
+            per_h = row.get("cost_per_avoided_home_outage_hour_inr")
+            print(f"{name:26s} SAIDI {m['saidi_h']:5.1f} h/month  critical {m['critical_outage_hours']:5.1f} h/month  "
+                  f"Rs/avoided home-outage-hour {per_h if per_h is not None else row.get('status', '-')}")
         return
     if args.cmd == "ownership":
         from .ownership import run_study as run_own

@@ -1,0 +1,45 @@
+{
+  "about": {
+    "label": "SIMULATION",
+    "headline_stress_weeks": 13,
+    "note": "the same weekly results, annualised with fewer stress weeks a year"
+  },
+  "cases": [
+    {
+      "stress_weeks_per_year": 13,
+      "saidi_h_per_year": {
+        "baseline": 216.7,
+        "gridsetu": 29.6
+      },
+      "unserved_avoided_kwh_per_year": 52081,
+      "home_outage_hours_avoided_per_year": 203886,
+      "cost_per_avoided_home_outage_hour_inr": 5.53,
+      "breakeven_value_inr_per_kwh": 21.66,
+      "benefit_cost_ratio_diesel": 1.53
+    },
+    {
+      "stress_weeks_per_year": 6,
+      "saidi_h_per_year": {
+        "baseline": 184.0,
+        "gridsetu": 13.7
+      },
+      "unserved_avoided_kwh_per_year": 48846,
+      "home_outage_hours_avoided_per_year": 185661,
+      "cost_per_avoided_home_outage_hour_inr": 6.0,
+      "breakeven_value_inr_per_kwh": 22.81,
+      "benefit_cost_ratio_diesel": 1.45
+    },
+    {
+      "stress_weeks_per_year": 3,
+      "saidi_h_per_year": {
+        "baseline": 170.0,
+        "gridsetu": 6.8
+      },
+      "unserved_avoided_kwh_per_year": 47460,
+      "home_outage_hours_avoided_per_year": 177850,
+      "cost_per_avoided_home_outage_hour_inr": 6.23,
+      "breakeven_value_inr_per_kwh": 23.35,
+      "benefit_cost_ratio_diesel": 1.42
+    }
+  ]
+}

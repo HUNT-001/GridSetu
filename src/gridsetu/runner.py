@@ -22,7 +22,7 @@ ADDITIVE = ["evening_window_unserved_kwh", "total_unserved_kwh", "gross_unserved
             "tier2_curtailed_kwh", "overload_trips", "dark_home_hours", "dark_home_hours_evening",
             "lifeline_home_hours", "saidi_h", "saifi", "customer_interruptions", "evening_dark_home_hours"]
 REP_WEEKS_PER_MONTH = 3
-VARIANTS = ("baseline", "gridsetu", "gridsetu_coordinated")
+VARIANTS = ("baseline", "gridsetu", "gridsetu_coordinated", "battery_only")
 
 
 def monthly_composite(stress: dict, rep: dict) -> dict:
@@ -116,6 +116,11 @@ def run_all(out_dir: str | Path = "outputs", seeds: int = 3, config_path=None,
             "seeds": seeds, "month_definition": f"{REP_WEEKS_PER_MONTH} representative weeks + 1 stress week",
             "headline_attribution": "baseline and gridsetu run on the same city signals; "
                                     "gridsetu_coordinated adds city-level solar-hour irrigation and industrial DR",
+            "battery_only_definition": "the same battery on a simple local rule (charge from surplus solar or "
+                                        "off-peak, discharge above the transformer target) with no forecast, "
+                                        "reserve, fairness ledger, lifeline, Tier-2/3 control or comms; it cannot "
+                                        "answer DISCOM calls, so rotation switches it off like the baseline, and "
+                                        "it islands the critical loads as GridSetu does (feeder.py)",
             "baseline_definition": "today's rotational load-shedding by the DISCOM, with no storage "
                                    "and no demand response on the feeder",
             "reliability_definitions": "SAIDI and SAIFI per household; interrupted = fully dark (homes on the "

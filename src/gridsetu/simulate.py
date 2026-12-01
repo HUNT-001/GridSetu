@@ -82,7 +82,8 @@ def run_week(sc: Scenario, label: str, cloudy_days: list[int] | None = None,
     feeders = {}
     for variant, mode, city_name in (("baseline", "baseline", "baseline"),
                                      ("gridsetu", "gridsetu", "baseline"),
-                                     ("gridsetu_coordinated", "gridsetu", "coordinated")):
+                                     ("gridsetu_coordinated", "gridsetu", "coordinated"),
+                                     ("battery_only", "battery_only", "baseline")):
         log(f"[{label}] simulating pilot feeder: {variant}")
         feeders[variant] = simulate_feeder(sc, fl, fc, signals[city_name], mode, draws, comm_cfg,
                                            hist_last=hist[0])
