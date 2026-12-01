@@ -94,14 +94,16 @@ All inputs are in `config/city.yaml` under `economics:`, each sourced or marked 
 
 | Figure | Value | Key | Status | Round 1 value it replaces |
 |---|--:|---|---|---|
-| Total cost per year | ₹9.0 lakh | `economics.total_cost_lakh` | CHECKED | **~₹42 lakh capex + ₹3.4 lakh/yr** (unsourced; dropped) |
-| Battery / smart plugs / controller, per year | 5.52 / 3.27 / 0.25 lakh | `economics.cost_{battery,smart_plugs,controller_comms}_lakh` | CHECKED | (part of the ₹42 lakh) |
-| Extra energy bought at IEX prices | 2.29 lakh | `economics.extra_energy_cost_lakh` | CHECKED | none |
-| Cost per home per month | ₹69 | `economics.cost_per_home_month` | CHECKED | **~₹10,000 per household** (one-off capex, 420 homes) |
-| Break-even value of an avoided outage kWh | ₹21.8 | `economics.breakeven_inr_per_kwh` | CHECKED | none |
-| Outage avoided per year | 51,988 kWh | `economics.unserved_avoided_kwh` | CHECKED | none |
-| Cost per household-hour of outage avoided | ₹5.5 | `economics.cost_per_avoided_home_outage_hour` | REGISTERED | **~₹11,300 per avoided outage-hour** (feeder-hour, assuming 30 h a year; different unit and an assumed outage count) |
-| Household outage-hours avoided per year | 203,886 | `economics.home_outage_hours_avoided` | REGISTERED | none |
+| Total cost per year (smart plugs in 365 homes) | ₹6.9 lakh a year | `economics.total_cost_lakh` | CHECKED | **~₹42 lakh capex + ₹3.4 lakh/yr** (unsourced; dropped) |
+| Battery / smart plugs / controller, per year | 5.52 / 1.09 / 0.25 lakh | `economics.cost_{battery,smart_plugs,controller_comms}_lakh` | CHECKED | (part of the ₹42 lakh) |
+| Extra energy bought at IEX prices | 2.17 lakh | `economics.extra_energy_cost_lakh` | CHECKED | none |
+| Cost per home per month | ₹52.5 per home per month | `economics.cost_per_home_month` | CHECKED | **~₹10,000 per household** (one-off capex, 420 homes) |
+| Break-even value of an avoided outage kWh | ₹17.6 per kWh | `economics.breakeven_inr_per_kwh` | CHECKED | none |
+| Outage avoided per year | 51,440 kWh | `economics.unserved_avoided_kwh` | CHECKED | none |
+| Smart plugs (headline: only homes whose evening Tier-3 load reaches 0.3 kW) | 365 homes | `economics.plug_homes` | CHECKED | none (until 1 Dec every home had one) |
+| Sensitivity, a plug in every home: cost per home per month, total, break-even | ₹69.1 per home per month, ₹9.0 lakh a year, ₹21.7 per kWh | `economics.all_homes_plugs.*` | CHECKED | the headline until 1 Dec |
+| Cost per household-hour of outage avoided | ₹4.4 | `economics.cost_per_avoided_home_outage_hour` | REGISTERED | **~₹11,300 per avoided outage-hour** (feeder-hour, assuming 30 h a year; different unit and an assumed outage count) |
+| Household outage-hours avoided per year | 203,712 | `economics.home_outage_hours_avoided` | REGISTERED | none |
 | What a kWh from the battery costs at the tariff | ₹10.9 | `economics.battery_cost_per_kwh_delivered` | REGISTERED | **~₹4.8 per kWh of reserve delivered** |
 | Build cost + running cost method (₹/kWh at 1 cycle/day and at the model's cycling, ₹/home/month, ₹/avoided home-outage-hour) | not computed | `economics.json:capex_method` | **PENDING_SOURCE** (8 inputs in `config/city.yaml`, `economics.capex_method`) | the hand calculation in the 25 Nov brief (₹17 and ₹30 per kWh, ₹150 per home per month, ₹14 per home-outage-hour). Not reproduced: it used 420 homes and the Phase 1 capex |
 | Value of the transformer upgrade deferred | not computed | `economics.json:deferral` | **PENDING_SOURCE** | none |
@@ -109,7 +111,7 @@ All inputs are in `config/city.yaml` under `economics:`, each sourced or marked 
 
 What this says, in one line: **each kWh the battery delivers costs about ₹10.9 at the benchmark tariff,
 above the ₹10 IEX ceiling, so the battery doesn't pay for itself by trading. Its value is the
-outages it avoids** (break-even ₹21.8 per avoided kWh, below diesel backup at about ₹33).
+outages it avoids** (break-even ₹17.6 per avoided kWh, below diesel backup at about ₹33).
 
 ## 5. City, protection, isolated microgrid, power flow, planning (results.json)
 
@@ -181,7 +183,7 @@ run time. The 0.01% row matches the committed Linux run. `phase2` is still not p
 |---|---|---|---|
 | **1. Bridge intermittency gaps**: reliable supply when renewable output falls below demand | Quantile forecast → day-ahead Reliability Reserve → battery, fair Tier-3 pauses and lifeline in the evening ramp | Evening unserved −74%, critical outage 16.7 → 0.0 h (CHECKED); SAIDI 16.7 → 2.3 h per home per month, evening availability 91.1% → 98.6% (REGISTERED) | Part of the baseline's outages are transformer overloads that a bigger transformer would also remove (TOPOLOGY.md) |
 | **2. Stay local and manageable**: neighbourhood level, minimal grid intervention | One edge controller and one community battery per feeder; the DISCOM sees one Reliability Reserve object; no feeder pushes its burden onto a neighbour | Critical outage stays 0.0 h with 60% message loss (`comms_60pct_loss.critical_outage_h`, REGISTERED); fleet: 18 of 20 overloaded feeders served without new wires (CHECKED) | The island needs an interlocked breaker and a dedicated critical circuit (HOW_IT_WORKS_PHYSICALLY.md) |
-| **3. Be genuinely affordable** for low-income communities | Battery as a service at the benchmark tariff, owned by a resident cooperative; homes pay through the DISCOM, not up front | ₹69 per home per month, break-even ₹21.8 per avoided kWh vs diesel about ₹33 (CHECKED); ₹5.5 per household-hour of outage avoided (REGISTERED) | A battery kWh costs about ₹10.9, above the ₹10 IEX ceiling: the value is reliability, not trading. The capex method and the transformer deferral are PENDING_SOURCE |
+| **3. Be genuinely affordable** for low-income communities | Battery as a service at the benchmark tariff, owned by a resident cooperative; homes pay through the DISCOM, not up front | ₹52.5 per home per month with smart plugs in the 365 homes that need one, break-even ₹17.6 per avoided kWh vs diesel about ₹33 (CHECKED); ₹4.4 per household-hour of outage avoided (REGISTERED) | A battery kWh costs about ₹10.9, above the ₹10 IEX ceiling: the value is reliability, not trading. The capex method and the transformer deferral are PENDING_SOURCE |
 | **4. Support the DISCOM**: data, forecasts, demand-response signals; manage feeder loads **and reduce technical losses** | Calibrated day-ahead reserve with a call capacity and confidence, published to the ADMS; per-bus LV model | Peak 340 → 291 kW, overload trips 13 → 0 (CHECKED); transformer peak loading 1.37 → 1.20 pu, hot-spot 89.0 → 83.4 °C (`lv.stress.*`, CHECKED) | **Losses are not reduced** with the battery at the transformer (LV 4,411 → 4,480 kWh; 11 kV 0.34% both). Only the split battery cuts them (−4.7%). Voltage violations are computed but not on the dashboard (BRIEF_GAPS.md (a)) |
 | Required: **measurable reliability improvement against a defined baseline** | Baseline sentence in section 1; SAIDI, SAIFI, ENS, evening availability | Section 2 | Report the seed range with each headline |
 

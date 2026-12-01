@@ -10,7 +10,7 @@ the README, deck text and submission answers cannot drift from the simulator. Th
 must quote every figure marked ``check``; a document listed in ``DOC_FIGURES`` must quote
 the figures listed for it there (it quotes only a few).
 
-    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md
+    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/OWNERSHIP.md
 """
 from __future__ import annotations
 
@@ -632,10 +632,19 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
 DOC_FIGURES = {
     "docs/QA_BANK.md": ["lv.stress.*.technical_loss_kwh",
                         "lv.stress.baseline.peak_transformer_loading_pu", "lv.stress.gridsetu.peak_transformer_loading_pu",
-                        "lv.stress.baseline.max_hotspot_c", "lv.stress.gridsetu.max_hotspot_c"],
+                        "lv.stress.baseline.max_hotspot_c", "lv.stress.gridsetu.max_hotspot_c",
+                        "economics.total_cost_lakh", "economics.cost_per_home_month", "economics.breakeven_inr_per_kwh",
+                        "economics.all_homes_plugs.cost_per_home_month", "ownership.per_home_month", "ownership.discom_net_per_kwh"],
     "docs/TEAM_BRIEF.md": ["lv.stress.baseline.peak_transformer_loading_pu",
-                           "lv.stress.gridsetu.peak_transformer_loading_pu"],
-    "docs/NUMBERS_LEDGER.md": ["lv.*.technical_loss_kwh", "lv.*.technical_loss_pct"],
+                           "lv.stress.gridsetu.peak_transformer_loading_pu",
+                           "economics.total_cost_lakh", "economics.cost_per_home_month", "economics.breakeven_inr_per_kwh",
+                        "economics.all_homes_plugs.cost_per_home_month", "economics.plug_homes"],
+    "docs/NUMBERS_LEDGER.md": ["lv.*.technical_loss_kwh", "lv.*.technical_loss_pct",
+                               "economics.total_cost_lakh", "economics.cost_per_home_month", "economics.breakeven_inr_per_kwh",
+                        "economics.all_homes_plugs.cost_per_home_month", "economics.plug_homes",
+                               "economics.all_homes_plugs.total_cost_lakh", "economics.all_homes_plugs.breakeven_inr_per_kwh"],
+    "docs/OWNERSHIP.md": ["ownership.per_home_month", "ownership.discom_net_per_kwh", "ownership.plug_grant_lakh",
+                          "economics.cost_per_home_month", "economics.all_homes_plugs.cost_per_home_month"],
     "docs/BRIEF_GAPS.md": ["lv.stress.*.voltage_violation_bus_hours"],
     "docs/TOPOLOGY.md": ["lv.stress.*.technical_loss_kwh", "lv.stress.*.technical_loss_pct",
                          "lv.stress.*.voltage_violation_bus_hours", "lv.stress.baseline.peak_transformer_loading_pu",

@@ -42,8 +42,11 @@ or in part, to a DISCOM or any other person.
 | Battery service (200 kWh / 100 kW at twice the 2025 utility benchmark) | 5.52 lakh | DISCOM availability fee |
 | Edge controller, comms, platform | 0.25 lakh | DISCOM availability fee |
 | Local operator (₹8,000 a month, assumed) | 0.96 lakh | DISCOM availability fee |
-| Smart plugs (₹1,500 a home, 5-year life) | 3.27 lakh (₹16.4 lakh one-off) | One-off grant: state scheme or company CSR |
-| **Total** | **₹10.0 lakh**, ₹76.5 per home per month | |
+| Smart plugs for the 365 homes with an evening AC or water heater (₹1,500 a home, 5-year life) | 1.09 lakh (₹5.5 lakh one-off) | One-off grant: state scheme or company CSR |
+| **Total** | **₹7.8 lakh**, ₹59.8 per home per month | |
+
+With a smart plug in every home instead (the sensitivity in `outputs/economics/economics.json`), the
+GridSetu cost rises from ₹52.5 per home per month to ₹69.1 per home per month.
 | Extra charge to homes | **₹0** | |
 
 **What the DISCOM gets back each year**
@@ -54,7 +57,7 @@ or in part, to a DISCOM or any other person.
 | Technical losses avoided with the battery split across the circuits (4,665 kWh at ₹4.00) | 0.19 lakh |
 | **DISCOM net cost** | **4.64 lakh** |
 
-That is **₹8.92 for each kWh of outage avoided**. For scale, the exchange's price ceiling is
+That is **₹9.03 per kWh** of outage avoided. For scale, the exchange's price ceiling is
 ₹10/kWh, and in our real IEX week the evening hit it on 6 of 7 days, so a kWh at those hours was
 worth at least that. (The community's own value of an avoided outage is higher: about ₹33/kWh
 against diesel backup.)
@@ -62,7 +65,7 @@ against diesel backup.)
 **Is it affordable for low-income homes?** They pay nothing extra. For comparison, Tamil Nadu in
 May 2026 raised free domestic power from 100 to 200 units per bill, adding about ₹1,730 crore a
 year in subsidy for 1.46 crore consumers: about ₹99 per home per month. GridSetu's whole cost,
-₹76.5 per home per month, is less than that, and it buys reliability rather than units.
+₹59.8 per home per month, is less than that, and it buys reliability rather than units.
 
 **Grants.** The Ministry of Power's viability gap funding gives ₹18 lakh per MWh of battery
 storage (June 2025, 30 GWh). It is meant for grid-scale tenders; a state aggregating many
@@ -78,15 +81,15 @@ community batteries into one tender could claim about ₹3.6 lakh per 200 kWh ba
 | Pump soft starter | 0.25 lakh | ASSUMED |
 | **Total** | **12.0 lakh** (₹1.53 lakh a year over 15 years at 9.5%) | |
 
-- **As a grant** with the smart plugs (₹28.3 lakh in all): the DISCOM's net cost stays ₹8.92 per kWh of outage avoided. Recommended: the island protects a clinic, a school and drinking water.
-- **Inside the availability fee:** ₹11.86 per kWh, above the exchange ceiling.
-- **Battery ageing:** if capacity is never topped up, the battery keeps 98.4% of its benefit on average over ten years and the cost becomes ₹9.06 per kWh; a contract that obliges the operator to keep 200 kWh available holds it at ₹8.92.
+- **As a grant** with the smart plugs (₹17.5 lakh in all): the DISCOM's net cost stays ₹9.03 per kWh of outage avoided. Recommended: the island protects a clinic, a school and drinking water.
+- **Inside the availability fee:** ₹12.01 per kWh, above the exchange ceiling.
+- **Battery ageing:** if capacity is never topped up, the battery keeps 98.4% of its benefit on average over ten years and the cost becomes ₹9.18 per kWh; a contract that obliges the operator to keep 200 kWh available holds it at ₹9.03.
 
 ## Money flow
 
 ```mermaid
 flowchart LR
-    S["State government<br/>(free-power subsidy, grants)"] -->|"one-off plug grant ₹16.4 lakh"| OP
+    S["State government<br/>(free-power subsidy, grants)"] -->|"one-off plug grant ₹5.5 lakh"| OP
     C["Company CSR"] -.->|"or plug grant"| OP
     D["DISCOM (TNPDCL)"] -->|"availability fee ₹6.73 lakh a year"| OP["Local operator<br/>(battery, plugs, operator)"]
     OP -->|"Reliability Reserve every day; reserve on call"| D

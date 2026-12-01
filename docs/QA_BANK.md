@@ -125,9 +125,11 @@ Its meter disconnects it, as prepaid meters already do when a load limit is exce
 ## Money
 
 **Q: What does it cost, and who pays?**
-About ₹9.0 lakh a year for one 1,090-home feeder, or ₹69 per home per month. Most of it is the
+About ₹6.9 lakh a year for one 1,090-home feeder, or ₹52.5 per home per month. Most of it is the
 battery, priced from the 2025 Indian benchmark for 2-hour storage and doubled for small scale.
-It pays for itself if an avoided outage is worth more than ₹21.7 per kWh. Diesel backup costs
+Smart plugs go only to the 365 homes with an evening AC or water heater; a plug in every home
+would cost ₹69.1 per home per month for almost no extra reliability.
+It pays for itself if an avoided outage is worth more than ₹17.6 per kWh. Diesel backup costs
 about ₹33/kWh, so for anyone who would otherwise run a generator, it pays.
 
 **Q: Who owns the battery and who runs it?**
@@ -140,18 +142,18 @@ provider to own a battery and lease its capacity to a DISCOM. Details in docs/OW
 
 **Q: Will low-income homes have to pay?**
 No. The DISCOM pays the availability fee and the smart plugs are a one-off grant. The whole
-cost is about ₹76 per home per month; Tamil Nadu's recent move to 200 free units costs about
+cost is ₹59.8 per home per month; Tamil Nadu's recent move to 200 free units costs about
 ₹99 per benefiting home per month, so reliability costs less than the subsidy the state already
 chose to pay.
 
 **Q: Why would the DISCOM pay?**
 It gets a transformer upgrade put off (₹20 lakh, worth about ₹1.9 lakh a year), fewer
 technical losses, no overload trips, the clinic and pump always on, and a day-ahead reserve it
-can count on. Net of those savings it pays about ₹8.92 for each kWh of outage avoided, below the
+can count on. Net of those savings it pays about ₹9.03 per kWh of outage avoided, below the
 ₹10 exchange ceiling it faces on short evenings.
 
 **Q: At ₹10/kWh it doesn't pay. Isn't that a problem?**
-On energy value alone, no, it doesn't: benefit ÷ cost is 0.46 at the IEX ceiling. We say so.
+On energy value alone, no, it doesn't: benefit ÷ cost is 0.57 at the IEX ceiling. We say so.
 The case rests on reliability: the clinic, school and pump never go dark, homes keep a lifeline
 instead of a blackout, and the transformer stops tripping. Those are worth more than the
 exchange price, which is why people buy diesel generators.
@@ -163,7 +165,7 @@ arbitrage income.
 
 **Q: What would make it cheaper?**
 Battery price is the biggest lever: at utility-scale cost the break-even falls to about
-₹16/kWh. Viability gap funding, pooling several feeders' batteries in one tender, or RDSS
+₹12/kWh. Viability gap funding, pooling several feeders' batteries in one tender, or RDSS
 funding for the smart plugs would all help.
 
 ## Household data

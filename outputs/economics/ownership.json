@@ -76,16 +76,16 @@
   "homes": 1090,
   "annual_cost_inr": {
     "battery_service": 552000,
-    "smart_plugs": 327000,
+    "smart_plugs": 109500,
     "controller_comms": 25000,
     "local_operator": 96000,
-    "total": 1000000
+    "total": 782500
   },
-  "per_home_per_month_inr": 76.5,
+  "per_home_per_month_inr": 59.8,
   "who_pays": {
     "discom_availability_fee": 673000,
-    "plug_grant_one_off_inr": 1635000,
-    "plug_grant_annualised": 327000,
+    "plug_grant_one_off_inr": 547500,
+    "plug_grant_annualised": 109500,
     "homes_extra": 0
   },
   "discom_gets_back": {
@@ -94,22 +94,22 @@
     "technical_losses_avoided_inr": 18662
   },
   "discom_net_cost": 464443,
-  "discom_net_cost_per_avoided_outage_kwh": 8.92,
-  "unserved_avoided_kwh_per_year": 52081,
+  "discom_net_cost_per_avoided_outage_kwh": 9.03,
+  "unserved_avoided_kwh_per_year": 51440,
   "critical_island": {
     "capex_inr": 1198917,
     "annualised_inr": 153154,
     "if_grant_funded": {
-      "grant_one_off_inr": 2833917,
-      "discom_net_cost_per_avoided_outage_kwh": 8.92
+      "grant_one_off_inr": 1746417,
+      "discom_net_cost_per_avoided_outage_kwh": 9.03
     },
     "if_in_availability_fee": {
       "discom_net_cost": 617597,
-      "discom_net_cost_per_avoided_outage_kwh": 11.86
+      "discom_net_cost_per_avoided_outage_kwh": 12.01
     }
   },
   "if_battery_not_topped_up": {
-    "discom_net_cost_per_avoided_outage_kwh": 9.06
+    "discom_net_cost_per_avoided_outage_kwh": 9.18
   },
   "vgf_if_aggregated_inr_one_off": 360000,
   "tn_free_power_increase_per_home_per_month_inr": 98.7

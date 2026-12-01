@@ -20,7 +20,7 @@ jobs:
       - name: Tests (physics, safety rules, copilot, numbers registry)
         run: python -m pytest -q
       - name: README and docs figures match outputs/numbers.json
-        run: PYTHONPATH=src python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/NUMBERS_LEDGER.md docs/TOPOLOGY.md docs/BRIEF_GAPS.md
+        run: PYTHONPATH=src python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/NUMBERS_LEDGER.md docs/TOPOLOGY.md docs/BRIEF_GAPS.md docs/OWNERSHIP.md
 
   reproduce:
     # Re-runs the full 3-seed study and fails if any committed result changes.
