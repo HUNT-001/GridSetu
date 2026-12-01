@@ -10,7 +10,9 @@ baseline's per-home supply record:
   transformer upgrade   baseline operation with the transformer capacity of layout D or E from
                         outputs/lv/layouts.json (the layouts in docs/TOPOLOGY.md), converted to kW
                         at today's ratio (300 kW for 315 kVA). No battery, no demand response.
-  GridSetu              the current design (the business case in economics.json, unchanged).
+  GridSetu              the current design, with smart plugs as in the headline business case
+                        (economics.json): only in the targeted homes. A plug in every home is kept
+                        as a sensitivity row (gridsetu_all_homes_plugs).
   both                  GridSetu with the upgraded transformer.
   battery only          the same battery on a simple local rule, no software (feeder.py).
   home inverters        a share of homes owns a 900 VA inverter with a 150 Ah 12 V lead-acid
@@ -24,10 +26,10 @@ Costs: annual cost and rupees per avoided home-outage-hour use economics.annual(
 row equals economics.json. Anything whose price is PENDING_SOURCE in config/city.yaml
 (economics.alternatives) is reported with status PENDING_SOURCE and no rupee figure.
 
-Also here, as new outputs next to the existing business case (which is unchanged):
+Also here:
   targeted smart plugs  plugs only in homes whose evening Tier-3 load reaches 0.3 kW, re-simulated
-                        so the loss of benefit is measured, not assumed
-  value of lost load    unserved energy avoided by GridSetu, split into homes, enterprises and
+                        so the loss of benefit is measured, not assumed, next to a plug in every home
+  value of lost load    unserved energy avoided by GridSetu (headline plugs), split into homes, enterprises and
                         critical loads, each valued at a sourced VoLL or skipped (PENDING_SOURCE)
   stress frequency      annual results at 13, 6 and 3 stress weeks a year (headline: 13)
 """
@@ -40,8 +42,7 @@ from pathlib import Path
 import numpy as np
 
 from .config import load_scenario
-from .economics import annual, load_inputs
-from .feeder import simulate_feeder
+from .economics import annual, load_inputs, plug_settings, rerun, targeted_homes, targeted_run
 from .realdata import iex_price_curve
 from .reliability import reliability_indices
 from .runner import REP_WEEKS_PER_MONTH
@@ -58,17 +59,7 @@ def _with_capacity(sc, capacity_kw: float):
     return dataclasses.replace(sc, raw=raw)
 
 
-def targeted_homes(week, kw: float, evening: tuple[str, str]) -> np.ndarray:
-    """Homes whose evening Tier-3 load reaches ``kw`` at least once in this week."""
-    ev = week.sc.time_mask(*evening)
-    return week.feeder_loads.hh_tier3[:, ev].max(axis=1) >= kw
-
-
-def _run(week, sc, mode: str, fl=None):
-    fl = fl if fl is not None else week.feeder_loads
-    draws = sc.rng(31337).random(sc.n_steps)     # the same draws as simulate.py
-    return simulate_feeder(sc, fl, week.forecast, week.signals["baseline"], mode, draws,
-                           hist_last=week.history_last)
+_run = rerun                                     # the same draws as simulate.py (economics.rerun)
 
 
 def class_unserved(res, fl, shiftable_share: float, dt: float) -> dict:
@@ -124,6 +115,7 @@ def simulate(seeds: int = 3, config_path=None) -> dict:
     base_kva = lay["layouts"]["A"]["kva_each"] * lay["layouts"]["A"]["transformers"]
     inv = alt["inverter"]
     tp = alt["targeted_plugs"]
+    headline_plugs = plug_settings(config_path)["headline"]
     shares = sorted({inv["ownership_share"], *inv["ownership_sensitivity"]})
     per_seed = []
     for i in range(seeds):
@@ -139,14 +131,15 @@ def simulate(seeds: int = 3, config_path=None) -> dict:
             sc, dt = w.sc, w.sc.dt_h
             base_kw = sc.feeder["capacity_kw"]
             runs = {v: w.feeder[v] for v in ("baseline", "gridsetu", "battery_only")}
+            fl_t = dataclasses.replace(w.feeder_loads, hh_tier3=w.feeder_loads.hh_tier3 * target[:, None])
+            fl_h = fl_t if headline_plugs == "targeted" else None     # GridSetu as in the headline business case
             for L in alt["upgrade_layouts"]:
                 ly = lay["layouts"][L]
                 cap = base_kw * ly["kva_each"] * ly["transformers"] / base_kva
                 sc_up = _with_capacity(sc, cap)
                 runs[f"upgrade_{L}"] = _run(w, sc_up, "baseline")
-                runs[f"gridsetu_and_upgrade_{L}"] = _run(w, sc_up, "gridsetu")
-            fl_t = dataclasses.replace(w.feeder_loads, hh_tier3=w.feeder_loads.hh_tier3 * target[:, None])
-            runs["gridsetu_targeted_plugs"] = _run(w, sc, "gridsetu", fl_t)
+                runs[f"gridsetu_and_upgrade_{L}"] = _run(w, sc_up, "gridsetu", fl_h)
+            runs["gridsetu_targeted_plugs"] = targeted_run(w, target)
             wk_out = {v: {**_supply(r.metrics), **_week_numbers(r, price, dt)} for v, r in runs.items()}
             # home inverters on the baseline's per-home record
             b = runs["baseline"]
@@ -162,12 +155,22 @@ def simulate(seeds: int = 3, config_path=None) -> dict:
                      "unserved_kwh": wk_out["baseline"]["unserved_kwh"] - served,
                      "total_unserved_kwh": wk_out["baseline"]["total_unserved_kwh"] - served}
                 wk_out[f"home_inverters_{round(100 * s)}pct"] = m
-            for v in ("baseline", "gridsetu"):
+            for v in ("baseline", "gridsetu", "gridsetu_targeted_plugs"):
                 wk_out[v]["unserved_by_class_kwh"] = class_unserved(runs[v], w.feeder_loads,
                                                                     sc.feeder["shiftable_share_tier3"], dt)
             seed_out[wk] = wk_out
         per_seed.append(seed_out)
-    return {"per_seed": per_seed, "inputs": inputs, "alt": alt, "layouts": lay, "shares": shares}
+    return {"per_seed": per_seed, "inputs": inputs, "alt": alt, "layouts": lay, "shares": shares,
+            "headline_plugs": headline_plugs}
+
+
+def headline_variant(sim: dict) -> tuple[str, dict]:
+    """The GridSetu variant and assumptions of the headline business case (economics.json:annual)."""
+    a = sim["inputs"]["assumptions"]
+    if sim.get("headline_plugs", "all_homes") != "targeted":
+        return "gridsetu", a
+    share = float(np.mean([s["targeted_share"] for s in sim["per_seed"]]))
+    return "gridsetu_targeted_plugs", {**a, "homes_with_tier3_share": share}
 
 
 def _mean(per_seed: list, wk: str, v: str, k: str) -> float:
@@ -224,8 +227,10 @@ def _costed(per_seed, v, ns: int, cost: float | None, pending: list[str]) -> dic
 def build(sim: dict) -> dict:
     ps, a, alt, lay = sim["per_seed"], sim["inputs"]["assumptions"], sim["alt"], sim["layouts"]
     ns = a["stress_weeks_per_year"]
-    parts = annual(_pair(ps, "gridsetu"), a)["costs_inr_per_year"]     # what economics.json charges GridSetu
+    hv, a_h = headline_variant(sim)
+    parts = annual(_pair(ps, hv), a_h)["costs_inr_per_year"]     # what economics.json:annual charges GridSetu
     gs_cost = float(sum(parts.values()))
+    parts_all = annual(_pair(ps, "gridsetu"), a)["costs_inr_per_year"]
     up_life = alt.get("upgrade_life_years")
 
     def upgrade_cost(L):
@@ -242,8 +247,12 @@ def build(sim: dict) -> dict:
             "label": f"Transformer upgrade only: layout {L} ({ly['transformers']} x {ly['kva_each']:.0f} kVA), no battery",
             "monthly": monthly(ps, f"upgrade_{L}"), **_costed(ps, f"upgrade_{L}", ns, c, miss),
             "lv_peak_snapshot": {k: ly[k] for k in ("min_voltage_pu", "transformer_loading_pu", "loss_pct_of_load")}}
-    rows["gridsetu"] = {"label": "GridSetu (current design)", "monthly": monthly(ps, "gridsetu"),
-                        **_costed(ps, "gridsetu", ns, gs_cost, [])}
+    rows["gridsetu"] = {"label": "GridSetu (current design, smart plugs as in the headline business case)",
+                        "monthly": monthly(ps, hv), **_costed(ps, hv, ns, gs_cost, []),
+                        "simulated_variant": hv}
+    rows["gridsetu_all_homes_plugs"] = {"label": "GridSetu with a smart plug in every home (sensitivity)",
+                                        "monthly": monthly(ps, "gridsetu"),
+                                        **_costed(ps, "gridsetu", ns, float(sum(parts_all.values())), [])}
     for L in alt["upgrade_layouts"]:
         c, miss = upgrade_cost(L)
         rows[f"gridsetu_and_upgrade_{L}"] = {"label": f"GridSetu and the layout {L} transformer upgrade",
@@ -282,7 +291,7 @@ def build(sim: dict) -> dict:
                               + (52 - ns) * s["representative"][v]["unserved_by_class_kwh"][c] for s in ps]))
     by_class = {}
     for c in ("homes", "enterprises", "critical"):
-        avoided = yr_class("baseline", c) - yr_class("gridsetu", c)
+        avoided = yr_class("baseline", c) - yr_class(hv, c)
         val = voll.get(c)
         by_class[c] = {"unserved_avoided_kwh_per_year": round(avoided),
                        "voll_inr_per_kwh": val, "source": alt.get("voll_sources", {}).get(c),
@@ -292,7 +301,7 @@ def build(sim: dict) -> dict:
     cost_total = gs["annual_cost_inr"] + gs["extra_energy_cost_inr_per_year"]
     valued = sum(x["value_inr_per_year"] for x in by_class.values() if x["value_inr_per_year"] is not None)
     illus = voll.get("all_loads_planning_illustration")
-    voll_out = {"by_class": by_class,
+    voll_out = {"gridsetu_variant": hv, "by_class": by_class,
                 "valued_classes_inr_per_year": valued,
                 "valued_classes_benefit_cost_ratio": round(valued / cost_total, 2),
                 "note": "classes without a sourced VoLL are left out of the valued total, so it is a lower bound"}
@@ -319,13 +328,15 @@ def build(sim: dict) -> dict:
 
 def stress_frequency(sim: dict) -> dict:
     ps, a, alt = sim["per_seed"], sim["inputs"]["assumptions"], sim["alt"]
+    hv, a_h = headline_variant(sim)
     out = {"about": {"label": "SIMULATION", "headline_stress_weeks": a["stress_weeks_per_year"],
+                     "gridsetu_variant": hv,
                      "note": "the same weekly results, annualised with fewer stress weeks a year"}, "cases": []}
     for ns in alt["stress_weeks_sensitivity"]:
-        a_ns = {**a, "stress_weeks_per_year": ns}
-        yr = annual(_pair(ps, "gridsetu"), a_ns)
-        saidi = {v: round(ns * _mean(ps, "stress", v, "saidi_h") + (52 - ns) * _mean(ps, "representative", v, "saidi_h"), 1)
-                 for v in ("baseline", "gridsetu")}
+        a_ns = {**a_h, "stress_weeks_per_year": ns}
+        yr = annual(_pair(ps, hv), a_ns)
+        saidi = {v: round(ns * _mean(ps, "stress", src, "saidi_h") + (52 - ns) * _mean(ps, "representative", src, "saidi_h"), 1)
+                 for v, src in (("baseline", "baseline"), ("gridsetu", hv))}
         out["cases"].append({"stress_weeks_per_year": ns, "saidi_h_per_year": saidi,
                              "unserved_avoided_kwh_per_year": yr["unserved_avoided_kwh_per_year"],
                              "home_outage_hours_avoided_per_year": yr.get("home_outage_hours_avoided_per_year"),

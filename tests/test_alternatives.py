@@ -69,11 +69,16 @@ def test_unserved_by_class_adds_up(weeks):
 
 def test_gridsetu_row_matches_the_business_case(sim):
     res = alt.build(sim)
-    a = sim["inputs"]["assumptions"]
-    yr = annual(alt._pair(sim["per_seed"], "gridsetu"), a)
+    hv, a_h = alt.headline_variant(sim)
+    assert hv == "gridsetu_targeted_plugs"                 # the headline uses targeted plugs
+    yr = annual(alt._pair(sim["per_seed"], hv), a_h)
     row = res["alternatives"]["gridsetu"]
     assert row["annual_cost_inr"] == yr["total_cost_inr_per_year"]
     assert row["cost_per_avoided_home_outage_hour_inr"] == yr["cost_per_avoided_home_outage_hour_inr"]
+    # the all-homes sensitivity row is the targeted-plugs block's all-homes side
+    allh = res["targeted_smart_plugs"]["all_homes"]
+    assert res["alternatives"]["gridsetu_all_homes_plugs"]["annual_cost_inr"] == allh["total_cost_inr_per_year"]
+    assert row["annual_cost_inr"] == res["targeted_smart_plugs"]["targeted"]["total_cost_inr_per_year"]
 
 
 def test_alternatives_tell_one_story(sim):
@@ -108,5 +113,6 @@ def test_stress_frequency_keeps_the_headline(sim):
     sf = alt.stress_frequency(sim)
     ns = [c["stress_weeks_per_year"] for c in sf["cases"]]
     assert ns[0] == sf["about"]["headline_stress_weeks"] == 13
-    yr = annual(alt._pair(sim["per_seed"], "gridsetu"), sim["inputs"]["assumptions"])
+    hv, a_h = alt.headline_variant(sim)
+    yr = annual(alt._pair(sim["per_seed"], hv), a_h)
     assert sf["cases"][0]["breakeven_value_inr_per_kwh"] == yr["breakeven_value_inr_per_kwh"]
