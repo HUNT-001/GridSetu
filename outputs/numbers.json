@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-12-01T14:12:44+00:00",
-    "git_commit": "b00be0f",
+    "generated_at": "2026-12-01T14:24:45+00:00",
+    "git_commit": "ac59cab",
     "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
@@ -345,7 +345,7 @@
       "unit": "kWh/month",
       "display": "598 kWh",
       "source": "results.json:pilot_feeder_monthly.battery_only.evening_window_unserved_kwh.mean",
-      "check": true
+      "check": false
     },
     "pilot.battery_only.all_hours_unserved_kwh": {
       "value": 1032.0,
@@ -366,7 +366,7 @@
       "unit": "h/month",
       "display": "3.8 h",
       "source": "results.json:pilot_feeder_monthly.battery_only.feeder_outage_hours.mean",
-      "check": true
+      "check": false
     },
     "pilot.battery_only.overload_trips": {
       "value": 0.0,
@@ -380,7 +380,7 @@
       "unit": "kW",
       "display": "291 kW",
       "source": "results.json:pilot_feeder_monthly.battery_only.feeder_peak_import_kw.mean",
-      "check": true
+      "check": false
     },
     "reliability.battery_only.saidi_h": {
       "value": 3.8,
@@ -902,7 +902,7 @@
       "unit": "home-hours/year",
       "display": "181,848",
       "source": "economics/alternatives.json:alternatives.upgrade_D.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.upgrade_E.saidi_h": {
       "value": 3.83,
@@ -923,7 +923,7 @@
       "unit": "home-hours/year",
       "display": "181,848",
       "source": "economics/alternatives.json:alternatives.upgrade_E.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.gridsetu.saidi_h": {
       "value": 2.28,
@@ -958,7 +958,7 @@
       "unit": "home-hours/year",
       "display": "203,886",
       "source": "economics/alternatives.json:alternatives.gridsetu.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.gridsetu_and_upgrade_D.saidi_h": {
       "value": 2.28,
@@ -979,7 +979,7 @@
       "unit": "home-hours/year",
       "display": "203,888",
       "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_D.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.gridsetu_and_upgrade_E.saidi_h": {
       "value": 2.28,
@@ -1000,7 +1000,7 @@
       "unit": "home-hours/year",
       "display": "203,888",
       "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_E.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.battery_only.saidi_h": {
       "value": 3.83,
@@ -1035,7 +1035,7 @@
       "unit": "home-hours/year",
       "display": "181,848",
       "source": "economics/alternatives.json:alternatives.battery_only.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.home_inverters_10pct.saidi_h": {
       "value": 15.0,
@@ -1056,7 +1056,7 @@
       "unit": "home-hours/year",
       "display": "23,617",
       "source": "economics/alternatives.json:alternatives.home_inverters_10pct.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.home_inverters_30pct.saidi_h": {
       "value": 11.67,
@@ -1077,7 +1077,7 @@
       "unit": "home-hours/year",
       "display": "70,850",
       "source": "economics/alternatives.json:alternatives.home_inverters_30pct.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "alt.home_inverters_50pct.saidi_h": {
       "value": 8.33,
@@ -1098,7 +1098,7 @@
       "unit": "home-hours/year",
       "display": "118,083",
       "source": "economics/alternatives.json:alternatives.home_inverters_50pct.home_outage_hours_avoided_per_year",
-      "check": true
+      "check": false
     },
     "targeted_plugs.homes": {
       "value": 365,
