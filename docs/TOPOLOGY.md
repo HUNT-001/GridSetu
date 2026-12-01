@@ -1,19 +1,22 @@
 # What "the feeder" physically is: two views and one proposal
 
 Status: **for the team call, nothing changed in the model yet.** Written 25 Nov 2026 against
-`origin/main` at `410274e`. Everything marked *to verify* still needs a source.
+`origin/main` at `410274e`. Everything marked *to verify* still needs a source. Figures updated
+1 Dec 2026 to the aerial-bunched-cable network now modelled (`matlab/results/summary.json`,
+`outputs/lv/layouts.json`); none of the bare-conductor figures remain.
 
 ## 1. The short version
 
 - The repo has **four** pictures of pilot feeder F07. They disagree on the voltage level, on
   how many transformers there are, on where the battery is and on where the clinic is.
 - The MATLAB low-voltage (LV) model puts all 1,090 homes on **one 315 kVA transformer with
-  three 600 m circuits**. At the evening peak each circuit carries about 113 kW, so the far
-  end falls to about 0.8 pu. That is why voltage is out of limits in 94–99% of steps in
-  every scenario. It is a property of the assumed wiring, not of the neighbourhood.
+  three 600 m circuits** of aerial bunched cable. At the evening peak each circuit carries
+  about 113 kW, so the far end falls to 0.920 pu (0.915 pu with the actual per-bus loads).
+  Voltage leaves ±6% for 191 bus-hours in the stress-week baseline and 110 bus-hours with the
+  split battery. It is a property of the assumed wiring, not of the neighbourhood.
 - A Tamil Nadu DISCOM would not wire 1,090 homes that way. With 3–4 smaller transformers and
-  circuits of 300–350 m, the same peak load gives 0.97–0.99 pu at the far end and about a
-  third of the losses (section 5).
+  circuits of 300–350 m, the same peak load keeps the far end at 0.989 pu or above and cuts the
+  peak-step losses from 8.6% of load to 2.3–3.3% (section 5).
 - **The transformer rating drives the headline result.** In the baseline, the feeder trips on
   transformer overload 13 times a month (`outputs/results.json`, `pilot_feeder_monthly.baseline.overload_trips`).
   These trips exist because the aggregate rating (300 kW) is below the 340 kW evening peak.
@@ -59,8 +62,7 @@ Contradictions that need fixing whatever the team decides:
    the lowest voltage in the stress week is 0.906 pu (baseline) and 0.914 pu (split
    battery), so with a 0.90 pu lower limit there are no violation bus-hours in any case,
    against 191 / 183 / 110 bus-hours under ±6%. Recount from
-   `matlab/results/f07_stress_*_steps.csv`; not yet a committed output. (The 847 vs 1,869
-   bus-hours quoted earlier were for the bare-Rabbit network.)
+   `matlab/results/f07_stress_*_steps.csv`; not yet a committed output.
 6. **Loss figures in the docs (fixed).** `matlab/results/summary.json` gives stress-week
    technical losses of 2,461 kWh (baseline), 2,501 kWh (battery at the transformer) and
    2,370 kWh (split battery, about 4% below the baseline), and a worst voltage of
@@ -105,11 +107,12 @@ home at the transformer), 41 kW of Tier-1 load, a peri-urban overhead LT network
 | LT circuit length | short enough to keep the far-end drop within the limit at peak, usually a few hundred metres in built-up areas | *to verify*: no CEA or TNPDCL norm found yet |
 | Loading at planning | about 80% of rating at forecast peak; RDSS counts above 100% as "overloaded" | *to verify* |
 
-A quick drop budget: on ACSR Rabbit at 415 V and 0.95 power factor, the drop is about 0.41% per
-kW·km. Evenly loaded circuits see roughly half of that at the far end. With about 4% left for the
-line after the transformer drop, one circuit can carry roughly P × L ≈ 20 kW·km. A
-110 kW circuit can therefore be about 180 m long; a 600 m circuit can carry about 33 kW.
-Today's circuits carry 113 kW over 600 m, more than six times over budget.
+A quick drop budget: on the 3×95 mm² aerial bunched cable at 415 V and 0.95 power factor, the
+drop is about 0.22% per kW·km. Evenly loaded circuits see roughly half of that at the far end.
+With about 4% left for the line after the transformer drop, one circuit can carry roughly
+P × L ≈ 36 kW·km. A 110 kW circuit can therefore be about 325 m long; a 600 m circuit can carry
+about 60 kW. Today's circuits carry 113 kW over 600 m, about 1.9 times over budget
+(`python -m gridsetu layout-study`, `outputs/lv/layouts.json:drop_budget`).
 
 ## 4. Five candidate layouts
 
@@ -125,35 +128,40 @@ All five carry the same 340 kW at the stress-week evening peak.
 
 ## 5. What each layout means for voltage and losses
 
-A snapshot at the **stress-week baseline evening peak (15 Sep 18:30, 340 kW)**. The figures come from the
-repo's own solver (`lvnetwork.network` and `lvnetwork.bfs`), with the load spread evenly over the
-buses and every other parameter taken from `f07_params.json`. For the 100 and 250 kVA units, the
+A snapshot at the **stress-week baseline evening peak (15 Sep 18:30, 340 kW)**, written by
+`python -m gridsetu layout-study` to `outputs/lv/layouts.json` and registered in
+`outputs/numbers.json` (`layouts.*`). It uses the LV study's own solver (`lvnetwork.network` and
+`lvnetwork.bfs`), the aerial bunched cable and every other parameter from `f07_params.json`,
+with the load spread evenly over each layout's buses. For the 100 and 250 kVA units, the
 copper loss is an ASSUMPTION (1.5% and 1.1% of rating, *to verify against IS 1180 Level 2
-tables*). This is a **one-step hand study, not a committed model result**. The script is in
-my scratchpad and is not in the repo. As a check, layout A with the actual per-bus loads
-gives 0.811 pu, close to MATLAB's stress-week minimum of 0.787 pu.
+tables*). It is a one-step planning snapshot, not a week-long simulation. As a check, layout A
+with the actual per-bus loads gives 0.915 pu, close to MATLAB's stress-week minimum of 0.906 pu.
 
-| Layout | Lowest voltage (pu) | Transformer loading (pu) | Line loss (kW) | Transformer copper loss (kW) | Loss as % of load |
+| Layout | Lowest voltage | Transformer loading | Line loss | Transformer copper loss | Loss as % of load |
 |---|--:|--:|--:|--:|--:|
-| A today | 0.824 | 1.31 | 50.1 | 5.1 | 16.2% |
-| B | 0.962 | 1.18 | 13.1 | 4.1 | 5.1% |
-| **C** | **0.971** | **1.22** | **8.6** | **7.3** | **4.7%** |
-| D | 0.994 | 0.91 | 5.3 | 5.2 | 3.1% |
-| E | 0.980 | 0.74 | 10.9 | 3.1 | 4.1% |
+| A today | 0.920 pu | 1.25 pu | 24.8 kW | 4.3 kW | 8.6% |
+| B | 0.989 pu | 1.19 pu | 6.4 kW | 3.9 kW | 3.0% |
+| **C** | **0.989 pu** | **1.25 pu** | **4.3 kW** | **7.0 kW** | **3.3%** |
+| D | 1.006 pu | 0.93 pu | 2.7 kW | 5.1 kW | 2.3% |
+| E | 1.003 pu | 0.74 pu | 5.4 kW | 3.0 kW | 2.5% |
+
+Voltages above 1 pu come from the transformer's 433 V open-circuit tap on a 415 V base.
 
 What follows for our results:
 
-1. **Voltage violations are mostly an artefact of layout A.** In every other layout the far
-   end stays above 0.96 pu at the worst step of the stress week, well inside both ±6% and
-   +6/−10%. A "voltage violations" card on the dashboard built on layout A would show 99%
-   red with no GridSetu effect. On B–E it would show few violations, and the only lever
-   left would be the battery's reactive power and placement.
-2. **Technical losses at about 10% of energy are mostly layout A too.** With short circuits
-   the peak-step loss falls from 16% to 3–5%, so the weekly figure would be well below
-   today's 10.4%. Whatever GridSetu does to losses will be a smaller number in absolute
-   terms.
+1. **Voltage violations come from layout A's long circuits, at the evening peak.** On layout A
+   voltage leaves ±6% for 191 bus-hours in the stress-week baseline, 183 bus-hours with the
+   battery at the transformer and 110 bus-hours with the split battery, and never leaves
+   +6/−10% (section 2, contradiction 5). In every other layout the far end stays at 0.989 pu or above
+   at the worst step, inside both limits, so a "voltage violations" card would show few
+   violations and the only lever left would be the battery's reactive power and placement.
+2. **Technical losses depend on the layout.** In the stress week the LV losses on layout A
+   are 6.1% of energy in the baseline, 6.0% with GridSetu and 5.7% with the split battery. At
+   the peak step they are 8.6% of load on layout A and 2.3–3.3% on layouts B–E, so the weekly
+   figure on a shorter layout would be lower still. Whatever GridSetu does to losses will be a
+   smaller number in absolute terms.
 3. **Transformer overload is what C keeps and D or E remove.** C is overloaded at peak
-   (1.22 pu), like today, so overload trips and the transformer-ageing results stay. D and
+   (1.25 pu), like today, so overload trips and the transformer-ageing results stay. D and
    E aren't overloaded, so the baseline loses most of its 13 overload trips a month and only
    the DISCOM's rotation would remain as a cause of outages. GridSetu's measured improvement
    would shrink accordingly. The Python simulator would need a rerun to say by how much.

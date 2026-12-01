@@ -780,6 +780,7 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 | `python -m gridsetu numbers --check README.md` | Rebuilds `outputs/numbers.json` and fails if the README quotes a figure that no longer matches |
 | `bash scripts/reproduce.sh` | Re-runs the full study and fails if any committed result changes by more than one part in a billion (install `requirements-lock.txt` first) |
 | `python -m gridsetu lv-study` | Low-voltage network study (Python twin of the MATLAB model) and its charts, in `outputs/lv/` |
+| `python -m gridsetu layout-study` | Candidate LV layouts A–E at the evening peak (see `docs/TOPOLOGY.md`), in `outputs/lv/layouts.json` |
 | `matlab/run_f07.m`, `matlab/make_figures.m` | The MATLAB low-voltage model and its charts (MATLAB R2019b+ or GNU Octave 7+, no toolboxes) |
 | `python -m gridsetu household-check` | Our synthetic homes against measured Indian homes; `--sensitivity` re-runs with 720 and 1,030 homes (about 10 minutes) |
 | `python -m gridsetu economics` | Rupee business case at real IEX prices, in `outputs/economics/` (about a minute) |

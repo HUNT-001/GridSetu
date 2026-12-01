@@ -37,6 +37,9 @@ def main(argv=None):
     lv = sub.add_parser("lv-study", help="low-voltage network study (Python twin of matlab/run_f07.m) + charts")
     lv.add_argument("--in", dest="in_dir", default="outputs/matlab")
     lv.add_argument("--out", default="outputs/lv")
+    ly = sub.add_parser("layout-study", help="candidate LV layouts A-E at the evening peak (docs/TOPOLOGY.md)")
+    ly.add_argument("--in", dest="in_dir", default="outputs/matlab")
+    ly.add_argument("--out", default="outputs/lv")
     hc = sub.add_parser("household-check", help="synthetic homes against real Indian smart-meter data")
     hc.add_argument("--out", default="outputs/households")
     hc.add_argument("--sensitivity", action="store_true", help="also re-run with 720 and 1,030 homes (~10 min)")
@@ -188,6 +191,13 @@ def main(argv=None):
                   f"{r['peak_transformer_loading_pu']:.3f} pu")
         for f in make_figures(f"{args.out}/charts"):
             print("chart:", f)
+        return
+    if args.cmd == "layout-study":
+        from .lvlayouts import run_layouts
+        d = run_layouts(args.in_dir, args.out)
+        for name, r in d["layouts"].items():
+            print(f"layout {name}: min {r['min_voltage_pu']:.3f} pu  loading {r['transformer_loading_pu']:.2f} pu  "
+                  f"losses {r['loss_pct_of_load']:.1f}% of load")
         return
     if args.cmd == "numbers":
         from .numbers import build_numbers, check_files

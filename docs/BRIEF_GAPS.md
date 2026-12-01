@@ -12,11 +12,11 @@ twin (`src/gridsetu/lvnetwork.py`) that reproduces them to 1e-8. The 11 kV power
 (`network.py`) also records `feeder_min_v_pu` and `feeder_tail_v_pu` per step. Nothing on the
 dashboard reads any of this.
 
-**Read `TOPOLOGY.md` first.** On today's LV layout, voltage is out of ±6% in 94–99% of
-steps in every scenario, and GridSetu doesn't change that (1,869 → 1,896 bus-hours on the
-stress week). A card built on that layout would show a wall of red with no GridSetu effect,
-which invites the question "is your network wrong?". Build the card after the layout
-decision, or label it clearly as "assumed network, layout under review".
+**Read `TOPOLOGY.md` first.** On today's LV layout (aerial bunched cable), voltage leaves ±6%
+at the far ends at the evening peak: 191 bus-hours in the stress-week baseline, 183 bus-hours
+with the battery at the transformer and 110 bus-hours with the split battery
+(`matlab/results/summary.json`). The split battery's effect is the story such a card can tell;
+label it "assumed network, layout under review" until the layout decision is made.
 
 | Step | Files | Effort |
 |---|---|---|

@@ -443,6 +443,31 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
             add(f"lv.{week}.{scen}.ageing_equivalent_hours", r["ageing_equivalent_hours"], "h/week",
                 f"{r['ageing_equivalent_hours']:.2f} h", f"{src}.ageing_equivalent_hours", check=False)
 
+    # candidate LV layouts at the evening peak (python -m gridsetu layout-study; docs/TOPOLOGY.md)
+    ly_path = out / "lv" / "layouts.json"
+    if ly_path.exists():
+        ly = json.loads(ly_path.read_text(encoding="utf-8"))
+        src = "lv/layouts.json"
+        add("layouts.peak_load_kw", ly["about"]["peak_load_kw"], "kW", f"{ly['about']['peak_load_kw']:.0f} kW",
+            f"{src}:about.peak_load_kw", check=False)
+        for name, r in ly["layouts"].items():
+            s = f"{src}:layouts.{name}"
+            for k, unit, fmt in (("min_voltage_pu", "pu", "{:.3f} pu"), ("transformer_loading_pu", "pu", "{:.2f} pu"),
+                                 ("line_loss_kw", "kW", "{:.1f} kW"), ("transformer_copper_loss_kw", "kW", "{:.1f} kW"),
+                                 ("loss_pct_of_load", "%", "{:.1f}%")):
+                add(f"layouts.{name}.{k}", r[k], unit, fmt.format(r[k]), f"{s}.{k}", check=False)
+        a = ly["layout_a_actual_loads"]
+        add("layouts.A_actual_loads.min_voltage_pu", a["min_voltage_pu"], "pu", f"{a['min_voltage_pu']:.3f} pu",
+            f"{src}:layout_a_actual_loads.min_voltage_pu", check=False)
+        db = ly["drop_budget"]
+        for k, unit, fmt in (("drop_pct_per_kw_km", "% per kW km", "{:.2f}% per kW·km"),
+                             ("budget_kw_km", "kW km", "{:.0f} kW·km"),
+                             ("max_length_m_for_110_kw", "m", "{:.0f} m"),
+                             ("max_kw_on_600_m", "kW", "{:.0f} kW"),
+                             ("today_circuit_kw", "kW", "{:.0f} kW"),
+                             ("today_over_budget_factor", "x", "{:.1f} times")):
+            add(f"layouts.drop_budget.{k}", db[k], unit, fmt.format(db[k]), f"{src}:drop_budget.{k}", check=False)
+
     # real-data validation (python -m gridsetu real-data)
     rd_path = out / "real_data" / "real_data.json"
     if rd_path.exists():
@@ -501,7 +526,10 @@ DOC_FIGURES = {
     "docs/TEAM_BRIEF.md": ["lv.stress.baseline.peak_transformer_loading_pu",
                            "lv.stress.gridsetu.peak_transformer_loading_pu"],
     "docs/NUMBERS_LEDGER.md": ["lv.*.technical_loss_kwh", "lv.*.technical_loss_pct"],
-    "docs/TOPOLOGY.md": ["lv.stress.*.technical_loss_kwh", "lv.stress.baseline.peak_transformer_loading_pu"],
+    "docs/BRIEF_GAPS.md": ["lv.stress.*.voltage_violation_bus_hours"],
+    "docs/TOPOLOGY.md": ["lv.stress.*.technical_loss_kwh", "lv.stress.*.technical_loss_pct",
+                         "lv.stress.*.voltage_violation_bus_hours", "lv.stress.baseline.peak_transformer_loading_pu",
+                         "layouts.*"],
 }
 
 

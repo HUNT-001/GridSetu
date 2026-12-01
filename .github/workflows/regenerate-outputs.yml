@@ -35,11 +35,13 @@ jobs:
           PYTHONPATH=src python -m gridsetu ownership --out outputs/economics > /dev/null
       - name: Fleet and unit commitment (outputs/phase2/)
         run: PYTHONPATH=src python -m gridsetu phase2 --out outputs/phase2 > /dev/null
+      - name: LV layout snapshot (outputs/lv/layouts.json)
+        run: PYTHONPATH=src python -m gridsetu layout-study > /dev/null
       - name: Rebuild numbers.json and check the README and docs
         id: numbers
         continue-on-error: true      # mismatches are expected after a regeneration; they are listed here
         shell: bash                  # bash -eo pipefail, so tee does not hide a failed check
-        run: PYTHONPATH=src python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/NUMBERS_LEDGER.md docs/TOPOLOGY.md 2>&1 | tee numbers-check.txt
+        run: PYTHONPATH=src python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/NUMBERS_LEDGER.md docs/TOPOLOGY.md docs/BRIEF_GAPS.md 2>&1 | tee numbers-check.txt
       - name: Upload outputs
         if: always()
         uses: actions/upload-artifact@v4

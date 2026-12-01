@@ -68,10 +68,15 @@ def test_checker_catches_a_drifted_figure(tmp_path):
     assert any(target in p for p in check_files(tmp_path, [str(page)]))
 
 
-def test_docs_quote_their_listed_figures():
-    # read-only against the committed registry; each doc is checked only for the figures it quotes
+def test_docs_quote_their_listed_figures(tmp_path):
+    # registry rebuilt from a copy of the committed outputs; each doc is checked only for the figures it quotes
+    import shutil
+    shutil.copytree(ROOT / "outputs", tmp_path / "outputs", ignore=shutil.ignore_patterns("*.png", "*.gif", "*.csv"))
+    shutil.copytree(ROOT / "matlab" / "results", tmp_path / "matlab" / "results",
+                    ignore=shutil.ignore_patterns("*.csv"))
+    build_numbers(tmp_path / "outputs")
     docs = [str(ROOT / d) for d in DOC_FIGURES]
-    assert check_files(ROOT / "outputs", docs) == []
+    assert check_files(tmp_path / "outputs", docs) == []
 
 
 def test_doc_list_checks_only_its_figures(tmp_path, monkeypatch):

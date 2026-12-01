@@ -18,6 +18,7 @@ python -m gridsetu economics --out "$OUT/economics" > /dev/null
 python -m gridsetu ownership --out "$OUT/economics" > /dev/null
 python -m gridsetu fault-study --out "$OUT/faults" > /dev/null
 python -m gridsetu security-check --out "$OUT/security" > /dev/null
+python -m gridsetu layout-study --out "$OUT/lv" > /dev/null
 python - "$OUT" <<'EOF'
 import json, math, sys
 
@@ -35,7 +36,7 @@ def diff(a, b, path=""):
         yield path, a, b
 
 failed = False
-for rel in ("results.json", "real_data/real_data.json", "economics/economics.json", "economics/ownership.json", "faults/faults.json", "security/command_check.json"):
+for rel in ("results.json", "real_data/real_data.json", "economics/economics.json", "economics/ownership.json", "faults/faults.json", "security/command_check.json", "lv/layouts.json"):
     new = json.load(open(f"{sys.argv[1]}/{rel}"))
     old = json.load(open(f"outputs/{rel}"))
     for doc in (new, old):
