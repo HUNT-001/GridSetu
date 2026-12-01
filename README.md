@@ -8,10 +8,10 @@ Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliab
 
 [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results) · [City-wide fleet](#city-map-and-fleet)
 
-![Python](https://img.shields.io/badge/python-3.11-3776AB)
+![Python](https://img.shields.io/badge/python-3.13-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![React](https://img.shields.io/badge/UI-React%2019-61DAFB)
-![Tests](https://img.shields.io/badge/tests-82%20passing-2DD4BF)
+![Tests](https://img.shields.io/badge/tests-103%20passing-2DD4BF)
 ![Data](https://img.shields.io/badge/data-synthetic%20simulation-F5A623)
 
 ![Power flowing through the simulated city from 13:00 to midnight on the stress day](docs/images/power-flow.gif)
@@ -425,8 +425,8 @@ Every study behind the results, with its method, tool and standard. Each row lin
 
 | # | Study | Question | Method | Tool | Standard or reference | Key result |
 |---|---|---|---|---|---|---|
-| 1 | [City AC power flow](#results) | Does the 220 kV ring stay within limits through the coal outage? | Newton–Raphson AC load flow at every dispatch step | pandapower | Thermal ratings of the 220 kV lines | Most-loaded line peaked at 110% of rating in 8 samples; feeder voltages 0.99 to 1.03 pu |
-| 2 | [Market and unit commitment](#unit-commitment-study) | Which plants run, and what does the shortage cost? | Linear economic dispatch; day-ahead mixed-integer unit commitment with start costs and minimum loads | Pyomo + HiGHS; PyPSA + HiGHS | Regional prices capped at the IEX ₹10/kWh ceiling | Gas started 8 times; the mixed-integer schedule sheds 26 MWh more than the linear market |
+| 1 | [City AC power flow](#results) | Does the 220 kV ring stay within limits through the coal outage? | Newton–Raphson AC load flow at every dispatch step | pandapower | Thermal ratings of the 220 kV lines | Most-loaded line peaked at 110% of rating in 8 samples; 33 kV substation buses 0.99 to 1.03 pu |
+| 2 | [Market and unit commitment](#unit-commitment-study) | Which plants run, and what does the shortage cost? | Linear economic dispatch; day-ahead mixed-integer unit commitment with start costs and minimum loads | Pyomo + HiGHS; PyPSA + HiGHS | Regional prices capped at the IEX ₹10/kWh ceiling | Gas started 7 times; the mixed-integer schedule (0.01% optimality gap) sheds 356 MWh against 337 MWh in the linear market |
 | 3 | [LV feeder load flow, voltage and losses](#losses-voltage-and-transformer-ageing-matlab-low-voltage-model) | Where on the 415 V feeder is voltage lost, and what are the technical losses? | Backward/forward sweep load flow, 21 buses, every 15 minutes; Python twin as a cross-check; bare-conductor layout as a sensitivity | MATLAB (Octave-compatible); Python | ±6% LT voltage limit (ASSUMPTION pending the TN supply code); IS 1180 Level-2 transformer; LT aerial bunched cable to IS 14255 (MSEDCL specification), as the CEA guidelines recommend for congested lanes | MATLAB and Python agree to 5 parts in a billion. Losses about 6% of energy. Storage split across the circuits cuts losses about 4% and voltage violations 42%; worst voltage 0.906 → 0.914 pu |
 | 4 | [Line model](#line-model-short-line) | Is a series R + jX (short-line) model enough? | Upper bound on shunt capacitance from cable geometry; charging current and Ferranti rise | Hand calculation | Short-line criterion (lines well under 80 km) | Charging current at most 24 mA per phase against about 160 A of load; Ferranti rise about 2.5 × 10⁻⁶ pu. Shunt capacitance is negligible, so π and T models give the same answer |
 | 5 | [Transformer heating and ageing](#losses-voltage-and-transformer-ageing-matlab-low-voltage-model) | Does GridSetu keep the transformer cool? | Top-oil and hot-spot difference equations, 1-minute sub-steps; relative ageing rate | MATLAB; Python | IEC 60076-7 (loading guide for oil-immersed transformers) | Stress-week peak loading 1.26 → 1.10 pu; hot-spot peak 82.7 → 78.0 °C; ageing 4.2 → 4.1 equivalent hours over the 168-hour week |
@@ -522,7 +522,7 @@ All 20 R3 domestic feeders (about 22,000 homes; 18 of 20 transformers overloaded
 | 20 (100%) | 0 h | 65,554 | 17,170 kWh | 0 | 4,080 kWh |
 
 - **Critical loads:** the first quarter of the rollout removes over a third of the critical-site outage hours, because it targets the most overloaded feeders with clinics first. Full adoption removes all of them.
-- **Homes dark:** −44% at full adoption in the stress week. The 30-hour generation shortfall is larger than feeder batteries can cover. Lifeline caps homes at 200 W instead of rotating them off, but real homes already draw little in the evening, so capping frees less than our first, heavier homes suggested (−75% with them).
+- **Homes dark:** −44% at full adoption in the stress week. The 30-hour generation shortfall is larger than feeder batteries can cover. Lifeline caps homes at 200 W instead of rotating them off, but real homes already draw little in the evening, so capping frees less than our first, heavier homes suggested.
 - **Normal week:** at 75% adoption no home is dark at all (45,424 home-hours at 0%), because transformer overload trips, the main cause of outages in a normal week, disappear.
 
 ### Faults: grid mode against island mode
@@ -591,7 +591,7 @@ Today, almost all rooftop surplus is used next door, so sharing is a matter of p
 A day-ahead mixed-integer schedule (PyPSA with HiGHS) against the linear market, stress week:
 - **Coal stays on all week.** Stopping a coal unit overnight saves less than its ₹9 lakh restart.
 - **Gas is started 7 times** for evening peaks and runs 50 hours, against 57 in the linear market.
-- **Peaks cost more than the linear market assumes.** A ₹60,000 start and a 20 MW minimum load make the gas unit too expensive for short spikes, so the schedule sheds more (356 against 337 MWh) and costs ₹10 lakh (0.5%) more. Flexible demand, such as a GridSetu reserve, is worth more than the linear market suggests.
+- **Peaks cost more than the linear market assumes.** A ₹60,000 start and a 20 MW minimum load make the gas unit too expensive for short spikes, so the schedule sheds more (356 MWh against 337 MWh) and costs ₹10 lakh (0.5%) more. Flexible demand, such as a GridSetu reserve, is worth more than the linear market suggests.
 
 Feeder results use the linear market so they stay comparable with Phase 1.
 
@@ -946,7 +946,7 @@ All values live in [`config/city.yaml`](config/city.yaml).
 - The frequency model is a two-area aggregate, not a full dynamic network model.
 - The forecasts have been backtested on real weather but not on real feeder load. Real weather is hourly, so it has no within-hour cloud variability, which flatters the solar forecast. A full month on real weather is not possible yet: the NASA file covers only the stress week and its training weeks.
 - The DISCOM's calls are larger than the firm call capacity (median 2.15 times), so with calls as today the call confidence can rarely be tested; with calls bounded by the offer it holds. Whether a DISCOM would contract on the offer is a policy question, not a modelling one.
-- The fitted homes use 4.9 kWh a day, close to measured homes in Maharashtra and Uttar Pradesh (4.6) but above the Tamil Nadu average (3.5), and the median home is lighter than measured. The forecast's 80% range covers the actual only about 73% of the time on these spikier homes. The dashboard screenshots still show the first, 420-home model.
+- The fitted homes use 4.9 kWh a day, close to measured homes in Maharashtra and Uttar Pradesh (4.6) but above the Tamil Nadu average (3.5), and the median home is lighter than measured. The forecast's 80% range covers the actual only about 73% of the time on these spikier homes.
 - The business case uses one real IEX week (September 2025) for all 52 weeks, a 2x premium for community-scale storage and assumed smart-plug and controller costs. It does not count avoided transformer failures, diesel saved at the clinic, or the DISCOM's revenue on the extra energy sold.
 - Lifeline needs the smart meter's load limit to be set remotely in real time. Indian prepaid specifications include a utility-set load limit with automatic disconnect and reconnect; remote real-time changes must be confirmed with the DISCOM or meter vendor. Rationing homes to a lifeline in a shortage would also need the state regulator's approval.
 - The low-voltage network (circuit lengths, conductor, bus positions, power factor) is assumed, not surveyed; the conductor is aerial bunched cable, with the earlier bare-conductor layout as a sensitivity. The voltage limit awaits confirmation against the Tamil Nadu supply code. Each assumption is marked in `matlab/f07_params.json`.
@@ -958,7 +958,7 @@ All values live in [`config/city.yaml`](config/city.yaml).
 - [x] **Phase 2:** city-wide GridSetu fleet, PyPSA unit commitment, city map with OpenStreetMap streets
 - [x] **Phase 3:** control-room dashboard, API, mock ADMS ingest, scenario lab
 - [x] **Phase 4:** operator copilot (Claude, Ollama or offline) with tool calls into the simulator; live telemetry replay with an MQTT bridge
-- [ ] Next: a second reserve confidence for the expected DISCOM call, and calls bounded by the published reserve
+- [x] A second reserve confidence for the expected DISCOM call, and calls bounded by the published reserve
 - [ ] Next: offer the fleet's aggregated Reliability Reserve into the market, so the city schedules around it
 - [ ] Later: TimescaleDB history for the replay stream
 

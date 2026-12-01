@@ -439,7 +439,8 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
         add("uc.gas_starts", u["startups"][gas], "starts/stress week", f"{u['startups'][gas]} times", f"{src}.startups.{gas}")
         add("uc.gas_hours_uc", round(u["hours_on_uc"][gas]), "h", f"{u['hours_on_uc'][gas]:.0f} hours", f"{src}.hours_on_uc.{gas}")
         add("uc.gas_hours_lp", round(u["hours_on_lp"][gas]), "h", f"{u['hours_on_lp'][gas]:.0f} in", f"{src}.hours_on_lp.{gas}")
-        add("uc.shed_uc_mwh", round(u["shed_uc_mwh"]), "MWh", f"{u['shed_uc_mwh']:.0f}", f"{src}.shed_uc_mwh", check=False)
+        add("uc.shed_uc_mwh", round(u["shed_uc_mwh"]), "MWh",
+            f"{u['shed_uc_mwh']:.0f} MWh against {u['shed_lp_mwh']:.0f} MWh", f"{src}.shed_uc_mwh")
         add("uc.shed_lp_mwh", round(u["shed_lp_mwh"]), "MWh", f"{u['shed_lp_mwh']:.0f} MWh", f"{src}.shed_lp_mwh")
         d = u["cost_uc_inr"]["total"] - u["cost_lp_inr"]["total"]
         add("uc.extra_cost_lakh", round(d / 1e5), "INR lakh", f"₹{d / 1e5:.0f} lakh", f"{src}.cost_uc_inr.total - cost_lp_inr.total")

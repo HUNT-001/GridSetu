@@ -143,7 +143,7 @@ Regenerate outputs workflow. "Before" is what the README said until that file wa
 | Home-hours dark, change at full adoption | −44% | "falls by 44%" | `fleet.stress.home_hours_dark_change` | CHECKED; README wording updated |
 | Normal week, home-hours dark at 0% | 45,424 | 45,424 | `fleet.representative.0.home_hours_dark` | CHECKED |
 | Gas starts / hours on (UC vs linear) | 7 / 50 h vs 57 h | 8 / 49 vs 57 | `uc.gas_starts`, `uc.gas_hours_*` | CHECKED; README updated |
-| Shedding, UC vs linear market | 356 vs 337 MWh (356.04 vs 337.27) | 363 vs 337 MWh | `uc.shed_uc_mwh`, `uc.shed_lp_mwh` | 356 REGISTERED (unchecked), 337 CHECKED; README updated |
+| Shedding, UC vs linear market | 356 vs 337 MWh (356.04 vs 337.27) | 363 vs 337 MWh | `uc.shed_uc_mwh`, `uc.shed_lp_mwh` | CHECKED (both); README updated |
 | Extra cost of UC | ₹10 lakh (0.5%) (₹9.62 lakh, 0.53%) | ₹11 lakh (0.6%) | `uc.extra_cost_lakh`, `uc.extra_cost_pct` | CHECKED; README updated |
 
 **Why UC differs:** until this branch, `uc.py` solved with `mip_rel_gap: 0.005` and a 60 s `time_limit`,
