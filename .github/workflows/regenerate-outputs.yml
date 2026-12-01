@@ -37,6 +37,8 @@ jobs:
         run: PYTHONPATH=src python -m gridsetu phase2 --out outputs/phase2 > /dev/null
       - name: LV layout snapshot (outputs/lv/layouts.json)
         run: PYTHONPATH=src python -m gridsetu layout-study > /dev/null
+      - name: Alternatives, value of lost load and stress frequency (outputs/economics/)
+        run: PYTHONPATH=src python -m gridsetu alternatives --out outputs/economics > /dev/null
       - name: Rebuild numbers.json and check the README and docs
         id: numbers
         continue-on-error: true      # mismatches are expected after a regeneration; they are listed here

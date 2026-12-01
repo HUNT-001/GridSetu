@@ -195,6 +195,34 @@ economics:
   deferral:                                       # value of the transformer upgrade GridSetu delays
     transformer_augmentation_inr: null            # PENDING_SOURCE: TNPDCL schedule of rates or RDSS cost norm
     deferral_years: null                          # PENDING_SOURCE / study result
+  # Alternatives to GridSetu, VoLL and stress-frequency sensitivity (python -m gridsetu alternatives).
+  # Read only by alternatives.py; the business case above does not use them.
+  alternatives:
+    upgrade_layouts: [D, E]                       # transformer upgrade = layouts D/E of outputs/lv/layouts.json (docs/TOPOLOGY.md)
+    upgrade_capex_inr: {D: null, E: null}         # PENDING_SOURCE: TNPDCL schedule of rates or RDSS cost norm, installed
+    upgrade_life_years: null                      # PENDING_SOURCE
+    inverter:                                     # typical Indian home inverter
+      rating_va: 900
+      battery: "150 Ah 12 V lead-acid"
+      usable_kwh: 0.9                             # about half the battery's 1.8 kWh, for lead-acid life
+      backup_load_kw: 0.25                        # lights and fans only, like the lifeline
+      recharge_kw: 0.13                           # ASSUMPTION: about 10 A charging at 13 V when supply returns
+      ownership_share: 0.30                       # ASSUMED share of homes that own one
+      ownership_sensitivity: [0.10, 0.50]
+      price_inr: null                             # PENDING_SOURCE: inverter + battery, installed
+      life_years: null                            # PENDING_SOURCE
+    targeted_plugs:
+      min_evening_tier3_kw: 0.3                   # a plug only where the home's evening Tier-3 load reaches an AC/geyser-sized 0.3 kW
+      evening: ["17:00", "23:00"]                 # judged on each seed's normal week, then used for both weeks
+    voll_inr_per_kwh:                             # value of lost load by customer class; null = PENDING_SOURCE, skipped
+      homes: 124.22                               # Khanna & Rowe (2024), Resource and Energy Economics 77, 101425, Table 6 row I, all residential (Delhi)
+      enterprises: null                           # PENDING_SOURCE: no current Indian small-enterprise estimate found
+      critical: null                              # PENDING_SOURCE: clinic, school, pump
+      all_loads_planning_illustration: 140.0      # MoP Resource Adequacy Guidelines (June 2023), Annexure D, p. 22: "Assuming a Value of Lost Load (VoLL) of INR 140/kWh" (an illustration, not a notified value)
+    voll_sources:
+      homes: https://doi.org/10.1016/j.reseneeco.2024.101425
+      all_loads_planning_illustration: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/jun/doc2023628218801.pdf
+    stress_weeks_sensitivity: [13, 6, 3]          # headline stays at 13
 
 # Communication slices (slice layer). loss = per-message packet loss probability.
 comm_slices:
