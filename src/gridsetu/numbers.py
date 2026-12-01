@@ -147,7 +147,7 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
         for key, mkey, unit, dp, tmpl in SPEC:
             v = bo[mkey]["mean"]
             add(f"pilot.battery_only.{key}", round(v, dp), unit, tmpl.format(v=_num(v, dp)), f"{src}.{mkey}.mean",
-                check=key != "overload_trips")
+                check=key in ("all_hours_unserved_kwh", "critical_outage_h"))   # the README table quotes these
         add("reliability.battery_only.saidi_h", round(bo["saidi_h"]["mean"], 1), "h per household per month",
             f"{bo['saidi_h']['mean']:.1f} h", f"{src}.saidi_h.mean")
         add("reliability.battery_only.saifi", round(bo["saifi"]["mean"], 1), "interruptions per household per month",
@@ -349,7 +349,7 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
             if "home_outage_hours_avoided_per_year" in row:
                 h = row["home_outage_hours_avoided_per_year"]
                 add(f"alt.{name}.home_outage_hours_avoided", h, "home-hours/year", f"{h:,}",
-                    f"{src}:alternatives.{name}.home_outage_hours_avoided_per_year")
+                    f"{src}:alternatives.{name}.home_outage_hours_avoided_per_year", check=False)
         tp = al["targeted_smart_plugs"]
         add("targeted_plugs.homes", tp["homes_with_plug"], "homes", f"{tp['homes_with_plug']:,} homes",
             f"{src}:targeted_smart_plugs.homes_with_plug")
