@@ -8,6 +8,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Icon } from "@/components/icon";
 import { Kpi } from "@/components/kpi";
+import { FeederStressCard } from "@/components/feeder-stress";
 import { Legend, TimeChart } from "@/components/charts/time-chart";
 import { api, type AdmsAck, IS_DEMO } from "@/lib/api";
 import { useFeeder, useMeta, useSummary } from "@/lib/queries";
@@ -20,10 +21,12 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function FeederPage() {
   const variant = useUI((s) => s.variant);
+  const week = useUI((s) => s.week);
   const right: Variant = variant === "baseline" ? "gridsetu" : variant;
   return (
     <div className="space-y-4">
       <WeekKpis right={right} />
+      <FeederStressCard week={week} />
       <div className="grid gap-4 @[62rem]:grid-cols-2">
         <ImportChart right={right} />
         <CurtailChart right={right} />

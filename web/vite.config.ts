@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: 5173,
     proxy: { "/api": { target: "http://127.0.0.1:8000", changeOrigin: true } },
+    fs: { allow: [path.resolve(__dirname, "..")] },   // the feeder-stress card imports ../outputs/numbers.json
   },
   build: {
     outDir: mode === "demo" ? "dist-demo" : "dist",
