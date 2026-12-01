@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-12-01T00:41:48+00:00",
-    "git_commit": "e72b621",
+    "generated_at": "2026-12-01T13:19:01+00:00",
+    "git_commit": "ac0d6f4",
     "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
@@ -984,9 +984,9 @@
     "uc.shed_uc_mwh": {
       "value": 356,
       "unit": "MWh",
-      "display": "356",
+      "display": "356 MWh against 337 MWh",
       "source": "phase2/phase2.json:uc.stress.shed_uc_mwh",
-      "check": false
+      "check": true
     },
     "uc.shed_lp_mwh": {
       "value": 337,
