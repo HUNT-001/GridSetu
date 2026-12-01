@@ -1,0 +1,98 @@
+{
+  "about": {
+    "what": "one load-flow snapshot per candidate LV layout at the stress-week baseline evening peak",
+    "conductor": "LT aerial bunched cable 3x95 + 16 + 70 mm2 (XLPE, aluminium)",
+    "peak_step": "2026-09-15 18:30:00",
+    "peak_load_kw": 340.0,
+    "load_spread": "peak load spread evenly over each layout's buses",
+    "assumptions": {
+      "small_transformers": {
+        "100.0": {
+          "impedance_pct": 4.5,
+          "load_loss_pct": 1.5
+        },
+        "250.0": {
+          "impedance_pct": 4.5,
+          "load_loss_pct": 1.1
+        }
+      },
+      "line_drop_budget_pct": 4.0,
+      "even_load_factor": 0.5
+    },
+    "source": "matlab/f07_params.json, outputs/matlab/f07_*_stress_baseline.csv; solver lvnetwork.bfs"
+  },
+  "layouts": {
+    "A": {
+      "transformers": 1,
+      "kva_each": 315.0,
+      "circuits_per_transformer": 3,
+      "circuit_length_m": 600.0,
+      "homes_per_transformer": 1090,
+      "min_voltage_pu": 0.9204,
+      "transformer_loading_pu": 1.2523,
+      "line_loss_kw": 24.75,
+      "transformer_copper_loss_kw": 4.34,
+      "loss_pct_of_load": 8.55
+    },
+    "B": {
+      "transformers": 1,
+      "kva_each": 315.0,
+      "circuits_per_transformer": 6,
+      "circuit_length_m": 350.0,
+      "homes_per_transformer": 1090,
+      "min_voltage_pu": 0.9893,
+      "transformer_loading_pu": 1.1895,
+      "line_loss_kw": 6.43,
+      "transformer_copper_loss_kw": 3.91,
+      "loss_pct_of_load": 3.04
+    },
+    "C": {
+      "transformers": 3,
+      "kva_each": 100.0,
+      "circuits_per_transformer": 3,
+      "circuit_length_m": 350.0,
+      "homes_per_transformer": 363,
+      "min_voltage_pu": 0.9894,
+      "transformer_loading_pu": 1.2519,
+      "line_loss_kw": 4.3,
+      "transformer_copper_loss_kw": 7.05,
+      "loss_pct_of_load": 3.34
+    },
+    "D": {
+      "transformers": 4,
+      "kva_each": 100.0,
+      "circuits_per_transformer": 3,
+      "circuit_length_m": 300.0,
+      "homes_per_transformer": 272,
+      "min_voltage_pu": 1.0055,
+      "transformer_loading_pu": 0.9256,
+      "line_loss_kw": 2.68,
+      "transformer_copper_loss_kw": 5.14,
+      "loss_pct_of_load": 2.3
+    },
+    "E": {
+      "transformers": 2,
+      "kva_each": 250.0,
+      "circuits_per_transformer": 4,
+      "circuit_length_m": 400.0,
+      "homes_per_transformer": 545,
+      "min_voltage_pu": 1.0028,
+      "transformer_loading_pu": 0.7402,
+      "line_loss_kw": 5.37,
+      "transformer_copper_loss_kw": 3.01,
+      "loss_pct_of_load": 2.47
+    }
+  },
+  "layout_a_actual_loads": {
+    "min_voltage_pu": 0.9151,
+    "transformer_loading_pu": 1.2576
+  },
+  "drop_budget": {
+    "drop_pct_per_kw_km": 0.2241,
+    "budget_kw_km": 35.7,
+    "max_length_m_for_110_kw": 325,
+    "max_kw_on_600_m": 59.5,
+    "today_circuit_kw": 113.3,
+    "today_over_budget_factor": 1.9
+  }
+}

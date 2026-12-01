@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-11-30T18:39:51+00:00",
-    "git_commit": "b9c6115",
+    "generated_at": "2026-12-01T00:41:48+00:00",
+    "git_commit": "e72b621",
     "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
@@ -1525,6 +1525,237 @@
       "unit": "h/week",
       "display": "4.61 h",
       "source": "matlab/results/summary.json:representative_gridsetu_distributed.ageing_equivalent_hours",
+      "check": false
+    },
+    "layouts.peak_load_kw": {
+      "value": 340.0,
+      "unit": "kW",
+      "display": "340 kW",
+      "source": "lv/layouts.json:about.peak_load_kw",
+      "check": false
+    },
+    "layouts.A.min_voltage_pu": {
+      "value": 0.9204,
+      "unit": "pu",
+      "display": "0.920 pu",
+      "source": "lv/layouts.json:layouts.A.min_voltage_pu",
+      "check": false
+    },
+    "layouts.A.transformer_loading_pu": {
+      "value": 1.2523,
+      "unit": "pu",
+      "display": "1.25 pu",
+      "source": "lv/layouts.json:layouts.A.transformer_loading_pu",
+      "check": false
+    },
+    "layouts.A.line_loss_kw": {
+      "value": 24.75,
+      "unit": "kW",
+      "display": "24.8 kW",
+      "source": "lv/layouts.json:layouts.A.line_loss_kw",
+      "check": false
+    },
+    "layouts.A.transformer_copper_loss_kw": {
+      "value": 4.34,
+      "unit": "kW",
+      "display": "4.3 kW",
+      "source": "lv/layouts.json:layouts.A.transformer_copper_loss_kw",
+      "check": false
+    },
+    "layouts.A.loss_pct_of_load": {
+      "value": 8.55,
+      "unit": "%",
+      "display": "8.6%",
+      "source": "lv/layouts.json:layouts.A.loss_pct_of_load",
+      "check": false
+    },
+    "layouts.B.min_voltage_pu": {
+      "value": 0.9893,
+      "unit": "pu",
+      "display": "0.989 pu",
+      "source": "lv/layouts.json:layouts.B.min_voltage_pu",
+      "check": false
+    },
+    "layouts.B.transformer_loading_pu": {
+      "value": 1.1895,
+      "unit": "pu",
+      "display": "1.19 pu",
+      "source": "lv/layouts.json:layouts.B.transformer_loading_pu",
+      "check": false
+    },
+    "layouts.B.line_loss_kw": {
+      "value": 6.43,
+      "unit": "kW",
+      "display": "6.4 kW",
+      "source": "lv/layouts.json:layouts.B.line_loss_kw",
+      "check": false
+    },
+    "layouts.B.transformer_copper_loss_kw": {
+      "value": 3.91,
+      "unit": "kW",
+      "display": "3.9 kW",
+      "source": "lv/layouts.json:layouts.B.transformer_copper_loss_kw",
+      "check": false
+    },
+    "layouts.B.loss_pct_of_load": {
+      "value": 3.04,
+      "unit": "%",
+      "display": "3.0%",
+      "source": "lv/layouts.json:layouts.B.loss_pct_of_load",
+      "check": false
+    },
+    "layouts.C.min_voltage_pu": {
+      "value": 0.9894,
+      "unit": "pu",
+      "display": "0.989 pu",
+      "source": "lv/layouts.json:layouts.C.min_voltage_pu",
+      "check": false
+    },
+    "layouts.C.transformer_loading_pu": {
+      "value": 1.2519,
+      "unit": "pu",
+      "display": "1.25 pu",
+      "source": "lv/layouts.json:layouts.C.transformer_loading_pu",
+      "check": false
+    },
+    "layouts.C.line_loss_kw": {
+      "value": 4.3,
+      "unit": "kW",
+      "display": "4.3 kW",
+      "source": "lv/layouts.json:layouts.C.line_loss_kw",
+      "check": false
+    },
+    "layouts.C.transformer_copper_loss_kw": {
+      "value": 7.05,
+      "unit": "kW",
+      "display": "7.0 kW",
+      "source": "lv/layouts.json:layouts.C.transformer_copper_loss_kw",
+      "check": false
+    },
+    "layouts.C.loss_pct_of_load": {
+      "value": 3.34,
+      "unit": "%",
+      "display": "3.3%",
+      "source": "lv/layouts.json:layouts.C.loss_pct_of_load",
+      "check": false
+    },
+    "layouts.D.min_voltage_pu": {
+      "value": 1.0055,
+      "unit": "pu",
+      "display": "1.006 pu",
+      "source": "lv/layouts.json:layouts.D.min_voltage_pu",
+      "check": false
+    },
+    "layouts.D.transformer_loading_pu": {
+      "value": 0.9256,
+      "unit": "pu",
+      "display": "0.93 pu",
+      "source": "lv/layouts.json:layouts.D.transformer_loading_pu",
+      "check": false
+    },
+    "layouts.D.line_loss_kw": {
+      "value": 2.68,
+      "unit": "kW",
+      "display": "2.7 kW",
+      "source": "lv/layouts.json:layouts.D.line_loss_kw",
+      "check": false
+    },
+    "layouts.D.transformer_copper_loss_kw": {
+      "value": 5.14,
+      "unit": "kW",
+      "display": "5.1 kW",
+      "source": "lv/layouts.json:layouts.D.transformer_copper_loss_kw",
+      "check": false
+    },
+    "layouts.D.loss_pct_of_load": {
+      "value": 2.3,
+      "unit": "%",
+      "display": "2.3%",
+      "source": "lv/layouts.json:layouts.D.loss_pct_of_load",
+      "check": false
+    },
+    "layouts.E.min_voltage_pu": {
+      "value": 1.0028,
+      "unit": "pu",
+      "display": "1.003 pu",
+      "source": "lv/layouts.json:layouts.E.min_voltage_pu",
+      "check": false
+    },
+    "layouts.E.transformer_loading_pu": {
+      "value": 0.7402,
+      "unit": "pu",
+      "display": "0.74 pu",
+      "source": "lv/layouts.json:layouts.E.transformer_loading_pu",
+      "check": false
+    },
+    "layouts.E.line_loss_kw": {
+      "value": 5.37,
+      "unit": "kW",
+      "display": "5.4 kW",
+      "source": "lv/layouts.json:layouts.E.line_loss_kw",
+      "check": false
+    },
+    "layouts.E.transformer_copper_loss_kw": {
+      "value": 3.01,
+      "unit": "kW",
+      "display": "3.0 kW",
+      "source": "lv/layouts.json:layouts.E.transformer_copper_loss_kw",
+      "check": false
+    },
+    "layouts.E.loss_pct_of_load": {
+      "value": 2.47,
+      "unit": "%",
+      "display": "2.5%",
+      "source": "lv/layouts.json:layouts.E.loss_pct_of_load",
+      "check": false
+    },
+    "layouts.A_actual_loads.min_voltage_pu": {
+      "value": 0.9151,
+      "unit": "pu",
+      "display": "0.915 pu",
+      "source": "lv/layouts.json:layout_a_actual_loads.min_voltage_pu",
+      "check": false
+    },
+    "layouts.drop_budget.drop_pct_per_kw_km": {
+      "value": 0.2241,
+      "unit": "% per kW km",
+      "display": "0.22% per kW·km",
+      "source": "lv/layouts.json:drop_budget.drop_pct_per_kw_km",
+      "check": false
+    },
+    "layouts.drop_budget.budget_kw_km": {
+      "value": 35.7,
+      "unit": "kW km",
+      "display": "36 kW·km",
+      "source": "lv/layouts.json:drop_budget.budget_kw_km",
+      "check": false
+    },
+    "layouts.drop_budget.max_length_m_for_110_kw": {
+      "value": 325,
+      "unit": "m",
+      "display": "325 m",
+      "source": "lv/layouts.json:drop_budget.max_length_m_for_110_kw",
+      "check": false
+    },
+    "layouts.drop_budget.max_kw_on_600_m": {
+      "value": 59.5,
+      "unit": "kW",
+      "display": "60 kW",
+      "source": "lv/layouts.json:drop_budget.max_kw_on_600_m",
+      "check": false
+    },
+    "layouts.drop_budget.today_circuit_kw": {
+      "value": 113.3,
+      "unit": "kW",
+      "display": "113 kW",
+      "source": "lv/layouts.json:drop_budget.today_circuit_kw",
+      "check": false
+    },
+    "layouts.drop_budget.today_over_budget_factor": {
+      "value": 1.9,
+      "unit": "x",
+      "display": "1.9 times",
+      "source": "lv/layouts.json:drop_budget.today_over_budget_factor",
       "check": false
     },
     "real.iex.days_reaching_cap": {
