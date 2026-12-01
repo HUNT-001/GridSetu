@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-12-01T13:19:01+00:00",
-    "git_commit": "ac0d6f4",
+    "generated_at": "2026-12-01T16:50:12+00:00",
+    "git_commit": "a86eca1",
     "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
@@ -339,6 +339,69 @@
       "display": "27 h a year",
       "source": "12 x results.json:pilot_feeder_monthly.gridsetu.saidi_h.mean (if the simulated month repeats all year)",
       "check": false
+    },
+    "pilot.battery_only.evening_unserved_kwh": {
+      "value": 598.0,
+      "unit": "kWh/month",
+      "display": "598 kWh",
+      "source": "results.json:pilot_feeder_monthly.battery_only.evening_window_unserved_kwh.mean",
+      "check": false
+    },
+    "pilot.battery_only.all_hours_unserved_kwh": {
+      "value": 1032.0,
+      "unit": "kWh/month",
+      "display": "1,032 kWh",
+      "source": "results.json:pilot_feeder_monthly.battery_only.total_unserved_kwh.mean",
+      "check": true
+    },
+    "pilot.battery_only.critical_outage_h": {
+      "value": 0.0,
+      "unit": "h/month",
+      "display": "0.0 h",
+      "source": "results.json:pilot_feeder_monthly.battery_only.critical_outage_hours.mean",
+      "check": true
+    },
+    "pilot.battery_only.feeder_outage_h": {
+      "value": 3.8,
+      "unit": "h/month",
+      "display": "3.8 h",
+      "source": "results.json:pilot_feeder_monthly.battery_only.feeder_outage_hours.mean",
+      "check": false
+    },
+    "pilot.battery_only.overload_trips": {
+      "value": 0.0,
+      "unit": "per month",
+      "display": "0",
+      "source": "results.json:pilot_feeder_monthly.battery_only.overload_trips.mean",
+      "check": false
+    },
+    "pilot.battery_only.peak_import_kw": {
+      "value": 291.0,
+      "unit": "kW",
+      "display": "291 kW",
+      "source": "results.json:pilot_feeder_monthly.battery_only.feeder_peak_import_kw.mean",
+      "check": false
+    },
+    "reliability.battery_only.saidi_h": {
+      "value": 3.8,
+      "unit": "h per household per month",
+      "display": "3.8 h",
+      "source": "results.json:pilot_feeder_monthly.battery_only.saidi_h.mean",
+      "check": true
+    },
+    "reliability.battery_only.saifi": {
+      "value": 11.7,
+      "unit": "interruptions per household per month",
+      "display": "11.7",
+      "source": "results.json:pilot_feeder_monthly.battery_only.saifi.mean",
+      "check": true
+    },
+    "reliability.battery_only.evening_availability_pct": {
+      "value": 97.8,
+      "unit": "% of household-hours 17:00-23:00",
+      "display": "97.8%",
+      "source": "results.json:pilot_feeder_monthly.battery_only.evening_supply_availability_pct.mean",
+      "check": true
     },
     "city.baseline.ens_mwh": {
       "value": 723,
@@ -805,6 +868,475 @@
       "display": "₹10.9 per kWh delivered",
       "source": "economics/economics.json:annual.battery_cost_per_kwh_delivered_inr",
       "check": false
+    },
+    "alt.baseline.saidi_h": {
+      "value": 16.67,
+      "unit": "h per household per month",
+      "display": "16.7 h",
+      "source": "economics/alternatives.json:alternatives.baseline.monthly.saidi_h",
+      "check": true
+    },
+    "alt.baseline.critical_outage_h": {
+      "value": 16.67,
+      "unit": "h/month",
+      "display": "16.7 h",
+      "source": "economics/alternatives.json:alternatives.baseline.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.upgrade_D.saidi_h": {
+      "value": 3.83,
+      "unit": "h per household per month",
+      "display": "3.8 h",
+      "source": "economics/alternatives.json:alternatives.upgrade_D.monthly.saidi_h",
+      "check": true
+    },
+    "alt.upgrade_D.critical_outage_h": {
+      "value": 3.83,
+      "unit": "h/month",
+      "display": "3.8 h",
+      "source": "economics/alternatives.json:alternatives.upgrade_D.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.upgrade_D.home_outage_hours_avoided": {
+      "value": 181848,
+      "unit": "home-hours/year",
+      "display": "181,848",
+      "source": "economics/alternatives.json:alternatives.upgrade_D.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.upgrade_E.saidi_h": {
+      "value": 3.83,
+      "unit": "h per household per month",
+      "display": "3.8 h",
+      "source": "economics/alternatives.json:alternatives.upgrade_E.monthly.saidi_h",
+      "check": true
+    },
+    "alt.upgrade_E.critical_outage_h": {
+      "value": 3.83,
+      "unit": "h/month",
+      "display": "3.8 h",
+      "source": "economics/alternatives.json:alternatives.upgrade_E.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.upgrade_E.home_outage_hours_avoided": {
+      "value": 181848,
+      "unit": "home-hours/year",
+      "display": "181,848",
+      "source": "economics/alternatives.json:alternatives.upgrade_E.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.gridsetu.saidi_h": {
+      "value": 2.28,
+      "unit": "h per household per month",
+      "display": "2.3 h",
+      "source": "economics/alternatives.json:alternatives.gridsetu.monthly.saidi_h",
+      "check": true
+    },
+    "alt.gridsetu.critical_outage_h": {
+      "value": 0.0,
+      "unit": "h/month",
+      "display": "0.0 h",
+      "source": "economics/alternatives.json:alternatives.gridsetu.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.gridsetu.annual_cost_lakh": {
+      "value": 9.04,
+      "unit": "INR lakh/year",
+      "display": "₹9.04 lakh",
+      "source": "economics/alternatives.json:alternatives.gridsetu.annual_cost_inr",
+      "check": true
+    },
+    "alt.gridsetu.cost_per_avoided_home_outage_hour": {
+      "value": 5.53,
+      "unit": "INR/home-hour",
+      "display": "₹5.53",
+      "source": "economics/alternatives.json:alternatives.gridsetu.cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "alt.gridsetu.home_outage_hours_avoided": {
+      "value": 203886,
+      "unit": "home-hours/year",
+      "display": "203,886",
+      "source": "economics/alternatives.json:alternatives.gridsetu.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.gridsetu_and_upgrade_D.saidi_h": {
+      "value": 2.28,
+      "unit": "h per household per month",
+      "display": "2.3 h",
+      "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_D.monthly.saidi_h",
+      "check": true
+    },
+    "alt.gridsetu_and_upgrade_D.critical_outage_h": {
+      "value": 0.0,
+      "unit": "h/month",
+      "display": "0.0 h",
+      "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_D.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.gridsetu_and_upgrade_D.home_outage_hours_avoided": {
+      "value": 203888,
+      "unit": "home-hours/year",
+      "display": "203,888",
+      "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_D.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.gridsetu_and_upgrade_E.saidi_h": {
+      "value": 2.28,
+      "unit": "h per household per month",
+      "display": "2.3 h",
+      "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_E.monthly.saidi_h",
+      "check": true
+    },
+    "alt.gridsetu_and_upgrade_E.critical_outage_h": {
+      "value": 0.0,
+      "unit": "h/month",
+      "display": "0.0 h",
+      "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_E.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.gridsetu_and_upgrade_E.home_outage_hours_avoided": {
+      "value": 203888,
+      "unit": "home-hours/year",
+      "display": "203,888",
+      "source": "economics/alternatives.json:alternatives.gridsetu_and_upgrade_E.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.battery_only.saidi_h": {
+      "value": 3.83,
+      "unit": "h per household per month",
+      "display": "3.8 h",
+      "source": "economics/alternatives.json:alternatives.battery_only.monthly.saidi_h",
+      "check": true
+    },
+    "alt.battery_only.critical_outage_h": {
+      "value": 0.0,
+      "unit": "h/month",
+      "display": "0.0 h",
+      "source": "economics/alternatives.json:alternatives.battery_only.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.battery_only.annual_cost_lakh": {
+      "value": 5.52,
+      "unit": "INR lakh/year",
+      "display": "₹5.52 lakh",
+      "source": "economics/alternatives.json:alternatives.battery_only.annual_cost_inr",
+      "check": true
+    },
+    "alt.battery_only.cost_per_avoided_home_outage_hour": {
+      "value": 5.38,
+      "unit": "INR/home-hour",
+      "display": "₹5.38",
+      "source": "economics/alternatives.json:alternatives.battery_only.cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "alt.battery_only.home_outage_hours_avoided": {
+      "value": 181848,
+      "unit": "home-hours/year",
+      "display": "181,848",
+      "source": "economics/alternatives.json:alternatives.battery_only.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.home_inverters_10pct.saidi_h": {
+      "value": 15.0,
+      "unit": "h per household per month",
+      "display": "15.0 h",
+      "source": "economics/alternatives.json:alternatives.home_inverters_10pct.monthly.saidi_h",
+      "check": true
+    },
+    "alt.home_inverters_10pct.critical_outage_h": {
+      "value": 16.67,
+      "unit": "h/month",
+      "display": "16.7 h",
+      "source": "economics/alternatives.json:alternatives.home_inverters_10pct.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.home_inverters_10pct.home_outage_hours_avoided": {
+      "value": 23617,
+      "unit": "home-hours/year",
+      "display": "23,617",
+      "source": "economics/alternatives.json:alternatives.home_inverters_10pct.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.home_inverters_30pct.saidi_h": {
+      "value": 11.67,
+      "unit": "h per household per month",
+      "display": "11.7 h",
+      "source": "economics/alternatives.json:alternatives.home_inverters_30pct.monthly.saidi_h",
+      "check": true
+    },
+    "alt.home_inverters_30pct.critical_outage_h": {
+      "value": 16.67,
+      "unit": "h/month",
+      "display": "16.7 h",
+      "source": "economics/alternatives.json:alternatives.home_inverters_30pct.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.home_inverters_30pct.home_outage_hours_avoided": {
+      "value": 70850,
+      "unit": "home-hours/year",
+      "display": "70,850",
+      "source": "economics/alternatives.json:alternatives.home_inverters_30pct.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "alt.home_inverters_50pct.saidi_h": {
+      "value": 8.33,
+      "unit": "h per household per month",
+      "display": "8.3 h",
+      "source": "economics/alternatives.json:alternatives.home_inverters_50pct.monthly.saidi_h",
+      "check": true
+    },
+    "alt.home_inverters_50pct.critical_outage_h": {
+      "value": 16.67,
+      "unit": "h/month",
+      "display": "16.7 h",
+      "source": "economics/alternatives.json:alternatives.home_inverters_50pct.monthly.critical_outage_hours",
+      "check": true
+    },
+    "alt.home_inverters_50pct.home_outage_hours_avoided": {
+      "value": 118083,
+      "unit": "home-hours/year",
+      "display": "118,083",
+      "source": "economics/alternatives.json:alternatives.home_inverters_50pct.home_outage_hours_avoided_per_year",
+      "check": false
+    },
+    "targeted_plugs.homes": {
+      "value": 365,
+      "unit": "homes",
+      "display": "365 homes",
+      "source": "economics/alternatives.json:targeted_smart_plugs.homes_with_plug",
+      "check": true
+    },
+    "targeted_plugs.share_pct": {
+      "value": 34,
+      "unit": "%",
+      "display": "34%",
+      "source": "economics/alternatives.json:targeted_smart_plugs.homes_with_plug_share",
+      "check": false
+    },
+    "targeted_plugs.all_homes.cost_per_home_month": {
+      "value": 69.1,
+      "unit": "INR/home/month",
+      "display": "₹69.1",
+      "source": "economics/alternatives.json:targeted_smart_plugs.all_homes.cost_per_home_per_month_inr",
+      "check": true
+    },
+    "targeted_plugs.all_homes.saidi_h": {
+      "value": 2.28,
+      "unit": "h per household per month",
+      "display": "2.28 h",
+      "source": "economics/alternatives.json:targeted_smart_plugs.all_homes.monthly.saidi_h",
+      "check": true
+    },
+    "targeted_plugs.all_homes.unserved_avoided_kwh": {
+      "value": 52081,
+      "unit": "kWh/year",
+      "display": "52,081 kWh",
+      "source": "economics/alternatives.json:targeted_smart_plugs.all_homes.unserved_avoided_kwh_per_year",
+      "check": true
+    },
+    "targeted_plugs.all_homes.breakeven_inr_per_kwh": {
+      "value": 21.66,
+      "unit": "INR/kWh",
+      "display": "₹21.66",
+      "source": "economics/alternatives.json:targeted_smart_plugs.all_homes.breakeven_value_inr_per_kwh",
+      "check": true
+    },
+    "targeted_plugs.all_homes.cost_per_avoided_home_outage_hour": {
+      "value": 5.53,
+      "unit": "INR/home-hour",
+      "display": "₹5.53",
+      "source": "economics/alternatives.json:targeted_smart_plugs.all_homes.cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "targeted_plugs.targeted.cost_per_home_month": {
+      "value": 52.5,
+      "unit": "INR/home/month",
+      "display": "₹52.5",
+      "source": "economics/alternatives.json:targeted_smart_plugs.targeted.cost_per_home_per_month_inr",
+      "check": true
+    },
+    "targeted_plugs.targeted.saidi_h": {
+      "value": 2.29,
+      "unit": "h per household per month",
+      "display": "2.29 h",
+      "source": "economics/alternatives.json:targeted_smart_plugs.targeted.monthly.saidi_h",
+      "check": true
+    },
+    "targeted_plugs.targeted.unserved_avoided_kwh": {
+      "value": 51440,
+      "unit": "kWh/year",
+      "display": "51,440 kWh",
+      "source": "economics/alternatives.json:targeted_smart_plugs.targeted.unserved_avoided_kwh_per_year",
+      "check": true
+    },
+    "targeted_plugs.targeted.breakeven_inr_per_kwh": {
+      "value": 17.57,
+      "unit": "INR/kWh",
+      "display": "₹17.57",
+      "source": "economics/alternatives.json:targeted_smart_plugs.targeted.breakeven_value_inr_per_kwh",
+      "check": true
+    },
+    "targeted_plugs.targeted.cost_per_avoided_home_outage_hour": {
+      "value": 4.44,
+      "unit": "INR/home-hour",
+      "display": "₹4.44",
+      "source": "economics/alternatives.json:targeted_smart_plugs.targeted.cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "voll.homes.unserved_avoided_kwh": {
+      "value": 44902,
+      "unit": "kWh/year",
+      "display": "44,902 kWh",
+      "source": "economics/alternatives.json:value_of_lost_load.by_class.homes.unserved_avoided_kwh_per_year",
+      "check": true
+    },
+    "voll.homes.value_lakh": {
+      "value": 55.8,
+      "unit": "INR lakh/year",
+      "display": "₹55.8 lakh",
+      "source": "economics/alternatives.json:value_of_lost_load.by_class.homes.value_inr_per_year",
+      "check": true
+    },
+    "voll.enterprises.unserved_avoided_kwh": {
+      "value": 3343,
+      "unit": "kWh/year",
+      "display": "3,343 kWh",
+      "source": "economics/alternatives.json:value_of_lost_load.by_class.enterprises.unserved_avoided_kwh_per_year",
+      "check": true
+    },
+    "voll.critical.unserved_avoided_kwh": {
+      "value": 3835,
+      "unit": "kWh/year",
+      "display": "3,835 kWh",
+      "source": "economics/alternatives.json:value_of_lost_load.by_class.critical.unserved_avoided_kwh_per_year",
+      "check": true
+    },
+    "voll.valued_bcr": {
+      "value": 4.94,
+      "unit": "ratio",
+      "display": "4.94",
+      "source": "economics/alternatives.json:value_of_lost_load.valued_classes_benefit_cost_ratio",
+      "check": true
+    },
+    "voll.illustration.value_lakh": {
+      "value": 72.9,
+      "unit": "INR lakh/year",
+      "display": "₹72.9 lakh",
+      "source": "economics/alternatives.json:value_of_lost_load.all_loads_planning_illustration.value_inr_per_year",
+      "check": true
+    },
+    "voll.illustration.bcr": {
+      "value": 6.46,
+      "unit": "ratio",
+      "display": "6.46",
+      "source": "economics/alternatives.json:value_of_lost_load.all_loads_planning_illustration.benefit_cost_ratio",
+      "check": true
+    },
+    "stress_freq.13.baseline.saidi_h_per_year": {
+      "value": 216.7,
+      "unit": "h per household per year",
+      "display": "217 h",
+      "source": "economics/stress_frequency.json:cases[0].saidi_h_per_year.baseline",
+      "check": true
+    },
+    "stress_freq.13.gridsetu.saidi_h_per_year": {
+      "value": 29.6,
+      "unit": "h per household per year",
+      "display": "30 h",
+      "source": "economics/stress_frequency.json:cases[0].saidi_h_per_year.gridsetu",
+      "check": true
+    },
+    "stress_freq.13.breakeven_inr_per_kwh": {
+      "value": 21.66,
+      "unit": "INR/kWh",
+      "display": "₹21.66",
+      "source": "economics/stress_frequency.json:cases[0].breakeven_value_inr_per_kwh",
+      "check": true
+    },
+    "stress_freq.13.cost_per_avoided_home_outage_hour": {
+      "value": 5.53,
+      "unit": "INR/home-hour",
+      "display": "₹5.53",
+      "source": "economics/stress_frequency.json:cases[0].cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "stress_freq.13.bcr_diesel": {
+      "value": 1.53,
+      "unit": "ratio",
+      "display": "1.53",
+      "source": "economics/stress_frequency.json:cases[0].benefit_cost_ratio_diesel",
+      "check": true
+    },
+    "stress_freq.6.baseline.saidi_h_per_year": {
+      "value": 184.0,
+      "unit": "h per household per year",
+      "display": "184 h",
+      "source": "economics/stress_frequency.json:cases[1].saidi_h_per_year.baseline",
+      "check": true
+    },
+    "stress_freq.6.gridsetu.saidi_h_per_year": {
+      "value": 13.7,
+      "unit": "h per household per year",
+      "display": "14 h",
+      "source": "economics/stress_frequency.json:cases[1].saidi_h_per_year.gridsetu",
+      "check": true
+    },
+    "stress_freq.6.breakeven_inr_per_kwh": {
+      "value": 22.81,
+      "unit": "INR/kWh",
+      "display": "₹22.81",
+      "source": "economics/stress_frequency.json:cases[1].breakeven_value_inr_per_kwh",
+      "check": true
+    },
+    "stress_freq.6.cost_per_avoided_home_outage_hour": {
+      "value": 6.0,
+      "unit": "INR/home-hour",
+      "display": "₹6.00",
+      "source": "economics/stress_frequency.json:cases[1].cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "stress_freq.6.bcr_diesel": {
+      "value": 1.45,
+      "unit": "ratio",
+      "display": "1.45",
+      "source": "economics/stress_frequency.json:cases[1].benefit_cost_ratio_diesel",
+      "check": true
+    },
+    "stress_freq.3.baseline.saidi_h_per_year": {
+      "value": 170.0,
+      "unit": "h per household per year",
+      "display": "170 h",
+      "source": "economics/stress_frequency.json:cases[2].saidi_h_per_year.baseline",
+      "check": true
+    },
+    "stress_freq.3.gridsetu.saidi_h_per_year": {
+      "value": 6.8,
+      "unit": "h per household per year",
+      "display": "7 h",
+      "source": "economics/stress_frequency.json:cases[2].saidi_h_per_year.gridsetu",
+      "check": true
+    },
+    "stress_freq.3.breakeven_inr_per_kwh": {
+      "value": 23.35,
+      "unit": "INR/kWh",
+      "display": "₹23.35",
+      "source": "economics/stress_frequency.json:cases[2].breakeven_value_inr_per_kwh",
+      "check": true
+    },
+    "stress_freq.3.cost_per_avoided_home_outage_hour": {
+      "value": 6.23,
+      "unit": "INR/home-hour",
+      "display": "₹6.23",
+      "source": "economics/stress_frequency.json:cases[2].cost_per_avoided_home_outage_hour_inr",
+      "check": true
+    },
+    "stress_freq.3.bcr_diesel": {
+      "value": 1.42,
+      "unit": "ratio",
+      "display": "1.42",
+      "source": "economics/stress_frequency.json:cases[2].benefit_cost_ratio_diesel",
+      "check": true
     },
     "fleet.feeders_overloaded": {
       "value": 18,
