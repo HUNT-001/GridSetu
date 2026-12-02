@@ -30,6 +30,8 @@ def main(argv=None):
     nu = sub.add_parser("numbers", help="rebuild outputs/numbers.json and check documents against it")
     nu.add_argument("--out", default="outputs")
     nu.add_argument("--check", nargs="*", default=["README.md"], help="files whose figures must match")
+    df = sub.add_parser("deck-figures", help="write docs/FIGURES_FOR_DECK.md from outputs/numbers.json")
+    df.add_argument("--out", default="outputs", help="folder that holds numbers.json")
     mx = sub.add_parser("export-matlab", help="write per-bus load profiles of feeder F07 for the MATLAB model")
     mx.add_argument("--out", default="outputs/matlab")
     mx.add_argument("--config", default=None)
@@ -219,6 +221,10 @@ def main(argv=None):
         for p in problems:
             print("MISMATCH:", p)
         raise SystemExit(1 if problems else 0)
+    if args.cmd == "deck-figures":
+        from .deckfigures import write
+        print(f"wrote {write(args.out)}")
+        return
     if args.cmd == "run":
         from .runner import run_all
         run_all(args.out, seeds=args.seeds, config_path=args.config, pf_every=args.pf_every,

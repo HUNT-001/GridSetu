@@ -10,7 +10,8 @@ the README, deck text and submission answers cannot drift from the simulator. Th
 must quote every figure marked ``check``; a document listed in ``DOC_FIGURES`` must quote
 the figures listed for it there (it quotes only a few).
 
-    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/OWNERSHIP.md
+    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/OWNERSHIP.md \
+        docs/FIGURES_FOR_DECK.md
 """
 from __future__ import annotations
 
@@ -629,7 +630,10 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
 
 # Documents that quote only some figures: the registry keys (glob patterns) each must quote,
 # whatever their ``check`` flag. Any other file must quote every figure marked ``check``.
+from .deckfigures import KEYS as _DECK_KEYS  # noqa: E402  (no import of numbers.py there)
+
 DOC_FIGURES = {
+    "docs/FIGURES_FOR_DECK.md": list(_DECK_KEYS),
     "docs/QA_BANK.md": ["lv.stress.*.technical_loss_kwh",
                         "lv.stress.baseline.peak_transformer_loading_pu", "lv.stress.gridsetu.peak_transformer_loading_pu",
                         "lv.stress.baseline.max_hotspot_c", "lv.stress.gridsetu.max_hotspot_c",
