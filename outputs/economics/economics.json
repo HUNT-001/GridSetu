@@ -38,6 +38,13 @@
         "energy_cost_inr": 151609.82848899774,
         "battery_discharge_kwh": 1015.954739187845,
         "dark_home_hours": 2483.1666666666665
+      },
+      "gridsetu_targeted_plugs": {
+        "unserved_kwh": 949.8054274316479,
+        "import_kwh": 38876.5994717348,
+        "energy_cost_inr": 151097.773914132,
+        "battery_discharge_kwh": 1015.954739187845,
+        "dark_home_hours": 2496.5
       }
     },
     "representative": {
@@ -54,10 +61,58 @@
         "energy_cost_inr": 158687.5486048336,
         "battery_discharge_kwh": 962.4938075976106,
         "dark_home_hours": 0.0
+      },
+      "gridsetu_targeted_plugs": {
+        "unserved_kwh": 2.0542362840610067,
+        "import_kwh": 39312.34985651493,
+        "energy_cost_inr": 158687.67079396284,
+        "battery_discharge_kwh": 962.4938075976106,
+        "dark_home_hours": 0.0
       }
     }
   },
+  "smart_plugs": {
+    "headline": "targeted",
+    "definition": "targeted: a plug only in homes whose evening (17:00-23:00) Tier-3 load reaches 0.3 kW in the normal week, with the feeder re-simulated so only those homes are controllable; all_homes: a plug in every home",
+    "targeted_homes_share": 0.335,
+    "targeted_homes": 365,
+    "headline_homes_with_plug": 365
+  },
   "annual": {
+    "unserved_avoided_kwh_per_year": 51440,
+    "extra_energy_cost_inr_per_year": 217462,
+    "avg_purchase_price_inr_per_kwh": {
+      "baseline": 4.0,
+      "gridsetu": 4.0
+    },
+    "costs_inr_per_year": {
+      "battery": 552000,
+      "smart_plugs": 109500,
+      "controller_comms": 25000
+    },
+    "total_cost_inr_per_year": 686500,
+    "cost_per_home_per_month_inr": 52.5,
+    "breakeven_value_inr_per_kwh": 17.57,
+    "at_reference_values": {
+      "iex_ceiling": {
+        "value_inr_per_kwh": 10.0,
+        "reliability_value_inr": 514400,
+        "net_inr_per_year": -389562,
+        "benefit_cost_ratio": 0.57
+      },
+      "diesel_backup": {
+        "value_inr_per_kwh": 33.18,
+        "reliability_value_inr": 1706952,
+        "net_inr_per_year": 802990,
+        "benefit_cost_ratio": 1.89
+      }
+    },
+    "home_outage_hours_avoided_per_year": 203712,
+    "cost_per_avoided_home_outage_hour_inr": 4.44,
+    "battery_discharge_kwh_per_year": 50745,
+    "battery_cost_per_kwh_delivered_inr": 10.88
+  },
+  "annual_all_homes_plugs": {
     "unserved_avoided_kwh_per_year": 52081,
     "extra_energy_cost_inr_per_year": 224114,
     "avg_purchase_price_inr_per_kwh": {
@@ -96,33 +151,33 @@
       "assumption": "Community-scale battery premium",
       "low_setting": "1x (utility price)",
       "high_setting": "3x",
-      "breakeven_low": 16.36,
-      "breakeven_high": 26.96,
-      "base": 21.66
+      "breakeven_low": 12.21,
+      "breakeven_high": 22.94,
+      "base": 17.57
     },
     {
       "assumption": "Battery tariff",
       "low_setting": "\u20b91.48 lakh (lowest 2025 bid)",
       "high_setting": "\u20b93.0 lakh",
-      "breakeven_low": 17.88,
-      "breakeven_high": 24.89,
-      "base": 21.66
+      "breakeven_low": 13.75,
+      "breakeven_high": 20.84,
+      "base": 17.57
     },
     {
       "assumption": "Stress weeks per year",
       "low_setting": "26",
       "high_setting": "4",
-      "breakeven_low": 19.87,
-      "breakeven_high": 23.17,
-      "base": 21.66
+      "breakeven_low": 16.25,
+      "breakeven_high": 18.66,
+      "base": 17.57
     },
     {
       "assumption": "Smart plug cost per home",
       "low_setting": "\u20b9750",
       "high_setting": "\u20b93,000",
-      "breakeven_low": 18.52,
-      "breakeven_high": 27.94,
-      "base": 21.66
+      "breakeven_low": 16.51,
+      "breakeven_high": 19.7,
+      "base": 17.57
     }
   ],
   "capex_method": {

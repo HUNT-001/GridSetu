@@ -10,7 +10,7 @@ the README, deck text and submission answers cannot drift from the simulator. Th
 must quote every figure marked ``check``; a document listed in ``DOC_FIGURES`` must quote
 the figures listed for it there (it quotes only a few).
 
-    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md
+    python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/OWNERSHIP.md
 """
 from __future__ import annotations
 
@@ -297,14 +297,15 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
     # business case (python -m gridsetu economics)
     ec_path = out / "economics" / "economics.json"
     if ec_path.exists():
-        e = json.loads(ec_path.read_text(encoding="utf-8"))["annual"]
+        ej = json.loads(ec_path.read_text(encoding="utf-8"))
+        e = ej["annual"]
         src = "economics/economics.json:annual"
         add("economics.breakeven_inr_per_kwh", e["breakeven_value_inr_per_kwh"], "INR/kWh",
             f"₹{e['breakeven_value_inr_per_kwh']:.1f} per kWh", f"{src}.breakeven_value_inr_per_kwh")
         add("economics.total_cost_lakh", round(e["total_cost_inr_per_year"] / 1e5, 1), "INR lakh/year",
             f"₹{e['total_cost_inr_per_year'] / 1e5:.1f} lakh a year", f"{src}.total_cost_inr_per_year")
-        add("economics.cost_per_home_month", round(e["cost_per_home_per_month_inr"]), "INR/home/month",
-            f"₹{e['cost_per_home_per_month_inr']:.0f} per home per month", f"{src}.cost_per_home_per_month_inr")
+        add("economics.cost_per_home_month", e["cost_per_home_per_month_inr"], "INR/home/month",
+            f"₹{e['cost_per_home_per_month_inr']:.1f} per home per month", f"{src}.cost_per_home_per_month_inr")
         add("economics.unserved_avoided_kwh", e["unserved_avoided_kwh_per_year"], "kWh/year",
             f"{e['unserved_avoided_kwh_per_year']:,} kWh", f"{src}.unserved_avoided_kwh_per_year")
         for k in ("iex_ceiling", "diesel_backup"):
@@ -327,6 +328,21 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
             add("economics.battery_cost_per_kwh_delivered", e["battery_cost_per_kwh_delivered_inr"], "INR/kWh",
                 f"₹{e['battery_cost_per_kwh_delivered_inr']:.1f} per kWh delivered",
                 f"{src}.battery_cost_per_kwh_delivered_inr", check=False)
+        sp = ej.get("smart_plugs")
+        if sp:
+            add("economics.plug_homes", sp["headline_homes_with_plug"], "homes",
+                f"{sp['headline_homes_with_plug']:,} homes", "economics/economics.json:smart_plugs.headline_homes_with_plug")
+        ah = ej.get("annual_all_homes_plugs")
+        if ah:    # sensitivity: a smart plug in every home
+            s2 = "economics/economics.json:annual_all_homes_plugs"
+            add("economics.all_homes_plugs.cost_per_home_month", ah["cost_per_home_per_month_inr"], "INR/home/month",
+                f"₹{ah['cost_per_home_per_month_inr']:.1f} per home per month", f"{s2}.cost_per_home_per_month_inr")
+            add("economics.all_homes_plugs.total_cost_lakh", round(ah["total_cost_inr_per_year"] / 1e5, 1),
+                "INR lakh/year", f"₹{ah['total_cost_inr_per_year'] / 1e5:.1f} lakh a year", f"{s2}.total_cost_inr_per_year")
+            add("economics.all_homes_plugs.breakeven_inr_per_kwh", ah["breakeven_value_inr_per_kwh"], "INR/kWh",
+                f"₹{ah['breakeven_value_inr_per_kwh']:.1f} per kWh", f"{s2}.breakeven_value_inr_per_kwh")
+            add("economics.all_homes_plugs.unserved_avoided_kwh", ah["unserved_avoided_kwh_per_year"], "kWh/year",
+                f"{ah['unserved_avoided_kwh_per_year']:,} kWh", f"{s2}.unserved_avoided_kwh_per_year", check=False)
 
     # alternatives, targeted plugs, value of lost load (python -m gridsetu alternatives)
     al_path = out / "economics" / "alternatives.json"
@@ -616,10 +632,19 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
 DOC_FIGURES = {
     "docs/QA_BANK.md": ["lv.stress.*.technical_loss_kwh",
                         "lv.stress.baseline.peak_transformer_loading_pu", "lv.stress.gridsetu.peak_transformer_loading_pu",
-                        "lv.stress.baseline.max_hotspot_c", "lv.stress.gridsetu.max_hotspot_c"],
+                        "lv.stress.baseline.max_hotspot_c", "lv.stress.gridsetu.max_hotspot_c",
+                        "economics.total_cost_lakh", "economics.cost_per_home_month", "economics.breakeven_inr_per_kwh",
+                        "economics.all_homes_plugs.cost_per_home_month", "ownership.per_home_month", "ownership.discom_net_per_kwh"],
     "docs/TEAM_BRIEF.md": ["lv.stress.baseline.peak_transformer_loading_pu",
-                           "lv.stress.gridsetu.peak_transformer_loading_pu"],
-    "docs/NUMBERS_LEDGER.md": ["lv.*.technical_loss_kwh", "lv.*.technical_loss_pct"],
+                           "lv.stress.gridsetu.peak_transformer_loading_pu",
+                           "economics.total_cost_lakh", "economics.cost_per_home_month", "economics.breakeven_inr_per_kwh",
+                        "economics.all_homes_plugs.cost_per_home_month", "economics.plug_homes"],
+    "docs/NUMBERS_LEDGER.md": ["lv.*.technical_loss_kwh", "lv.*.technical_loss_pct",
+                               "economics.total_cost_lakh", "economics.cost_per_home_month", "economics.breakeven_inr_per_kwh",
+                        "economics.all_homes_plugs.cost_per_home_month", "economics.plug_homes",
+                               "economics.all_homes_plugs.total_cost_lakh", "economics.all_homes_plugs.breakeven_inr_per_kwh"],
+    "docs/OWNERSHIP.md": ["ownership.per_home_month", "ownership.discom_net_per_kwh", "ownership.plug_grant_lakh",
+                          "economics.cost_per_home_month", "economics.all_homes_plugs.cost_per_home_month"],
     "docs/BRIEF_GAPS.md": ["lv.stress.*.voltage_violation_bus_hours"],
     "docs/TOPOLOGY.md": ["lv.stress.*.technical_loss_kwh", "lv.stress.*.technical_loss_pct",
                          "lv.stress.*.voltage_violation_bus_hours", "lv.stress.baseline.peak_transformer_loading_pu",

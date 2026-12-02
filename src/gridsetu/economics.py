@@ -7,7 +7,10 @@ Costs (annual):
                  MW per month (IEEFA-JMK, 2026), which already covers capital, O&M and return,
                  times a community-scale premium (default 2x: a 100 kW unit costs more per MW
                  than a 250 MW tender)
-  smart plugs    Tier-3 relays for every home, spread over their life
+  smart plugs    Tier-3 relays, spread over their life. Headline: only in homes whose evening
+                 Tier-3 load reaches 0.3 kW (config/city.yaml economics.alternatives.targeted_plugs),
+                 with the feeder re-simulated so only those homes are controllable. A plug in every
+                 home is kept as a sensitivity (annual_all_homes_plugs).
   controller     edge controller, comms and the platform
 
 Benefits (annual, GridSetu minus baseline):
@@ -32,6 +35,7 @@ economics.json reports it as PENDING_SOURCE with the missing inputs.
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -40,6 +44,7 @@ import numpy as np
 import pandas as pd
 
 from .config import load_scenario
+from .feeder import simulate_feeder
 from .plots import AMBER, GREY, INK, MUTED, NAVY, TEAL, _save, _sim_tag, _style
 from .realdata import iex_price_curve
 from .simulate import stress_and_representative
@@ -65,10 +70,38 @@ ASSUMPTIONS = _DEFAULT["assumptions"]
 SOURCES = _DEFAULT["sources"]
 
 
-def _week_numbers(week, price: np.ndarray, dt: float) -> dict:
+def plug_settings(config_path=None) -> dict:
+    """Which homes get a smart plug in the headline (config/city.yaml economics.alternatives.targeted_plugs)."""
+    tp = load_scenario(config_path).raw["economics"]["alternatives"]["targeted_plugs"]
+    return {"headline": "targeted" if tp.get("headline", False) else "all_homes",
+            "min_evening_tier3_kw": float(tp["min_evening_tier3_kw"]), "evening": tuple(tp["evening"])}
+
+
+def targeted_homes(week, kw: float, evening: tuple[str, str]) -> np.ndarray:
+    """Homes whose evening Tier-3 load reaches ``kw`` at least once in this week."""
+    ev = week.sc.time_mask(*evening)
+    return week.feeder_loads.hh_tier3[:, ev].max(axis=1) >= kw
+
+
+def rerun(week, sc, mode: str, fl=None):
+    """Run one feeder variant again on this week, with the same random draws as simulate.py."""
+    fl = fl if fl is not None else week.feeder_loads
+    draws = sc.rng(31337).random(sc.n_steps)
+    return simulate_feeder(sc, fl, week.forecast, week.signals["baseline"], mode, draws,
+                           hist_last=week.history_last)
+
+
+def targeted_run(week, target: np.ndarray):
+    """GridSetu with a smart plug only in the ``target`` homes: the others' Tier-3 load is not controllable."""
+    fl = dataclasses.replace(week.feeder_loads, hh_tier3=week.feeder_loads.hh_tier3 * target[:, None])
+    return rerun(week, week.sc, "gridsetu", fl)
+
+
+def _week_numbers(week, price: np.ndarray, dt: float, extra: dict | None = None) -> dict:
     out = {}
-    for v in ("baseline", "gridsetu"):
-        f = week.feeder[v]
+    runs = {v: week.feeder[v] for v in ("baseline", "gridsetu")}
+    runs.update(extra or {})
+    for v, f in runs.items():
         imp = f.ts["import"].to_numpy()
         out[v] = {"unserved_kwh": float(f.metrics["total_unserved_kwh"]),
                   "import_kwh": float(imp.sum() * dt),
@@ -79,18 +112,33 @@ def _week_numbers(week, price: np.ndarray, dt: float) -> dict:
 
 
 def simulate(seeds: int = 3, config_path=None) -> dict:
-    """Weekly energy and cost for baseline and GridSetu, stress and normal weeks, at IEX prices."""
+    """Weekly energy and cost for baseline and GridSetu (a plug in every home, and plugs only in the
+    targeted homes), stress and normal weeks, at IEX prices."""
+    plugs = plug_settings(config_path)
     weeks = {"stress": [], "representative": []}
+    shares = []
     for i in range(seeds):
         seed = 42 + 100 * i
         res = stress_and_representative(config_path, {"simulation": {"seed": seed}}, verbose=False)
         sc = load_scenario(config_path, {"simulation": {"seed": seed}})
         price = iex_price_curve(sc.index)
+        target = targeted_homes(res["representative"], plugs["min_evening_tier3_kw"], plugs["evening"])
+        shares.append(float(target.mean()))
         for wk in weeks:
-            weeks[wk].append(_week_numbers(res[wk], price, sc.dt_h))
-    mean = {wk: {v: {k: float(np.mean([w[v][k] for w in ws])) for k in ws[0][v]} for v in ("baseline", "gridsetu")}
+            weeks[wk].append(_week_numbers(res[wk], price, sc.dt_h,
+                                           {"gridsetu_targeted_plugs": targeted_run(res[wk], target)}))
+    variants = ("baseline", "gridsetu", "gridsetu_targeted_plugs")
+    mean = {wk: {v: {k: float(np.mean([w[v][k] for w in ws])) for k in ws[0][v]} for v in variants}
             for wk, ws in weeks.items()}
-    return {"per_seed": weeks, "mean": mean}
+    return {"per_seed": weeks, "mean": mean, "targeted_share": float(np.mean(shares)), "plugs": plugs}
+
+
+def headline(weekly: dict, a: dict, plugs: str, targeted_share: float) -> tuple[dict, dict]:
+    """The weekly pair (baseline, GridSetu) and assumptions of the headline plug scenario."""
+    if plugs != "targeted":
+        return {wk: {v: w[v] for v in ("baseline", "gridsetu")} for wk, w in weekly.items()}, a
+    pair = {wk: {"baseline": w["baseline"], "gridsetu": w["gridsetu_targeted_plugs"]} for wk, w in weekly.items()}
+    return pair, {**a, "homes_with_tier3_share": targeted_share}
 
 
 def annual(weekly: dict, a: dict) -> dict:
@@ -198,7 +246,7 @@ def _charts(out: Path, res: dict) -> None:
     fig, ax = plt.subplots(figsize=(11, 5.2))
     c = yr["costs_inr_per_year"]
     parts = [("Battery (benchmark tariff × premium)", c["battery"], NAVY),
-             ("Smart plugs", c["smart_plugs"], GREY),
+             (f"Smart plugs ({res['smart_plugs']['headline_homes_with_plug']:,} homes)", c["smart_plugs"], GREY),
              ("Controller and comms", c["controller_comms"], MUTED),
              ("Extra energy bought at IEX prices", max(yr["extra_energy_cost_inr_per_year"], 0), AMBER)]
     left = 0
@@ -248,13 +296,26 @@ def run_study(out_dir: str | Path = "outputs/economics", config_path=None, seeds
     sim = simulate(seeds, config_path)
     inputs = load_inputs(config_path)
     a = inputs["assumptions"]
+    plugs, share = sim["plugs"], sim["targeted_share"]
+    weekly_h, a_h = headline(sim["mean"], a, plugs["headline"], share)
+    all_homes, _ = headline(sim["mean"], a, "all_homes", share)
+    plug_homes = round(a_h["homes"] * a_h["homes_with_tier3_share"])
     res = {"about": {"label": "SIMULATION priced with real IEX prices; costs from the 2025 Indian BESS benchmark",
                      "seeds": seeds, "assumptions": a, "sources": inputs["sources"],
                      "annualisation": "the simulated month (3 normal + 1 stress week) repeats all year"},
            "weekly_mean": sim["mean"],
-           "annual": annual(sim["mean"], a),
-           "sensitivity": sensitivity(sim["mean"], a),
-           "capex_method": capex_method(sim["mean"], inputs),
+           "smart_plugs": {"headline": plugs["headline"],
+                           "definition": (f"targeted: a plug only in homes whose evening ({'-'.join(plugs['evening'])}) "
+                                          f"Tier-3 load reaches {plugs['min_evening_tier3_kw']} kW in the normal week, "
+                                          "with the feeder re-simulated so only those homes are controllable; "
+                                          "all_homes: a plug in every home"),
+                           "targeted_homes_share": round(share, 3),
+                           "targeted_homes": round(share * a["homes"]),
+                           "headline_homes_with_plug": plug_homes},
+           "annual": annual(weekly_h, a_h),
+           "annual_all_homes_plugs": annual(all_homes, a),
+           "sensitivity": sensitivity(weekly_h, a_h),
+           "capex_method": capex_method(weekly_h, {**inputs, "assumptions": a_h}),
            "deferral": ({"status": "PENDING_SOURCE", "missing_inputs": sorted(k for k, v in inputs["deferral"].items() if v is None)}
                         if any(v is None for v in inputs["deferral"].values()) else {"status": "INPUTS_SET", **inputs["deferral"]})}
     (out / "economics.json").write_text(json.dumps(res, indent=2), encoding="utf-8")

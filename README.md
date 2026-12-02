@@ -11,7 +11,7 @@ Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliab
 ![Python](https://img.shields.io/badge/python-3.13-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![React](https://img.shields.io/badge/UI-React%2019-61DAFB)
-![Tests](https://img.shields.io/badge/tests-113%20passing-2DD4BF)
+![Tests](https://img.shields.io/badge/tests-114%20passing-2DD4BF)
 ![Data](https://img.shields.io/badge/data-synthetic%20simulation-F5A623)
 
 ![Power flowing through the simulated city from 13:00 to midnight on the stress day](docs/images/power-flow.gif)
@@ -716,19 +716,22 @@ The core results hold on realistic homes: the clinic, school and pump never go d
 
 `python -m gridsetu economics` prices the pilot feeder for a year (13 stress weeks and 39 normal weeks, matching the headline month), with the real IEX prices and a battery cost from the market: the 2025 Indian benchmark tariff for 2-hour storage, ₹2.3 lakh per MW per month ([IEEFA–JMK, 2026](https://www.ess-news.com/2026/05/19/india-awards-10-4-gw-of-standalone-bess-capacity-in-2025-but-tariff-viability-remains-a-concern/)). That tariff already covers capital, maintenance and return; we double it because a 100 kW unit costs more per MW than a 250 MW tender.
 
+Smart plugs go only where they matter: the 365 homes whose evening Tier-3 load reaches 0.3 kW (an air conditioner or water heater). The business case re-simulates the feeder with only those homes controllable, so any benefit lost is counted. The reliability results above come from the main simulation, which has a plug in every home; with targeted plugs SAIDI is 2.29 h against 2.28 h (see [Targeted smart plugs](#targeted-smart-plugs)).
+
 | Per year, one feeder | ₹ |
 |---|--:|
 | Battery (benchmark tariff × 2) | 5.52 lakh |
-| Smart plugs for Tier 3 (₹1,500 a home, 5-year life) | 3.27 lakh |
+| Smart plugs for Tier 3 in 365 homes (₹1,500 a home, 5-year life) | 1.09 lakh |
 | Edge controller and comms | 0.25 lakh |
-| **Total** | **₹9.0 lakh a year**, or ₹69 per home per month |
-| Extra energy bought for the outages avoided (at IEX prices) | 2.24 lakh |
+| **Total** | **₹6.9 lakh a year**, or ₹52.5 per home per month |
+| Extra energy bought for the outages avoided (at IEX prices) | 2.17 lakh |
 
-GridSetu avoids 52,081 kWh of outage a year. So it pays for itself if an avoided outage is worth more than **₹21.7 per kWh** to the community:
+GridSetu avoids 51,440 kWh of outage a year. So it pays for itself if an avoided outage is worth more than **₹17.6 per kWh** to the community:
 
-- Valued at the IEX price ceiling (₹10/kWh), it does not: benefit ÷ cost is 0.46.
-- Valued at what diesel backup costs (₹99.55 a litre in Chennai, about ₹33/kWh), it does: benefit ÷ cost is 1.53.
-- The battery's price matters most: at utility-scale cost the break-even falls to about ₹16/kWh, at three times it rises to about ₹27/kWh. Smart plugs come next: every home in the model has some Tier-3 load, so every home gets one, though only about 41% of measured homes own an AC or water heater.
+- Valued at the IEX price ceiling (₹10/kWh), it does not: benefit ÷ cost is 0.57.
+- Valued at what diesel backup costs (₹99.55 a litre in Chennai, about ₹33/kWh), it does: benefit ÷ cost is 1.89.
+- The battery's price matters most: at utility-scale cost the break-even falls to about ₹12/kWh, at three times it rises to about ₹23/kWh.
+- With a plug in every home instead (the sensitivity), the cost is ₹9.0 lakh a year, or ₹69.1 per home per month, and the break-even ₹21.7 per kWh.
 
 GridSetu does not lower the average price paid for each kWh (₹4.00 in both cases), because it serves more energy in the expensive evening. Its value is reliability, not arbitrage.
 
@@ -745,18 +748,19 @@ GridSetu does not lower the average price paid for each kWh (₹4.00 in both cas
 | Baseline | – | 16.7 h | 16.7 h | – |
 | Transformer upgrade only, layout D | price pending | 3.8 h | 3.8 h | pending |
 | Transformer upgrade only, layout E | price pending | 3.8 h | 3.8 h | pending |
-| GridSetu | ₹9.04 lakh | 2.3 h | 0.0 h | ₹5.53 |
+| GridSetu | ₹6.87 lakh | 2.3 h | 0.0 h | ₹4.44 |
+| GridSetu, a plug in every home (sensitivity) | ₹9.04 lakh | 2.3 h | 0.0 h | ₹5.53 |
 | GridSetu and the layout D or E upgrade | price pending | 2.3 h | 0.0 h | pending |
 | Battery only, no software | ₹5.52 lakh | 3.8 h | 0.0 h | ₹5.38 |
 | Home inverters in 30% of homes | price pending | 11.7 h | 16.7 h | pending |
 
 - **Transformer upgrade.** It ends the overload trips: at the evening peak, layout D loads its transformers to 0.93 pu and layout E to 0.74 pu, with the lowest voltage at 1.006 pu and 1.003 pu. But it has no battery, so the clinic, school and pump still go dark whenever the DISCOM rotates the feeder off. Its price is pending a source (TNPDCL schedule of rates or the RDSS cost norm), so its cost columns stay empty.
-- **Battery only** is the cheapest per avoided home-outage-hour (₹5.38 against ₹5.53). For the difference, GridSetu answers the DISCOM's calls and brings SAIDI from 3.8 h to 2.3 h.
+- **Battery only** costs ₹5.38 per avoided home-outage-hour. GridSetu with targeted plugs costs less, ₹4.44, and it also answers the DISCOM's calls and brings SAIDI from 3.8 h to 2.3 h. With a plug in every home GridSetu would cost ₹5.53, a little more than the battery alone.
 - **Home inverters** (900 VA with a 150 Ah 12 V lead-acid battery, about 0.9 kWh usable; ownership ASSUMED). Like our lifeline, an inverter keeps only lights and fans on, and it does not help the clinic, school or pump. With inverters in 10% of homes SAIDI is 15.0 h, in 50% it is 8.3 h. Their recharging load is not added to the feeder, which slightly flatters them. Price pending a source.
 
 ### Targeted smart plugs
 
-A plug only in homes whose evening Tier-3 load reaches 0.3 kW (an air conditioner or water heater) would go to 365 homes. Re-simulated with only those homes controllable, the feeder loses almost nothing: SAIDI 2.29 h against 2.28 h with a plug in every home, and 51,440 kWh of outage avoided a year against 52,081 kWh. The cost falls from ₹69.1 to ₹52.5 per home per month, the break-even from ₹21.66 to ₹17.57 per kWh, and the cost per avoided home-outage-hour from ₹5.53 to ₹4.44. The headline figures above still assume a plug in every home.
+The business case puts a plug only in homes whose evening Tier-3 load reaches 0.3 kW (an air conditioner or water heater): 365 homes. Every home in the model has some Tier-3 load, but only about 41% of measured homes own an AC or water heater, and a plug in a home without one buys little. Re-simulated with only those homes controllable, the feeder loses almost nothing: SAIDI 2.29 h against 2.28 h with a plug in every home, and 51,440 kWh of outage avoided a year against 52,081 kWh. Against a plug in every home (kept as a sensitivity), the cost falls from ₹69.1 to ₹52.5 per home per month, the break-even from ₹21.66 to ₹17.57 per kWh, and the cost per avoided home-outage-hour from ₹5.53 to ₹4.44.
 
 ### Value of lost load
 
@@ -764,11 +768,11 @@ What the avoided outages are worth to each kind of customer, next to the IEX and
 
 | Customers | Outage avoided a year | Value of lost load | Value a year |
 |---|--:|--:|--:|
-| Homes | 44,902 kWh | ₹124.22/kWh ([Khanna & Rowe, 2024](https://doi.org/10.1016/j.reseneeco.2024.101425), Delhi households) | ₹55.8 lakh |
+| Homes | 44,262 kWh | ₹124.22/kWh ([Khanna & Rowe, 2024](https://doi.org/10.1016/j.reseneeco.2024.101425), Delhi households) | ₹55.0 lakh |
 | Shops and workshops | 3,343 kWh | pending source | – |
 | Clinic, school and pump | 3,835 kWh | pending source | – |
 
-Counting homes alone, benefit ÷ cost is 4.94. The Ministry of Power's resource-adequacy guidelines illustrate their method with ₹140/kWh for all load ([2023](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/jun/doc2023628218801.pdf), an illustration, not a notified value); at that value the outages avoided are worth ₹72.9 lakh a year, and benefit ÷ cost is 6.46.
+Counting homes alone, benefit ÷ cost is 6.08. The Ministry of Power's resource-adequacy guidelines illustrate their method with ₹140/kWh for all load ([2023](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/jun/doc2023628218801.pdf), an illustration, not a notified value); at that value the outages avoided are worth ₹72.0 lakh a year, and benefit ÷ cost is 7.97.
 
 ### How often is there a stress week?
 
@@ -776,9 +780,9 @@ The headline month has one stress week in four, which is 13 a year. With fewer, 
 
 | Stress weeks a year | SAIDI a year, baseline | SAIDI a year, GridSetu | Break-even per kWh | ₹ per avoided home-outage-hour | Benefit ÷ cost at diesel |
 |---|--:|--:|--:|--:|--:|
-| 13 (headline) | 217 h | 30 h | ₹21.66 | ₹5.53 | 1.53 |
-| 6 | 184 h | 14 h | ₹22.81 | ₹6.00 | 1.45 |
-| 3 | 170 h | 7 h | ₹23.35 | ₹6.23 | 1.42 |
+| 13 (headline) | 217 h | 30 h | ₹17.57 | ₹4.44 | 1.89 |
+| 6 | 184 h | 14 h | ₹18.41 | ₹4.82 | 1.80 |
+| 3 | 170 h | 7 h | ₹18.79 | ₹5.00 | 1.77 |
 
 Most of the baseline's outage hours come from the overloaded transformer on ordinary evenings, not from the stress weeks, so the case changes little when stress weeks are rarer. Results in `outputs/economics/stress_frequency.json`.
 
@@ -788,11 +792,11 @@ Full model, roles and maintenance plan: [`docs/OWNERSHIP.md`](docs/OWNERSHIP.md)
 
 - **Allowed:** the Electricity (Amendment) Rules, 2025 let a DISCOM, an independent storage service provider or a consumer own or operate a battery and sell, lease or rent its capacity.
 - **Recommended model:** the DISCOM buys feeder reliability as a service. A local operator (a small energy-service company or a cooperative) owns the battery and is paid a fixed monthly availability fee: the same contract form as India's 2025 utility battery tenders. A trained local operator, for example from a women's self-help group, does the daily checks and runs the help desk. The residents' committee sets the fairness rules and hears complaints. The battery vendor holds the maintenance contract.
-- **Who pays:** the DISCOM pays ₹6.73 lakh a year (battery, controller, local operator); the smart plugs are a one-off grant of ₹16.4 lakh (state scheme or company CSR). **Homes pay nothing extra.**
-- **What the DISCOM gets back:** a ₹20.0 lakh transformer upgrade put off (₹1.90 lakh a year) and fewer technical losses (₹0.19 lakh a year). Its net cost is ₹4.64 lakh a year, **₹8.92 per kWh of outage avoided**.
-- **Affordable?** The whole cost is ₹76.5 per home per month. Tamil Nadu's May 2026 move from 100 to 200 free units per bill costs about ₹99 per benefiting home per month; GridSetu costs less and buys reliability, not units.
-- **The critical-load island costs extra.** The dedicated circuit, feeder pillar, static switch and pump soft starter that the fault and safety studies call for come to ₹12.0 lakh (cable and pillar at MSEDCL rates; switch and soft starter ASSUMED), ₹1.53 lakh a year over 15 years. Funded as a one-off grant with the plugs (₹28.3 lakh in all; the island protects a clinic, a school and drinking water), the DISCOM's cost stays ₹8.92 per kWh. Inside the availability fee it would be ₹11.86 per kWh, above the exchange ceiling, so we recommend the grant.
-- **An ageing battery.** If the operator never tops up capacity, the battery keeps 98.4% of its reliability benefit on average over ten years (study 16) and the DISCOM's cost rises to ₹9.06 per kWh. A contract that obliges the operator to keep 200 kWh available holds it at ₹8.92.
+- **Who pays:** the DISCOM pays ₹6.73 lakh a year (battery, controller, local operator); the smart plugs for 365 homes are a one-off grant of ₹5.5 lakh (state scheme or company CSR). **Homes pay nothing extra.**
+- **What the DISCOM gets back:** a ₹20.0 lakh transformer upgrade put off (₹1.90 lakh a year) and fewer technical losses (₹0.19 lakh a year). Its net cost is ₹4.64 lakh a year, **₹9.03 per kWh of outage avoided**.
+- **Affordable?** The whole cost is ₹59.8 per home per month. Tamil Nadu's May 2026 move from 100 to 200 free units per bill costs about ₹99 per benefiting home per month; GridSetu costs less and buys reliability, not units.
+- **The critical-load island costs extra.** The dedicated circuit, feeder pillar, static switch and pump soft starter that the fault and safety studies call for come to ₹12.0 lakh (cable and pillar at MSEDCL rates; switch and soft starter ASSUMED), ₹1.53 lakh a year over 15 years. Funded as a one-off grant with the plugs (₹17.5 lakh in all; the island protects a clinic, a school and drinking water), the DISCOM's cost stays ₹9.03 per kWh. Inside the availability fee it would be ₹12.01 per kWh, above the exchange ceiling, so we recommend the grant.
+- **An ageing battery.** If the operator never tops up capacity, the battery keeps 98.4% of its reliability benefit on average over ten years (study 16) and the DISCOM's cost rises to ₹9.18 per kWh. A contract that obliges the operator to keep 200 kWh available holds it at ₹9.03.
 
 ```mermaid
 flowchart LR

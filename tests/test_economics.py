@@ -85,3 +85,16 @@ def test_reserve_price_adder_build_up():
     f["reserve_price"]["build_up_inr_kwh"]["a"] = 1.0
     assert reserve_price_adder(f) == 1.5                 # complete build-up replaces it
     assert reserve_price_adder({}) == 2.0
+
+
+def test_headline_uses_targeted_plugs_and_keeps_all_homes_as_sensitivity():
+    from gridsetu.economics import headline, plug_settings
+    assert plug_settings()["headline"] == "targeted"
+    w = {wk: {**x, "gridsetu_targeted_plugs": {**x["gridsetu"], "unserved_kwh": x["gridsetu"]["unserved_kwh"] * 1.1}}
+         for wk, x in WEEKLY.items()}
+    pair, a_t = headline(w, ASSUMPTIONS, "targeted", 0.335)
+    assert pair["stress"]["gridsetu"] is w["stress"]["gridsetu_targeted_plugs"]
+    assert a_t["homes_with_tier3_share"] == 0.335 and ASSUMPTIONS["homes_with_tier3_share"] == 1.0
+    t, al = annual(pair, a_t), annual(headline(w, ASSUMPTIONS, "all_homes", 0.335)[0], ASSUMPTIONS)
+    assert t["costs_inr_per_year"]["smart_plugs"] == round(al["costs_inr_per_year"]["smart_plugs"] * 0.335)
+    assert t["cost_per_home_per_month_inr"] < al["cost_per_home_per_month_inr"]

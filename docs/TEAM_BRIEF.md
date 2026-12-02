@@ -166,11 +166,11 @@ covered.
 
 **Costs:**
 - **Battery:** the 2025 Indian benchmark tariff for 2-hour storage (₹2.3 lakh/MW/month), which already includes capital, maintenance and return, × 2 for small scale.
-- **Smart plugs:** ₹1,500 per home over 5 years. Every home in the model has some Tier-3 load, so every home is costed one; eMARC suggests only 41% own an AC or water heater.
+- **Smart plugs:** ₹1,500 per home over 5 years, only in the 365 homes whose evening Tier-3 load reaches 0.3 kW (an AC or water heater; eMARC suggests 41% of homes own one). The feeder is re-simulated with only those homes controllable. A plug in every home is kept as a sensitivity: ₹69.1 per home per month.
 - **Controller and comms:** ₹25,000 a year.
 
-**Result.** ₹9.0 lakh a year (₹69 per home per month); break-even ₹21.7 per kWh; benefit ÷ cost
-0.46 at the IEX ceiling and 1.53 at diesel-backup cost. The sensitivity chart shows the battery price matters
+**Result.** ₹6.9 lakh a year (₹52.5 per home per month); break-even ₹17.6 per kWh; benefit ÷ cost
+0.57 at the IEX ceiling and 1.89 at diesel-backup cost. The sensitivity chart shows the battery price matters
 most.
 
 **Likely question.** *Why not just assume a value of lost load?* There's no solid Indian
