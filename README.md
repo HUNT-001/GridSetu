@@ -4,6 +4,12 @@
 
 **A neighbourhood reliability reserve for India's low-income feeders, built to plug into Schneider Electric's grid, not replace it.**
 
+| Clinic, school and pump without power | Hours without supply per home (SAIDI) | Cost per home |
+|:-:|:-:|:-:|
+| **16.7 h → 0.0 h** a month | **16.7 h → 2.3 h** a month | **₹52.5 per home per month** |
+
+<sub>Simulation of one 1,090-home feeder on synthetic data, baseline → GridSetu. Every figure in this README comes from <a href="outputs/numbers.json"><code>outputs/numbers.json</code></a>; the ones for the deck and form are in <a href="docs/FIGURES_FOR_DECK.md"><code>docs/FIGURES_FOR_DECK.md</code></a>.</sub>
+
 Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliability and renewable intermittency
 
 [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results) · [City-wide fleet](#city-map-and-fleet)
@@ -11,7 +17,7 @@ Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliab
 ![Python](https://img.shields.io/badge/python-3.13-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![React](https://img.shields.io/badge/UI-React%2019-61DAFB)
-![Tests](https://img.shields.io/badge/tests-114%20passing-2DD4BF)
+![Tests](https://img.shields.io/badge/tests-116%20passing-2DD4BF)
 ![Data](https://img.shields.io/badge/data-synthetic%20simulation-F5A623)
 
 ![Power flowing through the simulated city from 13:00 to midnight on the stress day](docs/images/power-flow.gif)
@@ -845,6 +851,7 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 | `python -m gridsetu lv-study` | Low-voltage network study (Python twin of the MATLAB model) and its charts, in `outputs/lv/` |
 | `python -m gridsetu layout-study` | Candidate LV layouts A–E at the evening peak (see `docs/TOPOLOGY.md`), in `outputs/lv/layouts.json` |
 | `python -m gridsetu alternatives` | Transformer upgrade, battery only, home inverters, targeted smart plugs, value of lost load and stress frequency, in `outputs/economics/alternatives.json` and `stress_frequency.json` |
+| `python -m gridsetu deck-figures` | Writes `docs/FIGURES_FOR_DECK.md`: every figure the deck and form quote, with its registry key, from `outputs/numbers.json` |
 | `matlab/run_f07.m`, `matlab/make_figures.m` | The MATLAB low-voltage model and its charts (MATLAB R2019b+ or GNU Octave 7+, no toolboxes) |
 | `python -m gridsetu household-check` | Our synthetic homes against measured Indian homes; `--sensitivity` re-runs with 720 and 1,030 homes (about 10 minutes) |
 | `python -m gridsetu economics` | Rupee business case at real IEX prices, in `outputs/economics/` (about a minute) |
