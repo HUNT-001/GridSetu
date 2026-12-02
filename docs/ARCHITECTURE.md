@@ -1,6 +1,6 @@
 # Architecture: data, energy and money on one feeder
 
-One diagram shows the three flows on pilot feeder F07:
+One diagram shows the three flows on pilot feeder F07 (the legend is in the diagram):
 
 - **Energy** (solid orange lines): from the grid, the rooftop solar and the community battery to the homes, workshops and critical loads.
 - **Data and control** (dashed blue lines): meter readings, forecasts, the day-ahead Reliability Reserve, signed commands and notices to residents.
@@ -79,15 +79,29 @@ flowchart LR
     HOMES ==>|"normal tariff, nothing extra"| DISCOM
     DISCOM ==>|"power purchase"| IEX
 
+    %% legend (links 25-27): one sample line per flow
+    subgraph LEGEND["Legend"]
+        direction TB
+        K1a[" "] ==>|"energy"| K1b[" "]
+        K2a[" "] -.->|"data and control"| K2b[" "]
+        K3a[" "] ==>|"money"| K3b[" "]
+    end
+
     classDef energy fill:#FFF4E5,stroke:#D97706,color:#1F2937
     classDef data fill:#EAF2FF,stroke:#2563EB,color:#1F2937
     classDef people fill:#ECFDF5,stroke:#059669,color:#1F2937
     class G33,DT,LV,BAT,SS,PV,HOMES,ENT,CRIT energy
     class EDGE,PLAT,IEX data
     class DISCOM,OP,RWA,GRANT,VEND people
+    classDef key fill:none,stroke:none,color:#00000000
+    class K1a,K1b,K2a,K2b,K3a,K3b key
+    style LEGEND fill:#FFFFFF,stroke:#9CA3AF
     linkStyle 0,1,2,3,4,5,6,7,8 stroke:#D97706,stroke-width:2.5px
     linkStyle 9,10,11,12,13,14,15,16,17,18,19 stroke:#2563EB,stroke-width:1.5px
     linkStyle 20,21,22,23,24 stroke:#059669,stroke-width:3.5px
+    linkStyle 25 stroke:#D97706,stroke-width:2.5px
+    linkStyle 26 stroke:#2563EB,stroke-width:1.5px
+    linkStyle 27 stroke:#059669,stroke-width:3.5px
 ```
 
 ## What each part does
