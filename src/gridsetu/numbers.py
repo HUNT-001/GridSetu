@@ -649,7 +649,6 @@ DOC_FIGURES = {
                                "economics.all_homes_plugs.total_cost_lakh", "economics.all_homes_plugs.breakeven_inr_per_kwh"],
     "docs/OWNERSHIP.md": ["ownership.per_home_month", "ownership.discom_net_per_kwh", "ownership.plug_grant_lakh",
                           "economics.cost_per_home_month", "economics.all_homes_plugs.cost_per_home_month"],
-    "docs/BRIEF_GAPS.md": ["lv.stress.*.voltage_violation_bus_hours"],
     "docs/TOPOLOGY.md": ["lv.stress.*.technical_loss_kwh", "lv.stress.*.technical_loss_pct",
                          "lv.stress.*.voltage_violation_bus_hours", "lv.stress.baseline.peak_transformer_loading_pu",
                          "layouts.*"],

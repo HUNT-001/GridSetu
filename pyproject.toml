@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gridsetu"
 version = "0.1.0"
-description = "GridSetu Phase 1: multi-layer smart-grid simulator (market, dispatch, feeder reliability reserve, WAMS)"
+description = "GridSetu: community battery and fair load control for an Indian LV feeder, with a day-ahead Reliability Reserve for the DISCOM; simulator, network studies and dashboard"
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "matplotlib>=3.8", "pyyaml>=6",

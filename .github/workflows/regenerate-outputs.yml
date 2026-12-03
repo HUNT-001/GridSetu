@@ -43,7 +43,7 @@ jobs:
         id: numbers
         continue-on-error: true      # mismatches are expected after a regeneration; they are listed here
         shell: bash                  # bash -eo pipefail, so tee does not hide a failed check
-        run: PYTHONPATH=src python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/NUMBERS_LEDGER.md docs/TOPOLOGY.md docs/BRIEF_GAPS.md docs/OWNERSHIP.md docs/FIGURES_FOR_DECK.md 2>&1 | tee numbers-check.txt
+        run: PYTHONPATH=src python -m gridsetu numbers --check README.md docs/QA_BANK.md docs/TEAM_BRIEF.md docs/NUMBERS_LEDGER.md docs/TOPOLOGY.md docs/OWNERSHIP.md docs/FIGURES_FOR_DECK.md 2>&1 | tee numbers-check.txt
       - name: Upload outputs
         if: always()
         uses: actions/upload-artifact@v4
