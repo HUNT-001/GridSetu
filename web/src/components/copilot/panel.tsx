@@ -152,7 +152,7 @@ function Welcome({ onPick, provider }: { onPick: (t: string) => void; provider?:
       {provider === "offline" && (
         <p className="rounded-md border border-amber-fill/30 bg-amber-fill/10 px-3 py-2 text-[12.5px] leading-snug">
           No language model is configured, so the copilot understands a fixed set of questions like the ones below.
-          Set <code className="num">ANTHROPIC_API_KEY</code> or run Ollama for free-form questions.
+          Add a language-model key in <code className="num">.env</code> (see the README) for free-form questions.
         </p>
       )}
       <div className="flex flex-col gap-1.5">
