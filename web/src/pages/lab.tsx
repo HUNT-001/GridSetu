@@ -151,7 +151,9 @@ function Compare({ jobId, reference, labReference }: { jobId: string | null; ref
       <CardHeader>
         <div>
           <CardTitle>A month on F07, reference versus your scenario</CardTitle>
-          <CardDescription>GridSetu figures. {labReference
+          <CardDescription>GridSetu figures. {IS_DEMO
+            ? "The reference is the three-seed average. Run the project locally to add your own scenario."
+            : labReference
             ? "Both runs use the same single seed, so differences come from your settings, not the weather."
             : "The one-seed reference is still computing, so this compares against the three-seed average; small differences can be noise."}</CardDescription>
         </div>

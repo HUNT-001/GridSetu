@@ -12,7 +12,7 @@
 
 Schneider Electric Yuva Yodha Energy Tech Hackathon · Challenge 03: Grid reliability and renewable intermittency
 
-[Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results) · [City-wide fleet](#city-map-and-fleet)
+[Live demo](https://gridsetu-live.netlify.app/) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Results](#results) · [City-wide fleet](#city-map-and-fleet)
 
 ![Python](https://img.shields.io/badge/python-3.13-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
@@ -819,6 +819,8 @@ flowchart LR
 ---
 
 ## Run it locally
+
+**Live demo:** [gridsetu-live.netlify.app](https://gridsetu-live.netlify.app/) is a static snapshot of the dashboard with the reference runs. The scenario lab and the copilot need the API, so run them locally as below.
 
 **Requirements:** Python 3.11 or newer (`requirements-lock.txt` is verified on Python 3.13), Node 20 or newer. About 2 GB of RAM; no GPU needed.
 
