@@ -12,6 +12,9 @@
 //   * Household override buttons B1..B3 force that group on for 60 s, whatever the controller says.
 //   * Stamps every command, relay change and relief with esp_timer microseconds.
 //
+// Wiring: hardware page, section 6 (steps A1-A5 low voltage, B1-B16 mains). Relay VCC = ESP32 VIN (5 V),
+// JD-VCC = adapter G1 (jumper removed). PZEM TTL from 3.3 V, each TX via a Schottky diode, 4.7k pull-up on RX2.
+//
 // Libraries (Arduino Library Manager): PubSubClient 2.8 (Nick O'Leary), ArduinoJson 7.x
 // (Benoit Blanchon), PZEM004Tv30 1.1.x (Jakub Mandula). Board: "ESP32 Dev Module", core 2.x or 3.x.
 // Copy secrets.example.h to secrets.h and fill it in. secrets.h is never committed.
@@ -30,8 +33,8 @@
 #include "secrets.h"  // WIFI_SSID, WIFI_PASS, MQTT_HOST, MQTT_PORT, KEY_EDGE_CTL_HEX, KEY_HARNESS_HEX
 
 // ---------------- pins (match the wiring list on the hardware page) ----------------
-static const uint8_t RELAY_PIN[8] = {25, 26, 27, 32, 33, 18, 19, 23};  // R1..R8, IN1..IN8
-static const uint8_t BTN_PIN[3] = {34, 35, 39};                         // B1..B3, 10k pull-ups
+static const uint8_t RELAY_PIN[8] = {18, 19, 23, 32, 33, 25, 26, 27};  // R1..R8 = IN1..IN8 (wiring step A2)
+static const uint8_t BTN_PIN[3] = {22, 21, 4};                          // B1..B3, internal pull-ups, press = GND
 static const uint8_t LED_PIN = 2;
 static const uint8_t PZEM_RX = 16, PZEM_TX = 17;                        // UART2
 
@@ -389,7 +392,7 @@ void setup() {
     pinMode(RELAY_PIN[r], OUTPUT);
     relayOn[r] = false;
   }
-  for (int b = 0; b < 3; ++b) pinMode(BTN_PIN[b], INPUT);  // GPIO34-39 have no internal pull-ups
+  for (int b = 0; b < 3; ++b) pinMode(BTN_PIN[b], INPUT_PULLUP);
   pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
   memset(nonceRing, 0, sizeof nonceRing);
