@@ -101,6 +101,10 @@ class FakeDevice:
         if cmd == "mark" and is_ctl:
             self.mark = (target, float(value), self.t)
             return
+        if cmd == "set" and is_har and target == "FEED":           # grid-loss test
+            self._set("R1", bool(value), "harness grid loss", rx)
+            self._set("R2", bool(value), "harness grid loss", rx)
+            return
         if cmd == "set":
             idx = RELAYS.index(target) if target in RELAYS else -1
             allowed = (is_ctl and 2 <= idx <= 5) or (is_har and idx in (6, 7))

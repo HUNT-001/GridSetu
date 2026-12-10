@@ -131,16 +131,47 @@ def failsafe(run) -> dict:
             "limit_s": HB_TIMEOUT_S}
 
 
-def verdicts(g, b, s, sp, f, fs) -> dict:
+def calls_met(run) -> list[dict]:
+    """H1: after a 2 s settling allowance, was the feeder at or under the call target?"""
+    tel = run["tel"]
+    out = []
+    for a in [e for e in run["ev"] if e.get("src") == "adms" and e.get("accepted_w")]:
+        before = tel[tel["t"] <= a["t"]]["p1"].tail(1)
+        if before.empty:
+            continue
+        target = float(before.iloc[0]) - float(a["accepted_w"]) + 3.0
+        win = tel[(tel["t"] >= a["t"] + 2.0) & (tel["t"] < a["t"] + 15.0)]
+        share = float((win["p1"] <= target).mean()) if len(win) else 0.0
+        out.append({"call": a["call"], "accepted_w": a["accepted_w"], "target_p1_w": round(target, 1),
+                    "share_of_seconds_met": round(share, 3)})
+    return out
+
+
+def island(run) -> dict:
+    """H3/H4 from the meters during the 20 s grid loss. The transfer gap and back-feed voltage come
+    from the scope on TP1-TP3 and are entered by hand (they are not visible to a 1 Hz meter)."""
+    tel = run["tel"]
+    lw = run["meta"].get("calibration", {}).get("lamps_w", {}).get("L8", LAMPS_W["L8"])
+    win = tel[(tel["t"] >= 21.0) & (tel["t"] < 40.0)]
+    return {"critical_min_w_during_loss": round(float(win["p2"].min()), 1) if len(win) else None,
+            "critical_kept": bool(len(win)) and bool((win["p2"] >= 0.8 * lw).all()),
+            "m1_during_loss_w": sorted({float(x) for x in win["p1"]})[:3],
+            "scope_transfer_gap_ms": None, "scope_backfeed_v": None,
+            "note": "M1 reads -1 when its voltage terminals are dead. Gap and back-feed: enter scope readings"}
+
+
+def verdicts(g, b, s, sp, f, fs, calls, isl) -> dict:
+    """Numbered as on the hardware page. None = needs a manual scope or meter reading."""
     return {
-        "H1_no_trip_with_gridsetu": g["trips"] == 0 and b["trips"] >= 1,
-        "H2_feeder_held_under_limit": (g["max_30s_mean_p1_w"] or 0) <= LIMIT_W,
-        "H3_critical_load_never_dropped": g["critical_seconds_below_80pct"] == 0,
-        "H4_fair_rotation": f["consecutive_interval_violations"] == 0 and max(f["longest_run_intervals"].values()) <= 1,
-        "H5_relief_within_2s": bool(sp["relief"]) and all(r["ms"] <= 2000 for r in sp["relief"][:1]),
-        "H6_all_attacks_rejected": s["attacks_sent"] > 0 and s["attacks_rejected"] == s["attacks_sent"],
-        "H7_failsafe_and_override": (fs.get("seconds_to_safe") is not None and fs["seconds_to_safe"] <= HB_TIMEOUT_S + 1.5
-                                     and f["button_presses"] >= 1),
+        "H1_reserve_call_met": bool(calls) and all(c["share_of_seconds_met"] >= 0.9 for c in calls),
+        "H2_overload_prevented": g["trips"] == 0 and b["trips"] >= 1 and (g["max_30s_mean_p1_w"] or 0) <= LIMIT_W,
+        "H3_critical_load_kept": g["critical_seconds_below_80pct"] == 0 and (isl.get("critical_kept", True)),
+        "H4_no_backfeed": None,
+        "H5_failsafe": fs.get("seconds_to_safe") is not None and fs["seconds_to_safe"] <= HB_TIMEOUT_S + 1.5,
+        "H6_signed_commands": s["attacks_sent"] > 0 and s["attacks_rejected"] == s["attacks_sent"],
+        "H7_fair_rotation_and_override": (f["consecutive_interval_violations"] == 0
+                                          and max(f["longest_run_intervals"].values()) <= 1 and f["button_presses"] >= 1),
+        "H9_meter_vs_wattmeter": None,
     }
 
 
@@ -174,19 +205,24 @@ def chart(g, b, path: Path, label: str) -> None:
     plt.close(fig)
 
 
-def analyze(gridsetu: str, baseline: str, failsafe_run: str | None = None) -> Path:
+def analyze(gridsetu: str, baseline: str, failsafe_run: str | None = None, island_run: str | None = None) -> Path:
     G, B = load(gridsetu), load(baseline)
     F = load(failsafe_run) if failsafe_run else None
-    runs = [G, B] + ([F] if F else [])
+    I = load(island_run) if island_run else None
+    runs = [G, B] + ([F] if F else []) + ([I] if I else [])
     measured = all(r["meta"]["source"] == "bench" for r in runs)
     label = "MEASURED, BENCH SCALE 1:1000" if measured else "EMULATED DEVICE, NOT MEASURED"
     g, b = evening(G), evening(B)
     s, sp, f = security(G), speed(G), fairness(G)
     fs = failsafe(F) if F else {}
-    res = {"label": label, "runs": {k: str(r["dir"].name) for k, r in zip(["gridsetu", "baseline", "failsafe"], runs)},
+    isl = island(I) if I else {}
+    calls = calls_met(G)
+    names = {"gridsetu": G, "baseline": B, "failsafe": F, "island": I}
+    res = {"label": label, "runs": {k: r["dir"].name for k, r in names.items() if r},
            "scale": {"power": SCALE_POWER, "time": SCALE_TIME},
-           "gridsetu": g, "baseline": b, "security": s, "speed": sp, "fairness": f, "failsafe": fs}
-    res["verdicts"] = verdicts(g, b, s, sp, f, fs)
+           "gridsetu": g, "baseline": b, "calls": calls, "security": s, "speed": sp, "fairness": f,
+           "failsafe": fs, "island": isl}
+    res["verdicts"] = verdicts(g, b, s, sp, f, fs, calls, isl)
     out = ROOT / "outputs" / "hardware" if measured else G["dir"] / "analysis"
     out.mkdir(parents=True, exist_ok=True)
     (out / "bench_results.json").write_text(json.dumps(res, indent=2, default=str))
@@ -199,8 +235,9 @@ def main(argv=None) -> None:
     ap.add_argument("--gridsetu", required=True)
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--failsafe", default=None)
+    ap.add_argument("--island", default=None)
     a = ap.parse_args(argv)
-    out = analyze(a.gridsetu, a.baseline, a.failsafe)
+    out = analyze(a.gridsetu, a.baseline, a.failsafe, a.island)
     print(json.dumps(json.loads((out / "bench_results.json").read_text())["verdicts"], indent=2))
     print(f"written to {out}")
 

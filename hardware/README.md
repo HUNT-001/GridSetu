@@ -50,21 +50,31 @@ the software side and the run procedure.
    Press B1 when the terminal says so (19:00 simulated).
 8. **Fail-safe:** `python -m gridsetu.bench.run --scenario failsafe --cal hardware/runs/calibration.json`.
    The controller stops at 20 s; the relays must return to safe state within 5 s.
-9. **Results:** `python -m gridsetu.bench.analyze --gridsetu hardware/runs/<g> --baseline hardware/runs/<b> --failsafe hardware/runs/<f>`
+9. **Grid loss:** scope CH1 on TP1, CH2 on TP2 (isolated/differential probes), then
+   `python -m gridsetu.bench.run --scenario island --cal hardware/runs/calibration.json`.
+   R1+R2 open at 20 s and close at 40 s. Read the transfer gap on TP2 and the voltage on TP1/TP3.
+10. **Results:** `python -m gridsetu.bench.analyze --gridsetu hardware/runs/<g> --baseline hardware/runs/<b> --failsafe hardware/runs/<f> --island hardware/runs/<i>`
    → `outputs/hardware/bench_results.json` and `bench_evening.png`.
-10. Repeat 6–8 three times; report the median and the spread, not the best run.
+11. Repeat 6–9 three times; report the median and the spread, not the best run.
 
 ## What the bench must show (pass criteria)
 
 | | Check | Pass if |
 |---|---|---|
-| H1 | Trips | Baseline ≥ 1, GridSetu 0 |
-| H2 | Feeder held under the limit | Highest 30 s mean of P1 ≤ 300 W |
-| H3 | Critical load | M2 never below 80 % of L8's calibrated watts |
-| H4 | Fair rotation | No group paused in two consecutive intervals; pause hours within one interval of each other |
-| H5 | Speed | DISCOM call to measured relief ≤ 2 s (PZEM updates about once a second, so this is the resolution) |
-| H6 | Security | 7 of 7 attack messages rejected; no legitimate command rejected |
-| H7 | Fail-safe and override | Safe state ≤ 5 s after the last heartbeat (+1.5 s meter/telemetry slack); B1 honoured |
+Numbered as on the hardware page. `analyze` fills in everything except H4 and H9, which are read
+from the scope and the lab wattmeter and written into the results by hand.
+
+| | Check | Pass if |
+|---|---|---|
+| H1 | Reserve call met | M1 at or under the call target for ≥ 90 % of each call (after 2 s to settle) |
+| H2 | Overload prevented | Baseline trips ≥ 1; GridSetu 0, highest 30 s mean of M1 ≤ 300 W |
+| H3 | Critical load kept | M2 never below 80 % of L8 in the evening or during grid loss; scope gap on TP2 ≤ 20 ms |
+| H4 | No back-feed | TP1 and TP3 under 5 V while R1+R2 are open (scope or meter) |
+| H5 | Fail-safe | Safe state ≤ 5 s after the last heartbeat (+1.5 s meter and telemetry slack) |
+| H6 | Signed commands | 7 of 7 attack messages rejected; no legitimate command rejected |
+| H7 | Fairness | No group paused two intervals running; B1 override honoured |
+| — | Call-to-relief time | Reported from ESP32 timestamps (resolution about 1 s, set by the PZEM update rate) |
+| H9 | Meter check | M1 within 2 % of the lab wattmeter, or corrected |
 
 ## Known limits (say them before a juror does)
 

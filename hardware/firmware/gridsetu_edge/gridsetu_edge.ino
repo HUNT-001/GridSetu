@@ -234,6 +234,11 @@ static void handleCommand(byte *raw, unsigned int len) {
     markUs = rxUs;
     return;
   }
+  if (strcmp(cmd, "set") == 0 && isHar && strcmp(target, "FEED") == 0) {  // grid-loss test (H3, H4)
+    setRelay(R1, value != 0, rxUs, "harness grid loss");
+    setRelay(R2, value != 0, rxUs, "harness grid loss");
+    return;
+  }
   if (strcmp(cmd, "set") == 0) {
     int r = relayIndex(target);
     // controller may switch R3..R6; harness may switch R7, R8 (the evening profile)

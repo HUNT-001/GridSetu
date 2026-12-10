@@ -54,7 +54,8 @@ def runs(tmp_path_factory):
     g = run("gridsetu", "fake", True, "evening", run_id="g", out_root=root)
     b = run("baseline", "fake", True, "evening", run_id="b", out_root=root)
     f = run("gridsetu", "fake", True, "failsafe", run_id="f", out_root=root)
-    out = analyze(g, b, f)
+    i = run("gridsetu", "fake", True, "island", run_id="i", out_root=root)
+    out = analyze(g, b, f, i)
     return {"g": g, "b": b, "f": f, "out": out, "res": json.loads((out / "bench_results.json").read_text())}
 
 
@@ -62,7 +63,10 @@ def test_emulated_evening_passes_every_check(runs):
     res = runs["res"]
     assert res["baseline"]["trips"] >= 1
     assert res["gridsetu"]["trips"] == 0
-    assert all(res["verdicts"].values()), res["verdicts"]
+    automatic = {k: v for k, v in res["verdicts"].items() if v is not None}   # H4, H9 need the scope/wattmeter
+    assert set(res["verdicts"]) - set(automatic) == {"H4_no_backfeed", "H9_meter_vs_wattmeter"}
+    assert all(automatic.values()), res["verdicts"]
+    assert res["island"]["critical_kept"]
     assert res["gridsetu"]["household_unserved_wh_bench"] < res["baseline"]["household_unserved_wh_bench"]
 
 

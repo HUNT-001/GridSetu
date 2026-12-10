@@ -3,6 +3,7 @@
     python -m gridsetu.bench.run --mode baseline  --device mqtt          # real bench, no coordination
     python -m gridsetu.bench.run --mode gridsetu  --device mqtt          # real bench, GridSetu on
     python -m gridsetu.bench.run --scenario failsafe --device mqtt       # watchdog + override test
+    python -m gridsetu.bench.run --scenario island --device mqtt         # grid loss: scope on TP1-TP3
     python -m gridsetu.bench.run --mode gridsetu  --device fake --fast   # rehearsal, EMULATED device
 
 The harness (evening load profile on R7/R8), the mock ADMS (two DISCOM calls) and the attacker
@@ -33,14 +34,18 @@ RUNS = ROOT / "hardware" / "runs"
 class Harness:
     """Switches the profile lamps L3/L4 (relays R7/R8) on the evening schedule."""
 
-    def __init__(self, bus, key: bytes, epoch, schedule=lamps_on):
+    def __init__(self, bus, key: bytes, epoch, schedule=lamps_on, feed_events=()):
         self.bus, self.signer, self.state = bus, Signer(KEY_IDS["harness"], key, clock=epoch), {}
         self.schedule, self.started = schedule, False
+        self.feed_events = list(feed_events)          # [(t, 0|1)]: open / close R1+R2 (grid loss)
 
     def tick(self, t: float) -> None:
         if not self.started:
             self.started = True
             self.bus.publish(TOPIC_CMD, self.signer.sign({"cmd": "reset", "target": "bench", "value": 1}))
+        while self.feed_events and t >= self.feed_events[0][0]:
+            _, v = self.feed_events.pop(0)
+            self.bus.publish(TOPIC_CMD, self.signer.sign({"cmd": "set", "target": "FEED", "value": v}))
         want = self.schedule(t)
         for lamp, relay in PROFILE_RELAYS.items():
             on = int(lamp in want)
@@ -134,8 +139,10 @@ def run(mode: str = "gridsetu", device: str = "fake", fast: bool = True, scenari
 
     from .smartplug import from_spec
     ctl = Controller(bus, keys, epoch, run_dir, mode=mode, cal=cal, plug=from_spec(plug_spec))
-    schedule = (lambda _t: {"L3", "L4"}) if scenario == "failsafe" else lamps_on   # failsafe starts at the peak
-    harness = Harness(bus, keys["harness"], epoch, schedule)
+    schedule = {"failsafe": lambda _t: {"L3", "L4"},        # fail-safe starts at the peak
+                "island": lambda _t: set()}.get(scenario, lamps_on)
+    feed = [(20.0, 0), (40.0, 1)] if scenario == "island" else []   # grid lost for 20 s (20 simulated min)
+    harness = Harness(bus, keys["harness"], epoch, schedule, feed)
     actors = [harness]
     attacker = None
     if scenario == "evening":
@@ -173,7 +180,7 @@ def run(mode: str = "gridsetu", device: str = "fake", fast: bool = True, scenari
                 dev.tick(t)
             # scripted operator actions
             press_t = OVERRIDE_T if scenario == "evening" else 40.0
-            if mode == "gridsetu" and not pressed and t >= press_t:
+            if mode == "gridsetu" and scenario != "island" and not pressed and t >= press_t:
                 pressed = True
                 if dev:
                     dev.press(1)
@@ -200,7 +207,7 @@ def run(mode: str = "gridsetu", device: str = "fake", fast: bool = True, scenari
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", choices=["gridsetu", "baseline"], default="gridsetu")
-    ap.add_argument("--scenario", choices=["evening", "failsafe"], default="evening")
+    ap.add_argument("--scenario", choices=["evening", "failsafe", "island"], default="evening")
     ap.add_argument("--device", choices=["mqtt", "fake"], default="mqtt")
     ap.add_argument("--fast", action="store_true", help="fake device only: run on a virtual clock")
     ap.add_argument("--host", default="127.0.0.1", help="MQTT broker (mosquitto on this laptop)")
