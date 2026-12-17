@@ -18,9 +18,8 @@ found this ourselves and pinned the versions.
 
 **Q: "Never the same home twice in a row": is that true?**
 Almost. The rule is enforced inside dispatch, but if honouring it would leave the DISCOM's request
-unmet, it's relaxed for that interval and logged. In the stress week that happened in 22 intervals,
-more than before lifeline because GridSetu now meets requests it used to miss.
-We report the count rather than claim "never".
+unmet, it's relaxed for that interval and logged. In the stress week that happened in 11 intervals
+(`fairness.back_to_back_relaxations` in `outputs/numbers.json`). We report the count rather than claim "never".
 
 ## Reliability Reserve confidence
 
