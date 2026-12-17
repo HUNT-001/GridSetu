@@ -19,6 +19,7 @@ import HouseholdsPage from "@/pages/households";
 import WamsPage from "@/pages/wams";
 import ArchitecturePage from "@/pages/architecture";
 import LabPage from "@/pages/lab";
+import BenchPage from "@/pages/bench";
 import FleetPage from "@/pages/fleet";
 import { CopilotPanel } from "@/components/copilot/panel";
 import { useCopilot } from "@/lib/copilot";
@@ -81,6 +82,7 @@ function Shell() {
                   <Route path="/wams" component={WamsPage} />
                   <Route path="/architecture" component={ArchitecturePage} />
                   <Route path="/lab" component={LabPage} />
+                  <Route path="/bench" component={BenchPage} />
                   <Route><NotFound /></Route>
                 </Switch>
               </div>

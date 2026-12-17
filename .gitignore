@@ -13,3 +13,7 @@ slprj/
 *.slxc
 matlab/islanding/gridsetu_islanding.slx
 matlab/islanding/results/
+
+# bench: firmware secrets and rehearsal runs (measured runs ARE committed)
+hardware/firmware/gridsetu_edge/secrets.h
+hardware/runs/*-emulated/

@@ -605,6 +605,43 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
                 add(f"real.stress_week.{case}.{var}.evening_unserved_kwh", round(v), "kWh/week", f"{v:,.0f} kWh",
                     f"{src}:stress_week.{case}.feeders.{var}.evening_window_unserved_kwh")
 
+    hw_path = out / "hardware" / "bench_results.json"     # bench figures, only once a measured run exists
+    if hw_path.exists():
+        hw = json.loads(hw_path.read_text(encoding="utf-8"))
+        if hw.get("label", "").startswith("MEASURED"):
+            src = "hardware/bench_results.json"
+            rep = (hw.get("repeats") or {}).get("summary") or {}
+            med = lambda k, fb: (rep.get(k) or {}).get("median", fb)   # noqa: E731  median over repeats if any
+            n = (hw.get("repeats") or {}).get("n", 1)
+            add("hardware.repeats", n, "runs", f"{n} runs", f"{src}:repeats.n", check=False)
+            for side, pre in (("baseline", "b"), ("gridsetu", "g")):
+                v = med(f"{pre}_max_30s_mean_p1_w", hw[side]["max_30s_mean_p1_w"])
+                add(f"hardware.{side}.max_30s_mean_p1_w", v, "W", f"{v:.0f} W (measured, bench 1:1000)",
+                    f"{src}:{side}.max_30s_mean_p1_w", check=False)
+                t = med(f"{pre}_trips", hw[side]["trips"])
+                add(f"hardware.{side}.trips", t, "trips", f"{t:.0f}", f"{src}:{side}.trips", check=False)
+            sec = hw["security"]
+            add("hardware.attacks_rejected", f"{sec['attacks_rejected']} of {sec['attacks_sent']}", "",
+                f"{sec['attacks_rejected']} of {sec['attacks_sent']}", f"{src}:security", check=False)
+            relief = [r["ms"] for r in hw["speed"]["relief"]]
+            if relief:
+                v = med("call_relief_ms", sorted(relief)[len(relief) // 2])
+                add("hardware.call_to_relief_s", round(v / 1000, 1), "s", f"{v / 1000:.1f} s",
+                    f"{src}:speed.relief", check=False)
+            if hw.get("failsafe", {}).get("seconds_to_safe") is not None:
+                v = hw["failsafe"]["seconds_to_safe"]
+                add("hardware.failsafe_s", v, "s", f"{v:.1f} s", f"{src}:failsafe.seconds_to_safe", check=False)
+            gap = hw.get("island", {}).get("scope_transfer_gap_ms")
+            if gap is not None:
+                add("hardware.transfer_gap_ms", gap, "ms", f"{gap:.0f} ms", f"{src}:island.scope_transfer_gap_ms",
+                    check=False)
+            for k, row in (hw.get("twin") or {}).get("rows", {}).items():
+                if row.get("rel_diff") is not None:
+                    d = row["rel_diff"] * 100
+                    add(f"hardware.twin.{k}.diff_pct", round(d, 1), "%", f"{d:+.1f}%", f"{src}:twin.rows.{k}",
+                        check=False)
+            add("hardware.verdicts", hw["verdicts"], "", "", f"{src}:verdicts", check=False)
+
     versions = {}
     for lib in LIBS:
         try:
