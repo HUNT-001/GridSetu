@@ -30,6 +30,8 @@ export const NAV: { href: string; label: string; icon: IconName; title: string; 
     blurb: "The five layers, what runs in each, and how they talk." },
   { href: "/lab", label: "Scenario lab", icon: "flask-conical", title: "Scenario lab",
     blurb: "Change the battery, the transformer or the comms and rerun." },
+  { href: "/bench", label: "Hardware bench", icon: "plug-zap", title: "Hardware bench",
+    blurb: "The 1:1000 bench: live watts, events, and prediction against measurement." },
 ];
 
 export function Sidebar() {

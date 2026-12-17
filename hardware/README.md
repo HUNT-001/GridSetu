@@ -61,6 +61,21 @@ the software side and the run procedure.
    every automatic check must pass in every repeat, and never the best run alone. Then `python -m gridsetu numbers`
    puts the measured figures into `outputs/numbers.json` as `hardware.*`, labelled measured.
 
+## The Bench page (jury view)
+
+The main dashboard has a **Hardware bench** page (`/bench`) with live watts from M1/M2, the virtual battery, an event
+timeline (DISCOM calls, blocked attacks, relief, pauses, trips, overrides) and the no-coordination run and the
+emulated prediction drawn behind the measurement.
+
+- **Live:** start a run with `--dashboard`, open the main dashboard on the same laptop and press Live. It reads
+  `http://127.0.0.1:8765/run.json`, so it never leaves this computer.
+- **Replay:** `python -m gridsetu.bench.replay export --gridsetu <run> --baseline <run> [--predicted <emulated run>]`
+  writes `web/public/bench/*.json`; rebuild the dashboard and the recorded run plays back with the same page.
+  This is the backup if the final round does not allow live hardware.
+- The banner follows the run's label: amber "EMULATED DEVICE, NOT MEASURED" for rehearsals, green "MEASURED, BENCH
+  SCALE 1:1000" only for a real bench run. The shipped sample files are emulated rehearsals; replace them with the
+  measured runs after lab day and delete the emulated ones from the public build.
+
 ## Relay contacts: R1–R6 on NC
 
 R1–R6 (feeder breaker, battery transfer, household groups) are wired on their **NC** contacts and the firmware

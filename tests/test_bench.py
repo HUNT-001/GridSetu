@@ -155,3 +155,32 @@ def test_numbers_registry_takes_only_measured_bench_results(tmp_path):
     assert figs["hardware.attacks_rejected"]["display"] == "7 of 7"
     assert figs["hardware.call_to_relief_s"]["value"] == 1.8
     assert not any(f["check"] for k, f in figs.items() if k.startswith("hardware."))
+
+
+def test_replay_matches_the_run_and_keeps_the_label(runs, tmp_path):
+    from gridsetu.bench.replay import build, export
+    doc = build(runs["g"], predicted_dir=runs["g"])
+    n = len(doc["t"])
+    assert all(len(doc[k]) == n for k in ("p1", "p2", "soc", "trips", "rej", "paused", "predicted_p1"))
+    assert doc["label"].startswith("EMULATED") and doc["source"] == "emulated"
+    kinds = {e["kind"] for e in doc["events"]}
+    assert {"adms", "relief", "attack", "override", "pause"} <= kinds
+    attacks = [e for e in doc["events"] if e["kind"] == "attack"]
+    assert len(attacks) == 1 and attacks[0]["text"].startswith("7 forged commands rejected")
+    base = build(runs["b"])
+    assert max(base["trips"]) >= 1 and max(doc["trips"]) == 0          # the story the page tells
+    fs = build(runs["f"])
+    assert any(e["kind"] == "failsafe" for e in fs["events"])
+    export(tmp_path / "w", {"gridsetu": runs["g"], "baseline": runs["b"]})
+    assert sorted(p.name for p in (tmp_path / "w").iterdir()) == ["emulated-evening-baseline.json", "emulated-evening-gridsetu.json"]
+
+
+def test_replay_rejects_a_measured_run_as_prediction(runs, tmp_path):
+    from gridsetu.bench.replay import build
+    d = tmp_path / "m"
+    shutil.copytree(runs["g"], d, ignore=shutil.ignore_patterns("analysis"))
+    meta = json.loads((d / "meta.json").read_text())
+    meta["source"] = "bench"
+    (d / "meta.json").write_text(json.dumps(meta))
+    with pytest.raises(SystemExit):
+        build(runs["g"], predicted_dir=d)

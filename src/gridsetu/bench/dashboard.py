@@ -1,5 +1,5 @@
 """Lab dashboard: a local page on http://localhost:8765 for the jury during a live bench run.
-It polls /state.json once a second. No internet, no external scripts."""
+It polls /state.json once a second; /run.json feeds the main dashboard's Bench page. No internet, no external scripts."""
 from __future__ import annotations
 
 import json
@@ -43,7 +43,18 @@ def serve(ctl, port: int = 8765):
             pass
 
         def do_GET(self):
-            if self.path.startswith("/state.json"):
+            if self.path.startswith("/run.json"):          # same shape as a recorded replay
+                from .replay import build
+                try:
+                    doc = build(ctl.run_dir)
+                except (OSError, ValueError, KeyError):    # files not ready yet
+                    doc = None
+                if doc:
+                    label = getattr(ctl, "label", "") or doc["label"]
+                    doc.update(label=label, source="bench" if label.startswith("MEASURED") else "emulated")
+                body = json.dumps(doc).encode()
+                ctype = "application/json"
+            elif self.path.startswith("/state.json"):
                 body = json.dumps({**ctl.state, "history": ctl.history[-540:],
                                    "label": getattr(ctl, "label", "")}).encode()
                 ctype = "application/json"
@@ -52,6 +63,7 @@ def serve(ctl, port: int = 8765):
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", "*")      # the dashboard page reads this
             self.end_headers()
             self.wfile.write(body)
 
