@@ -18,7 +18,7 @@ the software side and the run procedure.
 | `firmware/gridsetu_edge/gridsetu_edge.ino` | ESP32 firmware: relays, three PZEM-004T meters, signed commands only, breaker emulation, 5 s watchdog, override buttons, µs timestamps |
 | `firmware/gridsetu_edge/gs_sign.c/.h` | Canonical payload + MAC message in plain C, byte-identical to `src/gridsetu/security.py` |
 | `firmware/host_test/` | PC tests: `host_sign.c` (C vs Python signatures, run by `tests/test_bench.py`), `syntax_check.sh` (type-checks the sketch against the real ArduinoJson) |
-| `src/gridsetu/bench/` | Controller, dispatch policy (uses the simulator's `FairnessLedger`), mock ADMS, attacker, emulated device, calibration, analysis, lab dashboard |
+| `src/gridsetu/bench/` | Controller, dispatch policy (uses the simulator's `FairnessLedger`; `tests/test_bench_parity.py` checks its constants, reserve floor and rotation rules against the simulator), mock ADMS, attacker, emulated device, calibration, analysis, lab dashboard |
 | `runs/` | One folder per run: `telemetry.csv`, `events.jsonl`, `meta.json`. Measured runs are committed; emulated ones are git-ignored |
 
 ## The evening the bench plays
@@ -104,6 +104,10 @@ from the scope and the lab wattmeter and written into the results by hand.
 | H9 | Meter check | M1 within 2 % of the lab wattmeter, or corrected |
 
 ## Known limits (say them before a juror does)
+
+- The bench and the simulator share the rotation ledger, the target, the limits and the 2-hour reserve floor, and the
+  parity tests keep them equal. The battery *schedule* is not shared: the simulator plans it with an optimiser over a
+  forecast, the bench uses a threshold rule. Say "same fairness and reserve rules", not "same code".
 
 * A bench at 1:1000 shows the control logic, timing and safety behaviour on real switching and real
   meters. It does not show feeder voltage, losses or protection coordination (those are in the
