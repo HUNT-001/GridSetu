@@ -111,3 +111,47 @@ def test_policy_never_pauses_overridden_group():
     for k in range(8):
         dec = pol.plan_interval(k * 15.0, 330.0, 291.0, overridden={"G1"})
         assert "G1" not in dec["paused"]
+
+
+def test_repeats_and_prediction_are_reported(runs, tmp_path):
+    g2 = run("gridsetu", "fake", True, "evening", run_id="g2", out_root=tmp_path)
+    b2 = run("baseline", "fake", True, "evening", run_id="b2", out_root=tmp_path)
+    p = run("gridsetu", "fake", True, "evening", run_id="p", out_root=tmp_path)
+    out = analyze([runs["g"], g2], [runs["b"], b2], predicted=p)
+    res = json.loads((out / "bench_results.json").read_text())
+    assert res["repeats"]["n"] == 2 and len(res["repeats"]["verdicts_per_repeat"]) == 2
+    assert res["repeats"]["summary"]["g_trips"]["max"] == 0
+    twin = res["twin"]["rows"]
+    assert twin["trips"]["within"] and twin["max_30s_mean_p1_w"]["rel_diff"] == 0.0   # same emulator, same answer
+    assert res["verdicts"]["H10_sim_to_real"] is True
+
+
+def test_prediction_must_be_emulated(runs, tmp_path):
+    d = tmp_path / "measured_copy"
+    shutil.copytree(runs["g"], d, ignore=shutil.ignore_patterns("analysis"))
+    meta = json.loads((d / "meta.json").read_text())
+    meta["source"] = "bench"
+    (d / "meta.json").write_text(json.dumps(meta))
+    with pytest.raises(SystemExit):
+        analyze(runs["g"], runs["b"], predicted=d)
+
+
+def test_numbers_registry_takes_only_measured_bench_results(tmp_path):
+    from gridsetu.numbers import build_numbers
+    out = tmp_path / "outputs"
+    shutil.copytree(ROOT / "outputs", out, ignore=shutil.ignore_patterns("hardware", "*.png", "*.pdf", "*.gif"))
+    hw = out / "hardware"
+    hw.mkdir()
+    res = {"label": "EMULATED DEVICE, NOT MEASURED", "gridsetu": {"max_30s_mean_p1_w": 290.0, "trips": 0},
+           "baseline": {"max_30s_mean_p1_w": 335.0, "trips": 1},
+           "security": {"attacks_rejected": 7, "attacks_sent": 7}, "speed": {"relief": [{"ms": 1800}]},
+           "failsafe": {"seconds_to_safe": 5.4}, "island": {}, "verdicts": {}}
+    (hw / "bench_results.json").write_text(json.dumps(res))
+    assert not any(k.startswith("hardware.") for k in build_numbers(out)["figures"])
+    res["label"] = "MEASURED, BENCH SCALE 1:1000"
+    (hw / "bench_results.json").write_text(json.dumps(res))
+    figs = build_numbers(out)["figures"]
+    assert figs["hardware.gridsetu.max_30s_mean_p1_w"]["display"] == "290 W (measured, bench 1:1000)"
+    assert figs["hardware.attacks_rejected"]["display"] == "7 of 7"
+    assert figs["hardware.call_to_relief_s"]["value"] == 1.8
+    assert not any(f["check"] for k, f in figs.items() if k.startswith("hardware."))

@@ -53,9 +53,21 @@ the software side and the run procedure.
 9. **Grid loss:** scope CH1 on TP1, CH2 on TP2 (isolated/differential probes), then
    `python -m gridsetu.bench.run --scenario island --cal hardware/runs/calibration.json`.
    R1+R2 open at 20 s and close at 40 s. Read the transfer gap on TP2 and the voltage on TP1/TP3.
-10. **Results:** `python -m gridsetu.bench.analyze --gridsetu hardware/runs/<g> --baseline hardware/runs/<b> --failsafe hardware/runs/<f> --island hardware/runs/<i>`
-   → `outputs/hardware/bench_results.json` and `bench_evening.png`.
-11. Repeat 6–9 three times; report the median and the spread, not the best run.
+10. **Prediction (before the measured runs):** `python -m gridsetu.bench.run --device fake --mode gridsetu --cal hardware/runs/calibration.json`.
+   This emulated run, made with the same calibration file, is the prediction the bench is checked against (H10).
+11. Repeat 6–7 three times, then 8 and 9 once each.
+12. **Results:** `python -m gridsetu.bench.analyze --gridsetu G1 G2 G3 --baseline B1 B2 B3 --failsafe F --island I --predicted P`
+   → `outputs/hardware/bench_results.json` and `bench_evening.png`. Repeats are reported as median, min and max,
+   every automatic check must pass in every repeat, and never the best run alone. Then `python -m gridsetu numbers`
+   puts the measured figures into `outputs/numbers.json` as `hardware.*`, labelled measured.
+
+## Relay contacts: R1–R6 on NC
+
+R1–R6 (feeder breaker, battery transfer, household groups) are wired on their **NC** contacts and the firmware
+(`RELAY_NC_MASK = 0x3F`) energises a coil to *open* those circuits. If the ESP32 resets, crashes or loses its
+USB power, every coil drops and the bench stays fed: feeder on, critical load on the grid, every home on. R7 and
+R8 (the evening profile steps) stay on NO. If the panel is ever wired on NO instead, set `RELAY_NC_MASK = 0x00`;
+the mask and the panel must match. Check it once before calibration: unplug the ESP32 with mains on, and every lamp must stay lit.
 
 ## What the bench must show (pass criteria)
 

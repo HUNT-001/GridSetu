@@ -442,7 +442,7 @@
  },
  {
   "id": "W14",
-  "from": "relay board K1, relay R1, NO screw",
+  "from": "relay board K1, relay R1, NC screw",
   "to": "M1 PZEM, mains screw I in",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
@@ -456,7 +456,7 @@
  },
  {
   "id": "W16",
-  "from": "relay board K1, relay R2, NO screw",
+  "from": "relay board K1, relay R2, NC screw",
   "to": "X2 N1, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
@@ -582,7 +582,7 @@
  },
  {
   "id": "W34",
-  "from": "relay board K1, relay R4, NO screw",
+  "from": "relay board K1, relay R4, NC screw",
   "to": "lamp L5 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
@@ -603,7 +603,7 @@
  },
  {
   "id": "W37",
-  "from": "relay board K1, relay R5, NO screw",
+  "from": "relay board K1, relay R5, NC screw",
   "to": "lamp L6 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
@@ -624,7 +624,7 @@
  },
  {
   "id": "W40",
-  "from": "relay board K1, relay R6, NO screw",
+  "from": "relay board K1, relay R6, NC screw",
   "to": "S3 \u00b7 group 3 socket, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
@@ -645,7 +645,7 @@
  },
  {
   "id": "W43",
-  "from": "relay board K1, relay R3, NO screw",
+  "from": "relay board K1, relay R3, NC screw",
   "to": "S1 \u00b7 UPS input socket, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null

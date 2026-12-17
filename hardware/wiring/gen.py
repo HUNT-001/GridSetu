@@ -158,17 +158,17 @@ straight("Q1.4", "X0.N1t", "N", [(91, 620), (159, 620)])
 C = "main"
 for a, b, k, *cond in [
     ("X0.L3b", "K1.R1.COM", "L"), ("X0.N3b", "K1.R2.COM", "N"), ("X0.L2b", "S4.L", "L"), ("X0.N2b", "S4.N", "N"),
-    ("K1.R1.NO", "M1.Iin", "L"), ("M1.Iout", "X2.L1b", "L"), ("K1.R2.NO", "X2.N1b", "N"), ("X2.N2b", "M1.VN", "N"),
+    ("K1.R1.NC", "M1.Iin", "L"), ("M1.Iout", "X2.L1b", "L"), ("K1.R2.NC", "X2.N1b", "N"), ("X2.N2b", "M1.VN", "N"),
     ("X2.L2b", "M1.VL", "L", "only if check B6 shows V·L is NOT joined to the shunt inside the module"),
     ("X2.L3b", "L1.L", "L"), ("L1.N", "X2.N3b", "N"), ("X2.L4b", "L2.L", "L"), ("L2.N", "X2.N4b", "N"),
     ("X2.L5b", "K1.R7.COM", "L"), ("K1.R7.NO", "L3.L", "L"), ("L3.N", "X2.N5b", "N"),
     ("X2.L6b", "K1.R8.COM", "L"), ("K1.R8.NO", "L4.L", "L"), ("L4.N", "X2.N6b", "N"),
     ("X2.L7b", "M3.Iin", "L"), ("M3.Iout", "X3.L1b", "L"), ("X2.N7b", "M3.VN", "N"),
     ("X3.L2b", "M3.VL", "L", "only if check B6 shows V·L is NOT joined to the shunt inside the module"),
-    ("X3.L3b", "K1.R4.COM", "L"), ("K1.R4.NO", "L5.L", "L"), ("L5.N", "X2.N8b", "N"),
-    ("X3.L4b", "K1.R5.COM", "L"), ("K1.R5.NO", "L6.L", "L"), ("L6.N", "X2.N9b", "N"),
-    ("X3.L5b", "K1.R6.COM", "L"), ("K1.R6.NO", "S3.L", "L"), ("S3.N", "X2.N10b", "N"),
-    ("X2.L8b", "K1.R3.COM", "L"), ("K1.R3.NO", "S1.L", "L"), ("S1.N", "X2.N11b", "N"),
+    ("X3.L3b", "K1.R4.COM", "L"), ("K1.R4.NC", "L5.L", "L"), ("L5.N", "X2.N8b", "N"),
+    ("X3.L4b", "K1.R5.COM", "L"), ("K1.R5.NC", "L6.L", "L"), ("L6.N", "X2.N9b", "N"),
+    ("X3.L5b", "K1.R6.COM", "L"), ("K1.R6.NC", "S3.L", "L"), ("S3.N", "X2.N10b", "N"),
+    ("X2.L8b", "K1.R3.COM", "L"), ("K1.R3.NC", "S1.L", "L"), ("S1.N", "X2.N11b", "N"),
     ("S1.PE", "PE.2", "PE"), ("S3.PE", "PE.3", "PE"), ("S4.PE", "PE.4", "PE"), ("DIN.E", "PE.6", "PE"), ("SHELF.E", "PE.7", "PE"),
     *[(f"{m}.{p}", f"X5.{m}_{p}", {"5V": "V3", "GND": "G"}.get(p, "S")) for m in ("M1", "M2", "M3") for p in ("5V", "RX", "TX", "GND")],
 ]:
@@ -337,12 +337,12 @@ EXPECTED = {
     "MCB→RCCB L": {"F1.2", "Q1.1"}, "MCB→RCCB N": {"F1.4", "Q1.3"}, "RCCB→E-stop": {"Q1.2", "S0.11"},
     "aux L (X0)": {"S0.12", *X("X0", ["L1", "L2", "L3"]), "K1.R1.COM", "S4.L"},
     "aux N (X0)": {"Q1.4", *X("X0", ["N1", "N2", "N3"]), "K1.R2.COM", "S4.N"},
-    "R1 → M1 shunt": {"K1.R1.NO", "M1.Iin"},
+    "R1 → M1 shunt": {"K1.R1.NC", "M1.Iin"},
     "feeder L (X2)": {"M1.Iout", *X("X2", L8s), "M1.VL", "L1.L", "L2.L", "K1.R7.COM", "K1.R8.COM", "M3.Iin", "K1.R3.COM"},
-    "feeder N (X2)": {"K1.R2.NO", *X("X2", N11), "M1.VN", "L1.N", "L2.N", "L3.N", "L4.N", "M3.VN", "L5.N", "L6.N", "S3.N", "S1.N"},
+    "feeder N (X2)": {"K1.R2.NC", *X("X2", N11), "M1.VN", "L1.N", "L2.N", "L3.N", "L4.N", "M3.VN", "L5.N", "L6.N", "S3.N", "S1.N"},
     "R7 → L3": {"K1.R7.NO", "L3.L"}, "R8 → L4": {"K1.R8.NO", "L4.L"},
     "Tier-3 L (X3)": {"M3.Iout", *X("X3", ["L1", "L2", "L3", "L4", "L5"]), "M3.VL", "K1.R4.COM", "K1.R5.COM", "K1.R6.COM"},
-    "R4 → L5": {"K1.R4.NO", "L5.L"}, "R5 → L6": {"K1.R5.NO", "L6.L"}, "R6 → S3": {"K1.R6.NO", "S3.L"}, "R3 → UPS input": {"K1.R3.NO", "S1.L"},
+    "R4 → L5": {"K1.R4.NC", "L5.L"}, "R5 → L6": {"K1.R5.NC", "L6.L"}, "R6 → S3": {"K1.R6.NC", "S3.L"}, "R3 → UPS input": {"K1.R3.NC", "S1.L"},
     "earth": {"CORD.PE", *X("X1", ["PE"]), *{f"PE.{i}" for i in range(1, 9)}, "S1.PE", "S3.PE", "S4.PE", *X("X4", ["PE"]), "P2.PE", "DIN.E", "SHELF.E"},
     "UPS out L (X4)": {"P2.L", *X("X4", ["L1", "L2"]), "M2.Iin", "M2.VL"}, "M2 → L8": {"M2.Iout", "L8.L"},
     "UPS out N (X4)": {"P2.N", *X("X4", ["N1", "N2"]), "M2.VN", "L8.N"},
@@ -458,7 +458,7 @@ for i, (k, t) in enumerate(legend):
 yy = ly + 148
 for t in ["W·E·U·C nn = ferrule number, printed at both ends of every wire. Dashed = fit only if check B6 says so.",
           "Lines that cross without a dot are not connected. Only screws, pins and dots are connections.",
-          "DIN parts: supply in at the top screws, out at the bottom. Relays: mains to COM, load from NO; NC unused.",
+          "DIN parts: supply in at the top screws, out at the bottom. Relays: mains to COM; R1-R6 load from NC (fed with no coil power), R7-R8 from NO.",
           "PZEM screw order differs between batches: identify I in / I out / V·L / V·N with check B6 first.",
           f"Checked by computer: {len(EXPECTED)} nets, {len(WIRES)} wires, firmware pins, overlaps, isolation: "
           + ("0 errors." if not errors else f"{len(errors)} errors.")]:

@@ -1,6 +1,12 @@
 """Turn bench runs into the results the jury sees (H1-H7) and one chart.
 
-    python -m gridsetu.bench.analyze --gridsetu RUN --baseline RUN --failsafe RUN
+    python -m gridsetu.bench.analyze --gridsetu RUN [RUN ...] --baseline RUN [RUN ...] --failsafe RUN
+        [--island RUN] [--predicted EMULATED_RUN]
+
+Repeated evening runs (pass them in pairs, same order) are reported as median, min and max, and
+every automatic check must pass in every repeat. --predicted takes an emulated GridSetu run made
+with the same calibration file: it is the simulator-side prediction, and the result reports it
+next to the measurement (H10), within a tolerance stated here before any run is made.
 
 Measured runs (source="bench") write outputs/hardware/bench_results.json and bench_evening.png,
 labelled MEASURED, BENCH SCALE 1:1000. If ANY input run is emulated, everything is written next to
@@ -175,7 +181,69 @@ def verdicts(g, b, s, sp, f, fs, calls, isl) -> dict:
     }
 
 
-def chart(g, b, path: Path, label: str) -> None:
+# H10: tolerances fixed before the first measured run, so the comparison cannot be tuned afterwards.
+TWIN_TOL = {"max_30s_mean_p1_w": 0.05, "household_unserved_wh_bench": 0.25, "battery_wh_used": 0.20,
+            "pause_intervals": 0.25}
+
+
+def _pause_intervals(run) -> int:
+    dec = [e for e in run["ev"] if e.get("src") == "decision" and e.get("kind") == "interval"]
+    return int(sum(len(d["paused"]) for d in dec))
+
+
+def _battery_wh_used(run) -> float | None:
+    from .config import BATT_WH, SOC_START
+    end = run["meta"].get("policy", {}).get("soc_end_wh")
+    return None if end is None else round(SOC_START * BATT_WH - float(end), 1)
+
+
+def twin(pred, meas) -> dict:
+    """H10: the emulated run (prediction from rated or calibrated lamp watts) against the measured run."""
+    ep, em = evening(pred), evening(meas)
+    pairs = {"max_30s_mean_p1_w": (ep["max_30s_mean_p1_w"], em["max_30s_mean_p1_w"]),
+             "household_unserved_wh_bench": (ep["household_unserved_wh_bench"], em["household_unserved_wh_bench"]),
+             "battery_wh_used": (_battery_wh_used(pred), _battery_wh_used(meas)),
+             "pause_intervals": (_pause_intervals(pred), _pause_intervals(meas))}
+    rows = {}
+    for k, (p, m) in pairs.items():
+        if p is None or m is None:
+            rows[k] = {"predicted": p, "measured": m, "rel_diff": None, "tolerance": TWIN_TOL[k], "within": None}
+            continue
+        base = max(abs(p), 1.0)
+        d = (m - p) / base
+        rows[k] = {"predicted": p, "measured": m, "rel_diff": round(d, 3), "tolerance": TWIN_TOL[k],
+                   "within": abs(d) <= TWIN_TOL[k]}
+    rows["trips"] = {"predicted": ep["trips"], "measured": em["trips"], "within": ep["trips"] == em["trips"]}
+    return {"predicted_run": pred["dir"].name, "measured_run": meas["dir"].name, "rows": rows,
+            "all_within": all(r["within"] for r in rows.values() if r["within"] is not None)}
+
+
+def _spread(vals) -> dict | None:
+    v = [x for x in vals if x is not None]
+    if not v:
+        return None
+    return {"median": round(float(np.median(v)), 2), "min": round(float(min(v)), 2), "max": round(float(max(v)), 2),
+            "n": len(v)}
+
+
+def repeats(pairs) -> dict:
+    """Median and spread over repeated (gridsetu, baseline) evening pairs. Never the best run."""
+    rows = []
+    for G, B in pairs:
+        g, b, sp = evening(G), evening(B), speed(G)
+        relief = [r["ms"] for r in sp["relief"]]
+        rows.append({"gridsetu_run": G["dir"].name, "baseline_run": B["dir"].name,
+                     "g_trips": g["trips"], "b_trips": b["trips"],
+                     "g_max_30s_mean_p1_w": g["max_30s_mean_p1_w"], "b_max_30s_mean_p1_w": b["max_30s_mean_p1_w"],
+                     "g_household_unserved_wh": g["household_unserved_wh_bench"],
+                     "b_household_unserved_wh": b["household_unserved_wh_bench"],
+                     "call_relief_ms": float(np.median(relief)) if relief else None,
+                     "relay_cmd_to_pin_us": sp["relay_cmd_to_pin_us_median"]})
+    keys = [k for k in rows[0] if k not in ("gridsetu_run", "baseline_run")]
+    return {"n": len(rows), "runs": rows, "summary": {k: _spread([r[k] for r in rows]) for k in keys}}
+
+
+def chart(g, b, path: Path, label: str, pred=None) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -184,6 +252,9 @@ def chart(g, b, path: Path, label: str) -> None:
     hrs = lambda t: 15 + t * SCALE_TIME / 3600.0          # noqa: E731
     ax[0].plot(hrs(b["tel"]["t"]), b["tel"]["p1"], color="#c0392b", lw=1.4, label="No coordination (baseline)")
     ax[0].plot(hrs(g["tel"]["t"]), g["tel"]["p1"], color="#1f6fb2", lw=1.8, label="GridSetu on")
+    if pred is not None:
+        ax[0].plot(hrs(pred["tel"]["t"]), pred["tel"]["p1"], color="#1f6fb2", lw=1.0, ls=":",
+                   label="GridSetu, predicted (emulated device)")
     ax[0].axhline(LIMIT_W, color="k", ls="--", lw=1)
     ax[0].text(15.05, LIMIT_W + 4, "transformer limit 300 W (= 300 kW)", fontsize=9)
     for e in _dev(b, "trip"):
@@ -205,11 +276,20 @@ def chart(g, b, path: Path, label: str) -> None:
     plt.close(fig)
 
 
-def analyze(gridsetu: str, baseline: str, failsafe_run: str | None = None, island_run: str | None = None) -> Path:
-    G, B = load(gridsetu), load(baseline)
+def analyze(gridsetu, baseline, failsafe_run: str | None = None, island_run: str | None = None,
+            predicted: str | None = None) -> Path:
+    gl = [gridsetu] if isinstance(gridsetu, (str, Path)) else list(gridsetu)
+    bl = [baseline] if isinstance(baseline, (str, Path)) else list(baseline)
+    if len(gl) != len(bl):
+        raise SystemExit("pass the same number of --gridsetu and --baseline runs (one pair per repeat)")
+    Gs, Bs = [load(x) for x in gl], [load(x) for x in bl]
+    G, B = Gs[0], Bs[0]
     F = load(failsafe_run) if failsafe_run else None
     I = load(island_run) if island_run else None
-    runs = [G, B] + ([F] if F else []) + ([I] if I else [])
+    P = load(predicted) if predicted else None
+    if P is not None and P["meta"]["source"] != "emulated":
+        raise SystemExit("--predicted must be an emulated run (--device fake), made with the same calibration file")
+    runs = Gs + Bs + ([F] if F else []) + ([I] if I else [])
     measured = all(r["meta"]["source"] == "bench" for r in runs)
     label = "MEASURED, BENCH SCALE 1:1000" if measured else "EMULATED DEVICE, NOT MEASURED"
     g, b = evening(G), evening(B)
@@ -223,21 +303,33 @@ def analyze(gridsetu: str, baseline: str, failsafe_run: str | None = None, islan
            "gridsetu": g, "baseline": b, "calls": calls, "security": s, "speed": sp, "fairness": f,
            "failsafe": fs, "island": isl}
     res["verdicts"] = verdicts(g, b, s, sp, f, fs, calls, isl)
+    if len(Gs) > 1:
+        res["repeats"] = repeats(list(zip(Gs, Bs)))
+        per = [verdicts(evening(Gi), evening(Bi), security(Gi), speed(Gi), fairness(Gi), fs, calls_met(Gi), isl)
+               for Gi, Bi in zip(Gs, Bs)]
+        res["repeats"]["verdicts_per_repeat"] = per
+        for k in res["verdicts"]:
+            vals = [v[k] for v in per]
+            res["verdicts"][k] = None if any(v is None for v in vals) else all(vals)
+    if P is not None:
+        res["twin"] = twin(P, G)
+        res["verdicts"]["H10_sim_to_real"] = res["twin"]["all_within"]
     out = ROOT / "outputs" / "hardware" if measured else G["dir"] / "analysis"
     out.mkdir(parents=True, exist_ok=True)
     (out / "bench_results.json").write_text(json.dumps(res, indent=2, default=str))
-    chart(G, B, out / "bench_evening.png", label)
+    chart(G, B, out / "bench_evening.png", label, P)
     return out
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--gridsetu", required=True)
-    ap.add_argument("--baseline", required=True)
+    ap.add_argument("--gridsetu", required=True, nargs="+")
+    ap.add_argument("--baseline", required=True, nargs="+")
     ap.add_argument("--failsafe", default=None)
     ap.add_argument("--island", default=None)
+    ap.add_argument("--predicted", default=None, help="emulated GridSetu run with the same calibration (H10)")
     a = ap.parse_args(argv)
-    out = analyze(a.gridsetu, a.baseline, a.failsafe, a.island)
+    out = analyze(a.gridsetu, a.baseline, a.failsafe, a.island, a.predicted)
     print(json.dumps(json.loads((out / "bench_results.json").read_text())["verdicts"], indent=2))
     print(f"written to {out}")
 

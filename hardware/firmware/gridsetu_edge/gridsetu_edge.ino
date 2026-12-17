@@ -40,6 +40,14 @@ static const uint8_t PZEM_RX = 16, PZEM_TX = 17;                        // UART2
 
 enum { R1 = 0, R2, R3, R4, R5, R6, R7, R8 };
 
+// Which relays are wired on their NC (normally closed) contact: bit r set = Rr+1 on NC.
+// On NC, a coil with no power keeps the circuit CLOSED, so if the ESP32 resets or loses power the
+// feeder stays fed, the critical load stays on the grid and every home stays on. The firmware
+// keeps working in circuit terms ("on" = circuit closed) and flips the coil for NC relays.
+// 0x3F = R1-R6 on NC (recommended); 0x00 = all on NO (the original wiring list). Must match the panel.
+static const uint8_t RELAY_NC_MASK = 0x3F;
+static bool isNC(int r) { return (RELAY_NC_MASK >> r) & 1; }
+
 // ---------------- bench constants ----------------
 static const float LIMIT_W = 300.0f;            // feeder limit (300 kW / 1000)
 static const uint32_t TRIP_AFTER_MS = 30000;    // overload this long -> trip
@@ -111,7 +119,8 @@ static void publishEvent(JsonDocument &d) {
 
 static void setRelay(int r, bool on, int64_t cmdUs, const char *why) {
   if (relayOn[r] == on) return;
-  digitalWrite(RELAY_PIN[r], on ? LOW : HIGH);  // active low: LOW energises the coil
+  bool energise = isNC(r) ? !on : on;             // NC: energise the coil to OPEN the circuit
+  digitalWrite(RELAY_PIN[r], energise ? LOW : HIGH);  // active low: LOW energises the coil
   relayOn[r] = on;
   JsonDocument d;
   d["ev"] = "relay";
@@ -386,11 +395,11 @@ static void ensureMqtt() {
 
 void setup() {
   // Relays first, before anything else: write HIGH (coil off) and only then make the pin an output,
-  // so no relay clicks during boot.
+  // so no relay clicks during boot. With R1-R6 on NC the bench boots fed, as after a reset.
   for (int r = 0; r < 8; ++r) {
     digitalWrite(RELAY_PIN[r], HIGH);
     pinMode(RELAY_PIN[r], OUTPUT);
-    relayOn[r] = false;
+    relayOn[r] = isNC(r);   // coil off: NC circuits are closed, NO circuits are open
   }
   for (int b = 0; b < 3; ++b) pinMode(BTN_PIN[b], INPUT_PULLUP);
   pinMode(LED_PIN, OUTPUT);
