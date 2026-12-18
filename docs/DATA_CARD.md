@@ -22,6 +22,8 @@ exchange_price:
 The simulated week (14–20 Sep 2026) maps to the same calendar dates in 2025. Its eight
 training weeks then start on 20 Jul 2025, the first day of the weather file.
 
+Outage hours are checked against published measured Tamil Nadu figures in `docs/OUTAGE_REALITY_CHECK.md` (plausibility only, not a calibration).
+
 ## Real data
 
 ### Weather: NASA POWER, Coimbatore (REAL)
