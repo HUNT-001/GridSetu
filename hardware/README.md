@@ -76,6 +76,18 @@ emulated prediction drawn behind the measurement.
   SCALE 1:1000" only for a real bench run. The shipped sample files are emulated rehearsals; replace them with the
   measured runs after lab day and delete the emulated ones from the public build.
 
+## Mains voltage and the 300 W limit
+
+Lamp power goes as V^1.55, so a 3% rise in mains volts is about 4.7% more watts, and the target (291 W) sits only
+3% under the breaker emulation (300 W). Three guards, all cheap:
+
+1. `calibrate` records the mains voltage (`v_cal`). Calibrate in the same hour as the run, on the same circuit.
+2. `python -m gridsetu.bench.headroom --cal hardware/runs/calibration.json` computes, at -5%, 0 and +5% volts,
+   whether the three groups and the battery can still bring the 340 W peak under target. It must print HEADROOM OK.
+3. During the run the controller logs one `voltage_drift` event when the mains is more than 3% off `v_cal`; it shows
+   as an amber event on the Bench page and `analyze` reports the run's minimum and maximum volts. A drifted run is
+   still valid, because the controller is closed loop and escalates within a second, but say so when quoting it.
+
 ## Relay contacts: R1–R6 on NC
 
 R1–R6 (feeder breaker, battery transfer, household groups) are wired on their **NC** contacts and the firmware

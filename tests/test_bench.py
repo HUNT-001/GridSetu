@@ -184,3 +184,29 @@ def test_replay_rejects_a_measured_run_as_prediction(runs, tmp_path):
     (d / "meta.json").write_text(json.dumps(meta))
     with pytest.raises(SystemExit):
         build(runs["g"], predicted_dir=d)
+
+
+def test_headroom_is_comfortable_by_default_and_flags_a_tight_bench():
+    from gridsetu.bench.config import Calibration
+    from gridsetu.bench.headroom import headroom
+    ok = headroom(Calibration())
+    assert ok["ok"] and all(r["margin_w"] > 40 for r in ok["rows"])          # the 340 W peak has 70+ W of spare relief
+    tight = Calibration()
+    tight.lamps_w = {**tight.lamps_w, "L5": 5.0, "L6": 5.0, "L7": 5.0, "L8": 10.0, "L1": 180.0}
+    assert not headroom(tight)["ok"]
+
+
+def test_voltage_drift_is_logged_once_and_shown_in_the_replay(tmp_path):
+    from gridsetu.bench.replay import build
+    cal = tmp_path / "cal.json"
+    cal.write_text(json.dumps({"v_cal": 215.0}))                              # emulated mains sits near 230 V: 7% off
+    d = run("gridsetu", "fake", True, "evening", run_id="drift", out_root=tmp_path, cal_path=str(cal))
+    ev = [json.loads(line) for line in open(d / "events.jsonl")]
+    assert sum(e.get("ev") == "voltage_drift" for e in ev) == 1
+    assert any(e["kind"] == "voltage" for e in build(d)["events"])
+
+
+def test_analysis_reports_mains_voltage(runs):
+    ev = runs["res"]["evening"]["gridsetu"] if "evening" in runs["res"] else None
+    flat = json.dumps(runs["res"])
+    assert "mains_v_min" in flat and "mains_v_max" in flat

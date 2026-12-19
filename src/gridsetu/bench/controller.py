@@ -14,7 +14,7 @@ from pathlib import Path
 from ..security import Signer, Verifier
 from .bus import drain
 from .config import (BATTERY_RELAY, GROUP_RELAY, GROUPS, HB_PERIOD_S, INTERVAL_S, KEY_IDS, LIMIT_W,
-                     TARGET_MARGIN, TOPIC_ADMS, TOPIC_ADMS_RESP, TOPIC_CMD, TOPIC_EVT, TOPIC_TEL,
+                     TARGET_MARGIN, V_DRIFT_WARN, TOPIC_ADMS, TOPIC_ADMS_RESP, TOPIC_CMD, TOPIC_EVT, TOPIC_TEL,
                      Calibration, sim_clock)
 from .policy import BenchPolicy
 from .profile import solar_w
@@ -49,6 +49,7 @@ class Controller:
         self.state: dict = {"mode": mode}
         self.history: list[dict] = []
         self.stopped = False                 # failsafe scenario: controller "crashes"
+        self._drift_logged = False
 
     # ---- output ----
     def log(self, kind: str, rec: dict) -> None:
@@ -130,9 +131,17 @@ class Controller:
         for env in drain(self.q_adms):
             self._adms(t, env, self.state.get("net_w", 0.0), self.state.get("p1", 0.0))
 
+    def _check_voltage(self, t: float, tel: dict) -> None:
+        """Lamp power goes as V^1.55: tell the operator once if the mains moved away from the calibration."""
+        v, vc = float(tel.get("v") or 0.0), self.cal.v_cal
+        if vc and v > 100 and not self._drift_logged and abs(v / vc - 1.0) > V_DRIFT_WARN:
+            self._drift_logged = True
+            self.log("controller", {"ev": "voltage_drift", "t_ctl": t, "v": round(v, 1), "v_cal": vc})
+
     def _on_telemetry(self, t: float, tel: dict, acting: bool) -> None:
         dt = 0.0 if self.last_t is None else t - self.last_t
         self.last_t = t
+        self._check_voltage(t, tel)
         sol = solar_w(t)
         was_on = self.policy.battery_on
         charge = self.policy.update_soc(dt, float(tel.get("p2", 0)), sol) if acting else 0.0

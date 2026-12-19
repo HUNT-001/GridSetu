@@ -46,6 +46,9 @@ def _events(rows: list[dict], raw: list[dict]) -> list[dict]:
         elif src == "controller":
             if e.get("ev") == "controller_stopped":
                 add(e.get("t_ctl", 0) or 0, "failsafe", "warn", "Controller stopped (fail-safe test)")
+            elif e.get("ev") == "voltage_drift":
+                add(e.get("t_ctl", 0) or 0, "voltage", "warn",
+                    f"Mains at {e.get('v')} V, calibrated at {e.get('v_cal')} V: lamp power has moved")
             elif e.get("ev") == "plug_error":
                 add(e.get("t_ctl", 0) or 0, "plug", "bad", f"Smart plug error: {e.get('err')}")
         elif src == "device":

@@ -78,6 +78,8 @@ def calibrate(bus, keys, sleep=time.sleep, tick=None, settle_s: float = 4.0, plu
     rated12 = LAMPS_W["L1"] + LAMPS_W["L2"]
     out["lamps_w"]["L1"] = round(out["base_w"] * LAMPS_W["L1"] / rated12, 1)   # L1, L2 are always on:
     out["lamps_w"]["L2"] = round(out["base_w"] * LAMPS_W["L2"] / rated12, 1)   # split by nameplate
+    v = float(last.get("v") or 0.0)
+    out["v_cal"] = round(v, 1) if v > 100 else None
     out["note"] = "MEASURED on the bench; L1/L2 split by nameplate ratio"
     return out
 
@@ -92,9 +94,11 @@ def main(argv=None) -> None:
     res = calibrate(bus, load_keys(), plug=from_spec(a.plug))
     path = ROOT / "hardware" / "runs" / "calibration.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"lamps_w": res["lamps_w"], "ups_idle_w": res.get("ups_idle_w", 8.0)}, indent=2))
+    path.write_text(json.dumps({"lamps_w": res["lamps_w"], "ups_idle_w": res.get("ups_idle_w", 8.0),
+                                 "v_cal": res.get("v_cal")}, indent=2))
     print(json.dumps(res, indent=2))
     print(f"written {path}; pass it to run.py with --cal")
+    print("now run: python -m gridsetu.bench.headroom --cal", path)
     bus.close()
 
 

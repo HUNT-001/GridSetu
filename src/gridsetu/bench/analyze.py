@@ -78,6 +78,9 @@ def evening(run) -> dict:
         "seconds_above_target": int((tel["net_w"] > TARGET_MARGIN * LIMIT_W + 3).sum()),
         "critical_seconds_below_80pct": int((tel["p2"] < 0.8 * l8).sum()),
         "household_unserved_wh_bench": household_unserved_wh(run),
+        "mains_v_min": round(float(tel["v"].min()), 1) if "v" in tel and tel["v"].notna().any() else None,
+        "mains_v_max": round(float(tel["v"].max()), 1) if "v" in tel and tel["v"].notna().any() else None,
+        "mains_v_calibrated": run["meta"].get("calibration", {}).get("v_cal"),
         "outage_minutes_sim": round(len(_dev(run, "trip")) * TRIP_HOLD_S * SCALE_TIME / 60.0, 0),
     }
 

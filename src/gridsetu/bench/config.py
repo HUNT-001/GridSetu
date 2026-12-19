@@ -19,6 +19,8 @@ INTERVAL_S = 15.0             # one 15-minute dispatch interval
 
 LIMIT_W = 300.0               # SIM capacity_kw 300 -> 300 W (firmware trips above this)
 TARGET_MARGIN = 0.97          # SIM import_target_margin
+LAMP_V_EXP = 1.55             # BENCH: incandescent lamp power goes as V^1.55
+V_DRIFT_WARN = 0.03           # BENCH: warn when mains is 3% off its calibration value (about +4.7% lamp power)
 TRIP_AFTER_S = 30.0           # BENCH breaker emulation: 30 simulated minutes of overload
 TRIP_HOLD_S = 60.0            # SIM restore_steps 4 = 1 h -> 60 bench seconds
 HB_PERIOD_S = 1.0
@@ -93,3 +95,4 @@ def load_keys(allow_test_keys: bool = False) -> dict[str, bytes]:
 class Calibration:
     lamps_w: dict = field(default_factory=lambda: dict(LAMPS_W))
     ups_idle_w: float = 8.0       # BENCH estimate until measured: UPS draw with no load on its output
+    v_cal: float | None = None    # mains voltage during calibration; the run warns when it drifts away from it
