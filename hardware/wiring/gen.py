@@ -249,6 +249,35 @@ for w in WIRES:
     simp.append(out[-1])
     w["pts"] = simp
 
+# build order: the manual's modules, in the order the wires are fitted
+MODULES = [
+ ("1", "ESP32 to relay board", [("K1.GND","U1.GND2"),("K1.IN1","U1.D18"),("K1.IN2","U1.D19"),("K1.IN3","U1.D23"),("K1.IN4","U1.D32"),("K1.IN5","U1.D33"),
+        ("K1.IN6","U1.D25"),("K1.IN7","U1.D26"),("K1.IN8","U1.D27"),("K1.VCC","U1.VIN"),("K1.JDGND","G1.M"),("K1.JDVCC","G1.P")]),
+ ("2", "Override buttons", [("U1.D22","B1.1"),("U1.D21","B2.1"),("U1.D4","B3.1"),("B1.2","B2.2"),("B2.2","B3.2"),("B3.2","X5.BGND")]),
+ ("3", "Meter bus X5", [("U1.GND","X5.EGND"),("U1.3V3","X5.E3V3"),("U1.RX2","X5.ERX"),("U1.TX2","X5.ETX"),
+        *[(f"{m}.{p}", f"X5.{m}_{p}") for m in ("M1","M2","M3") for p in ("5V","RX","TX","GND")]]),
+ ("4", "Supply and protection", [("CORD.L","X1.Lt"),("CORD.N","X1.Nt"),("CORD.PE","X1.PEt"),("X1.Lb","F1.1"),("X1.Nb","F1.3"),("F1.2","Q1.1"),("F1.4","Q1.3"),
+        ("Q1.2","S0.11"),("S0.12","X0.L1t"),("Q1.4","X0.N1t"),("X0.L2b","S4.L"),("X0.N2b","S4.N")]),
+ ("5", "Breaker relays, meter M1, feeder bus X2", [("X0.L3b","K1.R1.COM"),("X0.N3b","K1.R2.COM"),("K1.R1.NO","M1.Iin"),("M1.Iout","X2.L1b"),("K1.R2.NO","X2.N1b"),
+        ("X2.N2b","M1.VN"),("X2.L2b","M1.VL")]),
+ ("6", "Lamps L1 to L4", [("X2.L3b","L1.L"),("L1.N","X2.N3b"),("X2.L4b","L2.L"),("L2.N","X2.N4b"),("X2.L5b","K1.R7.COM"),("K1.R7.NO","L3.L"),("L3.N","X2.N5b"),
+        ("X2.L6b","K1.R8.COM"),("K1.R8.NO","L4.L"),("L4.N","X2.N6b")]),
+ ("7", "Household groups (Tier 3)", [("X2.L7b","M3.Iin"),("M3.Iout","X3.L1b"),("X2.N7b","M3.VN"),("X3.L2b","M3.VL"),("X3.L3b","K1.R4.COM"),("K1.R4.NO","L5.L"),
+        ("L5.N","X2.N8b"),("X3.L4b","K1.R5.COM"),("K1.R5.NO","L6.L"),("L6.N","X2.N9b"),("X3.L5b","K1.R6.COM"),("K1.R6.NO","S3.L"),("S3.N","X2.N10b")]),
+ ("8", "UPS and critical load", [("X2.L8b","K1.R3.COM"),("K1.R3.NO","S1.L"),("S1.N","X2.N11b"),("P2.L","X4.L1b"),("P2.N","X4.N1b"),("P2.PE","X4.PEb"),
+        ("X4.L1t","M2.Iin"),("M2.Iout","L8.L"),("L8.N","X4.N1t"),("X4.N2t","M2.VN"),("X4.L2t","M2.VL")]),
+ ("9", "Earth", [("X1.PEb","PE.1"),("S1.PE","PE.2"),("S3.PE","PE.3"),("S4.PE","PE.4"),("X4.PEt","PE.5"),("DIN.E","PE.6"),("SHELF.E","PE.7")]),
+]
+pos = {}
+for mi, (_, _, pairs) in enumerate(MODULES):
+    for j, pr in enumerate(pairs):
+        pos[pr] = (mi, j)
+for w in WIRES:
+    k = (w["a"], w["b"])
+    assert k in pos, f"wire {k} not in any module"
+    w["module"] = MODULES[pos[k][0]][0]
+assert len(pos) == len(WIRES), "module list and wires differ"
+WIRES.sort(key=lambda w: pos[(w["a"], w["b"])])
 # numbering
 order = {"L": "W", "N": "W", "PE": "E", "UL": "U", "UN": "U", "G": "C", "V5": "C", "V3": "C", "S": "C"}
 cnt = {"W": 0, "E": 0, "U": 0, "C": 0}
@@ -402,7 +431,7 @@ for n in der_sets:
 report = {"wires": len(WIRES), "by_type": cnt, "terminals_drawn": len(S.T), "nets_checked": len(EXPECTED),
           "nets_matching": len(EXPECTED) - len(missing), "firmware": fw, "shared_daisy_chain_stubs": shared_ok,
           "errors": errors}
-Path("validation.json").write_text(json.dumps(report, indent=2))
+Path("validation.json").write_text(json.dumps(report, indent=2)); Path("expected_nets.json").write_text(json.dumps({k: sorted(v) for k, v in EXPECTED.items()}, indent=0)); Path("links.json").write_text(json.dumps(S.links + [["U1.GND","U1.GND2"]]))
 print(json.dumps({k: v for k, v in report.items() if k != "errors"}, indent=1))
 print("ERRORS:", len(errors)); [print(" -", e) for e in errors[:60]]
 
@@ -486,6 +515,6 @@ svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-fami
        + chan + "".join(S.svg) + "".join(wsvg) + "".join(S.top) + "".join(tsvg) + "".join(leg) + "</svg>")
 Path("wiring_sheet.svg").write_text(svg)
 # wire list for the page
-Path("wirelist.json").write_text(json.dumps([{"id": w["id"], "from": S.desc[w["a"]], "to": S.desc[w["b"]], "kind": KIND[w["kind"]][1],
+Path("wirekeys.json").write_text(json.dumps(MODULES and [{"id": w["id"], "a": w["a"], "b": w["b"], "kind": w["kind"], "cond": w["cond"], "module": w["module"], "from": S.desc[w["a"]], "to": S.desc[w["b"]], "pts": w["pts"]} for w in WIRES], indent=0)); Path("wirelist.json").write_text(json.dumps([{"id": w["id"], "from": S.desc[w["a"]], "to": S.desc[w["b"]], "kind": KIND[w["kind"]][1],
                                               "cond": w["cond"]} for w in sorted(WIRES, key=lambda w: (w["id"][0], int(w["id"][1:])))], indent=1))
 sys.exit(1 if errors else 0)

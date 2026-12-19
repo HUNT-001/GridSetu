@@ -1,0 +1,317 @@
+{
+"supply L": [
+"CORD.L",
+"F1.1",
+"X1.Lb",
+"X1.Lt"
+],
+"supply N": [
+"CORD.N",
+"F1.3",
+"X1.Nb",
+"X1.Nt"
+],
+"MCB\u2192RCCB L": [
+"F1.2",
+"Q1.1"
+],
+"MCB\u2192RCCB N": [
+"F1.4",
+"Q1.3"
+],
+"RCCB\u2192E-stop": [
+"Q1.2",
+"S0.11"
+],
+"aux L (X0)": [
+"K1.R1.COM",
+"S0.12",
+"S4.L",
+"X0.L1b",
+"X0.L1t",
+"X0.L2b",
+"X0.L2t",
+"X0.L3b",
+"X0.L3t"
+],
+"aux N (X0)": [
+"K1.R2.COM",
+"Q1.4",
+"S4.N",
+"X0.N1b",
+"X0.N1t",
+"X0.N2b",
+"X0.N2t",
+"X0.N3b",
+"X0.N3t"
+],
+"R1 \u2192 M1 shunt": [
+"K1.R1.NO",
+"M1.Iin"
+],
+"feeder L (X2)": [
+"K1.R3.COM",
+"K1.R7.COM",
+"K1.R8.COM",
+"L1.L",
+"L2.L",
+"M1.Iout",
+"M1.VL",
+"M3.Iin",
+"X2.L1b",
+"X2.L1t",
+"X2.L2b",
+"X2.L2t",
+"X2.L3b",
+"X2.L3t",
+"X2.L4b",
+"X2.L4t",
+"X2.L5b",
+"X2.L5t",
+"X2.L6b",
+"X2.L6t",
+"X2.L7b",
+"X2.L7t",
+"X2.L8b",
+"X2.L8t"
+],
+"feeder N (X2)": [
+"K1.R2.NO",
+"L1.N",
+"L2.N",
+"L3.N",
+"L4.N",
+"L5.N",
+"L6.N",
+"M1.VN",
+"M3.VN",
+"S1.N",
+"S3.N",
+"X2.N10b",
+"X2.N10t",
+"X2.N11b",
+"X2.N11t",
+"X2.N1b",
+"X2.N1t",
+"X2.N2b",
+"X2.N2t",
+"X2.N3b",
+"X2.N3t",
+"X2.N4b",
+"X2.N4t",
+"X2.N5b",
+"X2.N5t",
+"X2.N6b",
+"X2.N6t",
+"X2.N7b",
+"X2.N7t",
+"X2.N8b",
+"X2.N8t",
+"X2.N9b",
+"X2.N9t"
+],
+"R7 \u2192 L3": [
+"K1.R7.NO",
+"L3.L"
+],
+"R8 \u2192 L4": [
+"K1.R8.NO",
+"L4.L"
+],
+"Tier-3 L (X3)": [
+"K1.R4.COM",
+"K1.R5.COM",
+"K1.R6.COM",
+"M3.Iout",
+"M3.VL",
+"X3.L1b",
+"X3.L1t",
+"X3.L2b",
+"X3.L2t",
+"X3.L3b",
+"X3.L3t",
+"X3.L4b",
+"X3.L4t",
+"X3.L5b",
+"X3.L5t"
+],
+"R4 \u2192 L5": [
+"K1.R4.NO",
+"L5.L"
+],
+"R5 \u2192 L6": [
+"K1.R5.NO",
+"L6.L"
+],
+"R6 \u2192 S3": [
+"K1.R6.NO",
+"S3.L"
+],
+"R3 \u2192 UPS input": [
+"K1.R3.NO",
+"S1.L"
+],
+"earth": [
+"CORD.PE",
+"DIN.E",
+"P2.PE",
+"PE.1",
+"PE.2",
+"PE.3",
+"PE.4",
+"PE.5",
+"PE.6",
+"PE.7",
+"PE.8",
+"S1.PE",
+"S3.PE",
+"S4.PE",
+"SHELF.E",
+"X1.PEb",
+"X1.PEt",
+"X4.PEb",
+"X4.PEt"
+],
+"UPS out L (X4)": [
+"M2.Iin",
+"M2.VL",
+"P2.L",
+"X4.L1b",
+"X4.L1t",
+"X4.L2b",
+"X4.L2t"
+],
+"M2 \u2192 L8": [
+"L8.L",
+"M2.Iout"
+],
+"UPS out N (X4)": [
+"L8.N",
+"M2.VN",
+"P2.N",
+"X4.N1b",
+"X4.N1t",
+"X4.N2b",
+"X4.N2t"
+],
+"coil 0 V": [
+"G1.M",
+"K1.JDGND"
+],
+"coil +5 V": [
+"G1.P",
+"K1.JDVCC"
+],
+"logic GND": [
+"B1.2",
+"B2.2",
+"B3.2",
+"K1.GND",
+"M1.GND",
+"M2.GND",
+"M3.GND",
+"U1.GND",
+"U1.GND2",
+"X5.BGND",
+"X5.EGND",
+"X5.M1_GND",
+"X5.M2_GND",
+"X5.M3_GND",
+"X5.RAIL_GND"
+],
+"relay VCC 5 V": [
+"K1.VCC",
+"U1.VIN"
+],
+"3.3 V": [
+"M1.5V",
+"M2.5V",
+"M3.5V",
+"U1.3V3",
+"X5.E3V3",
+"X5.M1_5V",
+"X5.M2_5V",
+"X5.M3_5V",
+"X5.RAIL_3V3",
+"X5.RP.b"
+],
+"UART RX line": [
+"U1.RX2",
+"X5.D1.A",
+"X5.D2.A",
+"X5.D3.A",
+"X5.ERX",
+"X5.RAIL_RX",
+"X5.RP.a"
+],
+"UART TX line": [
+"M1.RX",
+"M2.RX",
+"M3.RX",
+"U1.TX2",
+"X5.ETX",
+"X5.M1_RX",
+"X5.M2_RX",
+"X5.M3_RX",
+"X5.RAIL_TX"
+],
+"M1 TX \u2192 D1": [
+"M1.TX",
+"X5.D1.K",
+"X5.M1_TX"
+],
+"M2 TX \u2192 D2": [
+"M2.TX",
+"X5.D2.K",
+"X5.M2_TX"
+],
+"M3 TX \u2192 D3": [
+"M3.TX",
+"X5.D3.K",
+"X5.M3_TX"
+],
+"B1": [
+"B1.1",
+"U1.D22"
+],
+"B2": [
+"B2.1",
+"U1.D21"
+],
+"B3": [
+"B3.1",
+"U1.D4"
+],
+"IN1 (GPIO 18)": [
+"K1.IN1",
+"U1.D18"
+],
+"IN2 (GPIO 19)": [
+"K1.IN2",
+"U1.D19"
+],
+"IN3 (GPIO 23)": [
+"K1.IN3",
+"U1.D23"
+],
+"IN4 (GPIO 32)": [
+"K1.IN4",
+"U1.D32"
+],
+"IN5 (GPIO 33)": [
+"K1.IN5",
+"U1.D33"
+],
+"IN6 (GPIO 25)": [
+"K1.IN6",
+"U1.D25"
+],
+"IN7 (GPIO 26)": [
+"K1.IN7",
+"U1.D26"
+],
+"IN8 (GPIO 27)": [
+"K1.IN8",
+"U1.D27"
+]
+}

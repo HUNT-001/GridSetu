@@ -1,240 +1,240 @@
 [
  {
   "id": "C01",
-  "from": "M1 PZEM, TTL pin 5V",
-  "to": "meter-bus board X5, terminal M1 5V",
-  "kind": "jumper, orange (+3.3 V)",
-  "cond": null
- },
- {
-  "id": "C02",
-  "from": "M1 PZEM, TTL pin RX",
-  "to": "meter-bus board X5, terminal M1 RX",
-  "kind": "jumper (signal)",
-  "cond": null
- },
- {
-  "id": "C03",
-  "from": "M1 PZEM, TTL pin TX",
-  "to": "meter-bus board X5, terminal M1 TX",
-  "kind": "jumper (signal)",
-  "cond": null
- },
- {
-  "id": "C04",
-  "from": "M1 PZEM, TTL pin GND",
-  "to": "meter-bus board X5, terminal M1 GND",
-  "kind": "jumper, black (GND)",
-  "cond": null
- },
- {
-  "id": "C05",
-  "from": "M2 PZEM, TTL pin 5V",
-  "to": "meter-bus board X5, terminal M2 5V",
-  "kind": "jumper, orange (+3.3 V)",
-  "cond": null
- },
- {
-  "id": "C06",
-  "from": "M2 PZEM, TTL pin RX",
-  "to": "meter-bus board X5, terminal M2 RX",
-  "kind": "jumper (signal)",
-  "cond": null
- },
- {
-  "id": "C07",
-  "from": "M2 PZEM, TTL pin TX",
-  "to": "meter-bus board X5, terminal M2 TX",
-  "kind": "jumper (signal)",
-  "cond": null
- },
- {
-  "id": "C08",
-  "from": "M2 PZEM, TTL pin GND",
-  "to": "meter-bus board X5, terminal M2 GND",
-  "kind": "jumper, black (GND)",
-  "cond": null
- },
- {
-  "id": "C09",
-  "from": "M3 PZEM, TTL pin 5V",
-  "to": "meter-bus board X5, terminal M3 5V",
-  "kind": "jumper, orange (+3.3 V)",
-  "cond": null
- },
- {
-  "id": "C10",
-  "from": "M3 PZEM, TTL pin RX",
-  "to": "meter-bus board X5, terminal M3 RX",
-  "kind": "jumper (signal)",
-  "cond": null
- },
- {
-  "id": "C11",
-  "from": "M3 PZEM, TTL pin TX",
-  "to": "meter-bus board X5, terminal M3 TX",
-  "kind": "jumper (signal)",
-  "cond": null
- },
- {
-  "id": "C12",
-  "from": "M3 PZEM, TTL pin GND",
-  "to": "meter-bus board X5, terminal M3 GND",
-  "kind": "jumper, black (GND)",
-  "cond": null
- },
- {
-  "id": "C13",
-  "from": "relay board K1, power header pin GND (next to JD-VCC)",
-  "to": "adapter G1, 0 V lead",
-  "kind": "jumper, black (GND)",
-  "cond": null
- },
- {
-  "id": "C14",
-  "from": "relay board K1, power header pin JD-VCC",
-  "to": "adapter G1, +5 V lead",
-  "kind": "jumper, red (+5 V)",
-  "cond": null
- },
- {
-  "id": "C15",
   "from": "relay board K1, input header pin GND",
   "to": "ESP32 U1, pin GND (right row)",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
-  "id": "C16",
+  "id": "C02",
   "from": "relay board K1, input header pin IN1",
   "to": "ESP32 U1, pin D18 (GPIO 18)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C17",
+  "id": "C03",
   "from": "relay board K1, input header pin IN2",
   "to": "ESP32 U1, pin D19 (GPIO 19)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C18",
+  "id": "C04",
   "from": "relay board K1, input header pin IN3",
   "to": "ESP32 U1, pin D23 (GPIO 23)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C19",
+  "id": "C05",
   "from": "relay board K1, input header pin IN4",
   "to": "ESP32 U1, pin D32 (GPIO 32)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C20",
+  "id": "C06",
   "from": "relay board K1, input header pin IN5",
   "to": "ESP32 U1, pin D33 (GPIO 33)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C21",
+  "id": "C07",
   "from": "relay board K1, input header pin IN6",
   "to": "ESP32 U1, pin D25 (GPIO 25)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C22",
+  "id": "C08",
   "from": "relay board K1, input header pin IN7",
   "to": "ESP32 U1, pin D26 (GPIO 26)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C23",
+  "id": "C09",
   "from": "relay board K1, input header pin IN8",
   "to": "ESP32 U1, pin D27 (GPIO 27)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C24",
+  "id": "C10",
   "from": "relay board K1, input header pin VCC",
   "to": "ESP32 U1, pin VIN",
   "kind": "jumper, red (+5 V)",
   "cond": null
  },
  {
-  "id": "C25",
+  "id": "C11",
+  "from": "relay board K1, power header pin GND (next to JD-VCC)",
+  "to": "adapter G1, 0 V lead",
+  "kind": "jumper, black (GND)",
+  "cond": null
+ },
+ {
+  "id": "C12",
+  "from": "relay board K1, power header pin JD-VCC",
+  "to": "adapter G1, +5 V lead",
+  "kind": "jumper, red (+5 V)",
+  "cond": null
+ },
+ {
+  "id": "C13",
   "from": "ESP32 U1, pin D22 (GPIO 22)",
   "to": "button B1, terminal 1",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C26",
+  "id": "C14",
   "from": "ESP32 U1, pin D21 (GPIO 21)",
   "to": "button B2, terminal 1",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C27",
+  "id": "C15",
   "from": "ESP32 U1, pin D4 (GPIO 4)",
   "to": "button B3, terminal 1",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C28",
+  "id": "C16",
   "from": "button B1, terminal 2",
   "to": "button B2, terminal 2",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
-  "id": "C29",
+  "id": "C17",
   "from": "button B2, terminal 2",
   "to": "button B3, terminal 2",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
-  "id": "C30",
+  "id": "C18",
   "from": "button B3, terminal 2",
   "to": "meter-bus board X5, terminal GND",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
-  "id": "C31",
+  "id": "C19",
   "from": "ESP32 U1, pin GND (left row)",
   "to": "meter-bus board X5, terminal GND",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
-  "id": "C32",
+  "id": "C20",
   "from": "ESP32 U1, pin 3V3",
   "to": "meter-bus board X5, terminal 3V3",
   "kind": "jumper, orange (+3.3 V)",
   "cond": null
  },
  {
-  "id": "C33",
+  "id": "C21",
   "from": "ESP32 U1, pin RX2 (GPIO 16)",
   "to": "meter-bus board X5, terminal RX2",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
-  "id": "C34",
+  "id": "C22",
   "from": "ESP32 U1, pin TX2 (GPIO 17)",
   "to": "meter-bus board X5, terminal TX2",
   "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C23",
+  "from": "M1 PZEM, TTL pin 5V",
+  "to": "meter-bus board X5, terminal M1 5V",
+  "kind": "jumper, orange (+3.3 V)",
+  "cond": null
+ },
+ {
+  "id": "C24",
+  "from": "M1 PZEM, TTL pin RX",
+  "to": "meter-bus board X5, terminal M1 RX",
+  "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C25",
+  "from": "M1 PZEM, TTL pin TX",
+  "to": "meter-bus board X5, terminal M1 TX",
+  "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C26",
+  "from": "M1 PZEM, TTL pin GND",
+  "to": "meter-bus board X5, terminal M1 GND",
+  "kind": "jumper, black (GND)",
+  "cond": null
+ },
+ {
+  "id": "C27",
+  "from": "M2 PZEM, TTL pin 5V",
+  "to": "meter-bus board X5, terminal M2 5V",
+  "kind": "jumper, orange (+3.3 V)",
+  "cond": null
+ },
+ {
+  "id": "C28",
+  "from": "M2 PZEM, TTL pin RX",
+  "to": "meter-bus board X5, terminal M2 RX",
+  "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C29",
+  "from": "M2 PZEM, TTL pin TX",
+  "to": "meter-bus board X5, terminal M2 TX",
+  "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C30",
+  "from": "M2 PZEM, TTL pin GND",
+  "to": "meter-bus board X5, terminal M2 GND",
+  "kind": "jumper, black (GND)",
+  "cond": null
+ },
+ {
+  "id": "C31",
+  "from": "M3 PZEM, TTL pin 5V",
+  "to": "meter-bus board X5, terminal M3 5V",
+  "kind": "jumper, orange (+3.3 V)",
+  "cond": null
+ },
+ {
+  "id": "C32",
+  "from": "M3 PZEM, TTL pin RX",
+  "to": "meter-bus board X5, terminal M3 RX",
+  "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C33",
+  "from": "M3 PZEM, TTL pin TX",
+  "to": "meter-bus board X5, terminal M3 TX",
+  "kind": "jumper (signal)",
+  "cond": null
+ },
+ {
+  "id": "C34",
+  "from": "M3 PZEM, TTL pin GND",
+  "to": "meter-bus board X5, terminal M3 GND",
+  "kind": "jumper, black (GND)",
   "cond": null
  },
  {
@@ -253,50 +253,50 @@
  },
  {
   "id": "E03",
-  "from": "S1 \u00b7 UPS input socket, PE screw",
-  "to": "earth bar PE, screw 2 (S1)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E04",
-  "from": "S3 \u00b7 group 3 socket, PE screw",
-  "to": "earth bar PE, screw 3 (S3)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E05",
-  "from": "S4 \u00b7 aux socket, PE screw",
-  "to": "earth bar PE, screw 4 (S4)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E06",
-  "from": "DIN rail earth clamp",
-  "to": "earth bar PE, screw 6 (DIN rail)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E07",
-  "from": "lamp shelf earth screw",
-  "to": "earth bar PE, screw 7 (lamp shelf)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E08",
   "from": "X1 PE, lower screw",
   "to": "earth bar PE, screw 1 (X1)",
   "kind": "1.5 mm\u00b2 green-yellow",
   "cond": null
  },
  {
-  "id": "E09",
+  "id": "E04",
+  "from": "S1 \u00b7 UPS input socket, PE screw",
+  "to": "earth bar PE, screw 2 (S1)",
+  "kind": "1.5 mm\u00b2 green-yellow",
+  "cond": null
+ },
+ {
+  "id": "E05",
+  "from": "S3 \u00b7 group 3 socket, PE screw",
+  "to": "earth bar PE, screw 3 (S3)",
+  "kind": "1.5 mm\u00b2 green-yellow",
+  "cond": null
+ },
+ {
+  "id": "E06",
+  "from": "S4 \u00b7 aux socket, PE screw",
+  "to": "earth bar PE, screw 4 (S4)",
+  "kind": "1.5 mm\u00b2 green-yellow",
+  "cond": null
+ },
+ {
+  "id": "E07",
   "from": "X4 PE, upper screw",
   "to": "earth bar PE, screw 5 (X4)",
+  "kind": "1.5 mm\u00b2 green-yellow",
+  "cond": null
+ },
+ {
+  "id": "E08",
+  "from": "DIN rail earth clamp",
+  "to": "earth bar PE, screw 6 (DIN rail)",
+  "kind": "1.5 mm\u00b2 green-yellow",
+  "cond": null
+ },
+ {
+  "id": "E09",
+  "from": "lamp shelf earth screw",
+  "to": "earth bar PE, screw 7 (lamp shelf)",
   "kind": "1.5 mm\u00b2 green-yellow",
   "cond": null
  },
@@ -414,29 +414,29 @@
  },
  {
   "id": "W10",
-  "from": "X0 L3, lower screw",
-  "to": "relay board K1, relay R1, COM screw",
-  "kind": "1.0 mm\u00b2 brown",
-  "cond": null
- },
- {
-  "id": "W11",
-  "from": "X0 N3, lower screw",
-  "to": "relay board K1, relay R2, COM screw",
-  "kind": "1.0 mm\u00b2 blue",
-  "cond": null
- },
- {
-  "id": "W12",
   "from": "X0 L2, lower screw",
   "to": "S4 \u00b7 aux socket, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W13",
+  "id": "W11",
   "from": "X0 N2, lower screw",
   "to": "S4 \u00b7 aux socket, N screw",
+  "kind": "1.0 mm\u00b2 blue",
+  "cond": null
+ },
+ {
+  "id": "W12",
+  "from": "X0 L3, lower screw",
+  "to": "relay board K1, relay R1, COM screw",
+  "kind": "1.0 mm\u00b2 brown",
+  "cond": null
+ },
+ {
+  "id": "W13",
+  "from": "X0 N3, lower screw",
+  "to": "relay board K1, relay R2, COM screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },

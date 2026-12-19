@@ -1,0 +1,2534 @@
+[
+{
+"id": "C01",
+"a": "K1.GND",
+"b": "U1.GND2",
+"kind": "G",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin GND",
+"to": "ESP32 U1, pin GND (right row)",
+"pts": [
+[
+812.0,
+1314.0
+],
+[
+980.0,
+1314.0
+],
+[
+980.0,
+1420.0
+],
+[
+1240.0,
+1420.0
+],
+[
+1240.0,
+1765.0
+],
+[
+1170.0,
+1765.0
+]
+]
+},
+{
+"id": "C02",
+"a": "K1.IN1",
+"b": "U1.D18",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN1",
+"to": "ESP32 U1, pin D18 (GPIO 18)",
+"pts": [
+[
+812.0,
+1330.0
+],
+[
+965.0,
+1330.0
+],
+[
+965.0,
+1430.0
+],
+[
+1225.0,
+1430.0
+],
+[
+1225.0,
+1625.0
+],
+[
+1170.0,
+1625.0
+]
+]
+},
+{
+"id": "C03",
+"a": "K1.IN2",
+"b": "U1.D19",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN2",
+"to": "ESP32 U1, pin D19 (GPIO 19)",
+"pts": [
+[
+812.0,
+1346.0
+],
+[
+950.0,
+1346.0
+],
+[
+950.0,
+1440.0
+],
+[
+1210.0,
+1440.0
+],
+[
+1210.0,
+1605.0
+],
+[
+1170.0,
+1605.0
+]
+]
+},
+{
+"id": "C04",
+"a": "K1.IN3",
+"b": "U1.D23",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN3",
+"to": "ESP32 U1, pin D23 (GPIO 23)",
+"pts": [
+[
+812.0,
+1362.0
+],
+[
+935.0,
+1362.0
+],
+[
+935.0,
+1450.0
+],
+[
+1195.0,
+1450.0
+],
+[
+1195.0,
+1505.0
+],
+[
+1170.0,
+1505.0
+]
+]
+},
+{
+"id": "C05",
+"a": "K1.IN4",
+"b": "U1.D32",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN4",
+"to": "ESP32 U1, pin D32 (GPIO 32)",
+"pts": [
+[
+812.0,
+1378.0
+],
+[
+920.0,
+1378.0
+],
+[
+920.0,
+1605.0
+],
+[
+1020.0,
+1605.0
+]
+]
+},
+{
+"id": "C06",
+"a": "K1.IN5",
+"b": "U1.D33",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN5",
+"to": "ESP32 U1, pin D33 (GPIO 33)",
+"pts": [
+[
+812.0,
+1394.0
+],
+[
+905.0,
+1394.0
+],
+[
+905.0,
+1625.0
+],
+[
+1020.0,
+1625.0
+]
+]
+},
+{
+"id": "C07",
+"a": "K1.IN6",
+"b": "U1.D25",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN6",
+"to": "ESP32 U1, pin D25 (GPIO 25)",
+"pts": [
+[
+812.0,
+1410.0
+],
+[
+890.0,
+1410.0
+],
+[
+890.0,
+1645.0
+],
+[
+1020.0,
+1645.0
+]
+]
+},
+{
+"id": "C08",
+"a": "K1.IN7",
+"b": "U1.D26",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN7",
+"to": "ESP32 U1, pin D26 (GPIO 26)",
+"pts": [
+[
+812.0,
+1426.0
+],
+[
+875.0,
+1426.0
+],
+[
+875.0,
+1665.0
+],
+[
+1020.0,
+1665.0
+]
+]
+},
+{
+"id": "C09",
+"a": "K1.IN8",
+"b": "U1.D27",
+"kind": "S",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin IN8",
+"to": "ESP32 U1, pin D27 (GPIO 27)",
+"pts": [
+[
+812.0,
+1442.0
+],
+[
+860.0,
+1442.0
+],
+[
+860.0,
+1685.0
+],
+[
+1020.0,
+1685.0
+]
+]
+},
+{
+"id": "C10",
+"a": "K1.VCC",
+"b": "U1.VIN",
+"kind": "V5",
+"cond": null,
+"module": "1",
+"from": "relay board K1, input header pin VCC",
+"to": "ESP32 U1, pin VIN",
+"pts": [
+[
+812.0,
+1458.0
+],
+[
+845.0,
+1458.0
+],
+[
+845.0,
+1785.0
+],
+[
+1020.0,
+1785.0
+]
+]
+},
+{
+"id": "C11",
+"a": "K1.JDGND",
+"b": "G1.M",
+"kind": "G",
+"cond": null,
+"module": "1",
+"from": "relay board K1, power header pin GND (next to JD-VCC)",
+"to": "adapter G1, 0 V lead",
+"pts": [
+[
+660.0,
+1470.0
+],
+[
+660.0,
+1540.0
+]
+]
+},
+{
+"id": "C12",
+"a": "K1.JDVCC",
+"b": "G1.P",
+"kind": "V5",
+"cond": null,
+"module": "1",
+"from": "relay board K1, power header pin JD-VCC",
+"to": "adapter G1, +5 V lead",
+"pts": [
+[
+730.0,
+1470.0
+],
+[
+730.0,
+1540.0
+]
+]
+},
+{
+"id": "C13",
+"a": "U1.D22",
+"b": "B1.1",
+"kind": "S",
+"cond": null,
+"module": "2",
+"from": "ESP32 U1, pin D22 (GPIO 22)",
+"to": "button B1, terminal 1",
+"pts": [
+[
+1170.0,
+1525.0
+],
+[
+1330.0,
+1525.0
+]
+]
+},
+{
+"id": "C14",
+"a": "U1.D21",
+"b": "B2.1",
+"kind": "S",
+"cond": null,
+"module": "2",
+"from": "ESP32 U1, pin D21 (GPIO 21)",
+"to": "button B2, terminal 1",
+"pts": [
+[
+1170.0,
+1585.0
+],
+[
+1330.0,
+1585.0
+]
+]
+},
+{
+"id": "C15",
+"a": "U1.D4",
+"b": "B3.1",
+"kind": "S",
+"cond": null,
+"module": "2",
+"from": "ESP32 U1, pin D4 (GPIO 4)",
+"to": "button B3, terminal 1",
+"pts": [
+[
+1170.0,
+1705.0
+],
+[
+1330.0,
+1705.0
+]
+]
+},
+{
+"id": "C16",
+"a": "B1.2",
+"b": "B2.2",
+"kind": "G",
+"cond": null,
+"module": "2",
+"from": "button B1, terminal 2",
+"to": "button B2, terminal 2",
+"pts": [
+[
+1404.0,
+1525.0
+],
+[
+1420.0,
+1525.0
+],
+[
+1420.0,
+1585.0
+],
+[
+1404.0,
+1585.0
+]
+]
+},
+{
+"id": "C17",
+"a": "B2.2",
+"b": "B3.2",
+"kind": "G",
+"cond": null,
+"module": "2",
+"from": "button B2, terminal 2",
+"to": "button B3, terminal 2",
+"pts": [
+[
+1404.0,
+1585.0
+],
+[
+1420.0,
+1585.0
+],
+[
+1420.0,
+1705.0
+],
+[
+1404.0,
+1705.0
+]
+]
+},
+{
+"id": "C18",
+"a": "B3.2",
+"b": "X5.BGND",
+"kind": "G",
+"cond": null,
+"module": "2",
+"from": "button B3, terminal 2",
+"to": "meter-bus board X5, terminal GND",
+"pts": [
+[
+1404.0,
+1705.0
+],
+[
+1430.0,
+1705.0
+],
+[
+1430.0,
+1892.0
+]
+]
+},
+{
+"id": "C19",
+"a": "U1.GND",
+"b": "X5.EGND",
+"kind": "G",
+"cond": null,
+"module": "3",
+"from": "ESP32 U1, pin GND (left row)",
+"to": "meter-bus board X5, terminal GND",
+"pts": [
+[
+1020.0,
+1765.0
+],
+[
+1004.0,
+1765.0
+],
+[
+1004.0,
+1873.0
+],
+[
+1150.0,
+1873.0
+],
+[
+1150.0,
+1892.0
+]
+]
+},
+{
+"id": "C20",
+"a": "U1.3V3",
+"b": "X5.E3V3",
+"kind": "V3",
+"cond": null,
+"module": "3",
+"from": "ESP32 U1, pin 3V3",
+"to": "meter-bus board X5, terminal 3V3",
+"pts": [
+[
+1170.0,
+1785.0
+],
+[
+1255.0,
+1785.0
+],
+[
+1255.0,
+1892.0
+]
+]
+},
+{
+"id": "C21",
+"a": "U1.RX2",
+"b": "X5.ERX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "ESP32 U1, pin RX2 (GPIO 16)",
+"to": "meter-bus board X5, terminal RX2",
+"pts": [
+[
+1170.0,
+1685.0
+],
+[
+1280.0,
+1685.0
+],
+[
+1280.0,
+1892.0
+]
+]
+},
+{
+"id": "C22",
+"a": "U1.TX2",
+"b": "X5.ETX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "ESP32 U1, pin TX2 (GPIO 17)",
+"to": "meter-bus board X5, terminal TX2",
+"pts": [
+[
+1170.0,
+1665.0
+],
+[
+1305.0,
+1665.0
+],
+[
+1305.0,
+1892.0
+]
+]
+},
+{
+"id": "C23",
+"a": "M1.5V",
+"b": "X5.M1_5V",
+"kind": "V3",
+"cond": null,
+"module": "3",
+"from": "M1 PZEM, TTL pin 5V",
+"to": "meter-bus board X5, terminal M1 5V",
+"pts": [
+[
+515.0,
+930.0
+],
+[
+515.0,
+1074.0
+],
+[
+1505.0,
+1074.0
+],
+[
+1505.0,
+1892.0
+]
+]
+},
+{
+"id": "C24",
+"a": "M1.RX",
+"b": "X5.M1_RX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "M1 PZEM, TTL pin RX",
+"to": "meter-bus board X5, terminal M1 RX",
+"pts": [
+[
+540.0,
+930.0
+],
+[
+540.0,
+1084.0
+],
+[
+1530.0,
+1084.0
+],
+[
+1530.0,
+1892.0
+]
+]
+},
+{
+"id": "C25",
+"a": "M1.TX",
+"b": "X5.M1_TX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "M1 PZEM, TTL pin TX",
+"to": "meter-bus board X5, terminal M1 TX",
+"pts": [
+[
+565.0,
+930.0
+],
+[
+565.0,
+1104.0
+],
+[
+1555.0,
+1104.0
+],
+[
+1555.0,
+1892.0
+]
+]
+},
+{
+"id": "C26",
+"a": "M1.GND",
+"b": "X5.M1_GND",
+"kind": "G",
+"cond": null,
+"module": "3",
+"from": "M1 PZEM, TTL pin GND",
+"to": "meter-bus board X5, terminal M1 GND",
+"pts": [
+[
+590.0,
+930.0
+],
+[
+590.0,
+1124.0
+],
+[
+1580.0,
+1124.0
+],
+[
+1580.0,
+1892.0
+]
+]
+},
+{
+"id": "C27",
+"a": "M2.5V",
+"b": "X5.M2_5V",
+"kind": "V3",
+"cond": null,
+"module": "3",
+"from": "M2 PZEM, TTL pin 5V",
+"to": "meter-bus board X5, terminal M2 5V",
+"pts": [
+[
+2675.0,
+1330.0
+],
+[
+2675.0,
+974.0
+],
+[
+1615.0,
+974.0
+],
+[
+1615.0,
+1892.0
+]
+]
+},
+{
+"id": "C28",
+"a": "M2.RX",
+"b": "X5.M2_RX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "M2 PZEM, TTL pin RX",
+"to": "meter-bus board X5, terminal M2 RX",
+"pts": [
+[
+2700.0,
+1330.0
+],
+[
+2700.0,
+984.0
+],
+[
+1640.0,
+984.0
+],
+[
+1640.0,
+1892.0
+]
+]
+},
+{
+"id": "C29",
+"a": "M2.TX",
+"b": "X5.M2_TX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "M2 PZEM, TTL pin TX",
+"to": "meter-bus board X5, terminal M2 TX",
+"pts": [
+[
+2725.0,
+1330.0
+],
+[
+2725.0,
+1014.0
+],
+[
+1665.0,
+1014.0
+],
+[
+1665.0,
+1892.0
+]
+]
+},
+{
+"id": "C30",
+"a": "M2.GND",
+"b": "X5.M2_GND",
+"kind": "G",
+"cond": null,
+"module": "3",
+"from": "M2 PZEM, TTL pin GND",
+"to": "meter-bus board X5, terminal M2 GND",
+"pts": [
+[
+2750.0,
+1330.0
+],
+[
+2750.0,
+1034.0
+],
+[
+1690.0,
+1034.0
+],
+[
+1690.0,
+1892.0
+]
+]
+},
+{
+"id": "C31",
+"a": "M3.5V",
+"b": "X5.M3_5V",
+"kind": "V3",
+"cond": null,
+"module": "3",
+"from": "M3 PZEM, TTL pin 5V",
+"to": "meter-bus board X5, terminal M3 5V",
+"pts": [
+[
+1835.0,
+930.0
+],
+[
+1835.0,
+1074.0
+],
+[
+1725.0,
+1074.0
+],
+[
+1725.0,
+1892.0
+]
+]
+},
+{
+"id": "C32",
+"a": "M3.RX",
+"b": "X5.M3_RX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "M3 PZEM, TTL pin RX",
+"to": "meter-bus board X5, terminal M3 RX",
+"pts": [
+[
+1860.0,
+930.0
+],
+[
+1860.0,
+1084.0
+],
+[
+1750.0,
+1084.0
+],
+[
+1750.0,
+1892.0
+]
+]
+},
+{
+"id": "C33",
+"a": "M3.TX",
+"b": "X5.M3_TX",
+"kind": "S",
+"cond": null,
+"module": "3",
+"from": "M3 PZEM, TTL pin TX",
+"to": "meter-bus board X5, terminal M3 TX",
+"pts": [
+[
+1885.0,
+930.0
+],
+[
+1885.0,
+1124.0
+],
+[
+1775.0,
+1124.0
+],
+[
+1775.0,
+1892.0
+]
+]
+},
+{
+"id": "C34",
+"a": "M3.GND",
+"b": "X5.M3_GND",
+"kind": "G",
+"cond": null,
+"module": "3",
+"from": "M3 PZEM, TTL pin GND",
+"to": "meter-bus board X5, terminal M3 GND",
+"pts": [
+[
+1910.0,
+930.0
+],
+[
+1910.0,
+1154.0
+],
+[
+1800.0,
+1154.0
+],
+[
+1800.0,
+1892.0
+]
+]
+},
+{
+"id": "W01",
+"a": "CORD.L",
+"b": "X1.Lt",
+"kind": "L",
+"cond": null,
+"module": "4",
+"from": "supply cord, L core",
+"to": "X1 L, upper screw",
+"pts": [
+[
+57.0,
+58.0
+],
+[
+57.0,
+82.0
+]
+]
+},
+{
+"id": "W02",
+"a": "CORD.N",
+"b": "X1.Nt",
+"kind": "N",
+"cond": null,
+"module": "4",
+"from": "supply cord, N core",
+"to": "X1 N, upper screw",
+"pts": [
+[
+91.0,
+58.0
+],
+[
+91.0,
+82.0
+]
+]
+},
+{
+"id": "E01",
+"a": "CORD.PE",
+"b": "X1.PEt",
+"kind": "PE",
+"cond": null,
+"module": "4",
+"from": "supply cord, PE core",
+"to": "X1 PE, upper screw",
+"pts": [
+[
+125.0,
+58.0
+],
+[
+125.0,
+82.0
+]
+]
+},
+{
+"id": "W03",
+"a": "X1.Lb",
+"b": "F1.1",
+"kind": "L",
+"cond": null,
+"module": "4",
+"from": "X1 L, lower screw",
+"to": "F1 \u00b7 MCB 2-pole 6 A, top screw 1 (L in)",
+"pts": [
+[
+57.0,
+118.0
+],
+[
+57.0,
+192.0
+]
+]
+},
+{
+"id": "W04",
+"a": "X1.Nb",
+"b": "F1.3",
+"kind": "N",
+"cond": null,
+"module": "4",
+"from": "X1 N, lower screw",
+"to": "F1 \u00b7 MCB 2-pole 6 A, top screw 3 (N in)",
+"pts": [
+[
+91.0,
+118.0
+],
+[
+91.0,
+192.0
+]
+]
+},
+{
+"id": "W05",
+"a": "F1.2",
+"b": "Q1.1",
+"kind": "L",
+"cond": null,
+"module": "4",
+"from": "F1 \u00b7 MCB 2-pole 6 A, bottom screw 2 (L out)",
+"to": "Q1 \u00b7 RCCB 2-pole 30 mA, top screw 1 (L in)",
+"pts": [
+[
+57.0,
+278.0
+],
+[
+57.0,
+352.0
+]
+]
+},
+{
+"id": "W06",
+"a": "F1.4",
+"b": "Q1.3",
+"kind": "N",
+"cond": null,
+"module": "4",
+"from": "F1 \u00b7 MCB 2-pole 6 A, bottom screw 4 (N out)",
+"to": "Q1 \u00b7 RCCB 2-pole 30 mA, top screw 3 (N in)",
+"pts": [
+[
+91.0,
+278.0
+],
+[
+91.0,
+352.0
+]
+]
+},
+{
+"id": "W07",
+"a": "Q1.2",
+"b": "S0.11",
+"kind": "L",
+"cond": null,
+"module": "4",
+"from": "Q1 \u00b7 RCCB 2-pole 30 mA, bottom screw 2 (L out)",
+"to": "E-stop S0, NC contact 11",
+"pts": [
+[
+57.0,
+438.0
+],
+[
+57.0,
+500.0
+]
+]
+},
+{
+"id": "W08",
+"a": "S0.12",
+"b": "X0.L1t",
+"kind": "L",
+"cond": null,
+"module": "4",
+"from": "E-stop S0, NC contact 12",
+"to": "X0 L1, upper screw",
+"pts": [
+[
+57.0,
+580.0
+],
+[
+57.0,
+662.0
+]
+]
+},
+{
+"id": "W09",
+"a": "Q1.4",
+"b": "X0.N1t",
+"kind": "N",
+"cond": null,
+"module": "4",
+"from": "Q1 \u00b7 RCCB 2-pole 30 mA, bottom screw 4 (N out)",
+"to": "X0 N1, upper screw",
+"pts": [
+[
+91.0,
+438.0
+],
+[
+91.0,
+620.0
+],
+[
+159.0,
+620.0
+],
+[
+159.0,
+662.0
+]
+]
+},
+{
+"id": "W10",
+"a": "X0.L2b",
+"b": "S4.L",
+"kind": "L",
+"cond": null,
+"module": "4",
+"from": "X0 L2, lower screw",
+"to": "S4 \u00b7 aux socket, L screw",
+"pts": [
+[
+91.0,
+698.0
+],
+[
+91.0,
+974.0
+],
+[
+75.0,
+974.0
+],
+[
+75.0,
+1300.0
+]
+]
+},
+{
+"id": "W11",
+"a": "X0.N2b",
+"b": "S4.N",
+"kind": "N",
+"cond": null,
+"module": "4",
+"from": "X0 N2, lower screw",
+"to": "S4 \u00b7 aux socket, N screw",
+"pts": [
+[
+193.0,
+698.0
+],
+[
+193.0,
+984.0
+],
+[
+115.0,
+984.0
+],
+[
+115.0,
+1300.0
+]
+]
+},
+{
+"id": "W12",
+"a": "X0.L3b",
+"b": "K1.R1.COM",
+"kind": "L",
+"cond": null,
+"module": "5",
+"from": "X0 L3, lower screw",
+"to": "relay board K1, relay R1, COM screw",
+"pts": [
+[
+125.0,
+698.0
+],
+[
+125.0,
+974.0
+],
+[
+338.0,
+974.0
+],
+[
+338.0,
+1319.0
+]
+]
+},
+{
+"id": "W13",
+"a": "X0.N3b",
+"b": "K1.R2.COM",
+"kind": "N",
+"cond": null,
+"module": "5",
+"from": "X0 N3, lower screw",
+"to": "relay board K1, relay R2, COM screw",
+"pts": [
+[
+227.0,
+698.0
+],
+[
+227.0,
+984.0
+],
+[
+396.0,
+984.0
+],
+[
+396.0,
+1319.0
+]
+]
+},
+{
+"id": "W14",
+"a": "K1.R1.NO",
+"b": "M1.Iin",
+"kind": "L",
+"cond": null,
+"module": "5",
+"from": "relay board K1, relay R1, NO screw",
+"to": "M1 PZEM, mains screw I in",
+"pts": [
+[
+321.0,
+1319.0
+],
+[
+321.0,
+1014.0
+],
+[
+365.0,
+1014.0
+],
+[
+365.0,
+920.0
+]
+]
+},
+{
+"id": "W15",
+"a": "M1.Iout",
+"b": "X2.L1b",
+"kind": "L",
+"cond": null,
+"module": "5",
+"from": "M1 PZEM, mains screw I out",
+"to": "X2 L1, lower screw",
+"pts": [
+[
+400.0,
+920.0
+],
+[
+400.0,
+1014.0
+],
+[
+657.0,
+1014.0
+],
+[
+657.0,
+928.0
+]
+]
+},
+{
+"id": "W16",
+"a": "K1.R2.NO",
+"b": "X2.N1b",
+"kind": "N",
+"cond": null,
+"module": "5",
+"from": "relay board K1, relay R2, NO screw",
+"to": "X2 N1, lower screw",
+"pts": [
+[
+379.0,
+1319.0
+],
+[
+379.0,
+974.0
+],
+[
+929.0,
+974.0
+],
+[
+929.0,
+928.0
+]
+]
+},
+{
+"id": "W17",
+"a": "X2.N2b",
+"b": "M1.VN",
+"kind": "N",
+"cond": null,
+"module": "5",
+"from": "X2 N2, lower screw",
+"to": "M1 PZEM, mains screw V\u00b7N",
+"pts": [
+[
+963.0,
+928.0
+],
+[
+963.0,
+1044.0
+],
+[
+470.0,
+1044.0
+],
+[
+470.0,
+920.0
+]
+]
+},
+{
+"id": "W18",
+"a": "X2.L2b",
+"b": "M1.VL",
+"kind": "L",
+"cond": "only if check B6 shows V\u00b7L is NOT joined to the shunt inside the module",
+"module": "5",
+"from": "X2 L2, lower screw",
+"to": "M1 PZEM, mains screw V\u00b7L",
+"pts": [
+[
+691.0,
+928.0
+],
+[
+691.0,
+984.0
+],
+[
+435.0,
+984.0
+],
+[
+435.0,
+920.0
+]
+]
+},
+{
+"id": "W19",
+"a": "X2.L3b",
+"b": "L1.L",
+"kind": "L",
+"cond": null,
+"module": "6",
+"from": "X2 L3, lower screw",
+"to": "lamp L1 holder, L screw",
+"pts": [
+[
+725.0,
+928.0
+],
+[
+725.0,
+984.0
+],
+[
+1335.0,
+984.0
+],
+[
+1335.0,
+930.0
+]
+]
+},
+{
+"id": "W20",
+"a": "L1.N",
+"b": "X2.N3b",
+"kind": "N",
+"cond": null,
+"module": "6",
+"from": "lamp L1 holder, N screw",
+"to": "X2 N3, lower screw",
+"pts": [
+[
+1365.0,
+930.0
+],
+[
+1365.0,
+974.0
+],
+[
+997.0,
+974.0
+],
+[
+997.0,
+928.0
+]
+]
+},
+{
+"id": "W21",
+"a": "X2.L4b",
+"b": "L2.L",
+"kind": "L",
+"cond": null,
+"module": "6",
+"from": "X2 L4, lower screw",
+"to": "lamp L2 holder, L screw",
+"pts": [
+[
+759.0,
+928.0
+],
+[
+759.0,
+1184.0
+],
+[
+1415.0,
+1184.0
+],
+[
+1415.0,
+930.0
+]
+]
+},
+{
+"id": "W22",
+"a": "L2.N",
+"b": "X2.N4b",
+"kind": "N",
+"cond": null,
+"module": "6",
+"from": "lamp L2 holder, N screw",
+"to": "X2 N4, lower screw",
+"pts": [
+[
+1445.0,
+930.0
+],
+[
+1445.0,
+1034.0
+],
+[
+1031.0,
+1034.0
+],
+[
+1031.0,
+928.0
+]
+]
+},
+{
+"id": "W23",
+"a": "X2.L5b",
+"b": "K1.R7.COM",
+"kind": "L",
+"cond": null,
+"module": "6",
+"from": "X2 L5, lower screw",
+"to": "relay board K1, relay R7, COM screw",
+"pts": [
+[
+793.0,
+928.0
+],
+[
+793.0,
+1164.0
+],
+[
+686.0,
+1164.0
+],
+[
+686.0,
+1319.0
+]
+]
+},
+{
+"id": "W24",
+"a": "K1.R7.NO",
+"b": "L3.L",
+"kind": "L",
+"cond": null,
+"module": "6",
+"from": "relay board K1, relay R7, NO screw",
+"to": "lamp L3 holder, L screw",
+"pts": [
+[
+669.0,
+1319.0
+],
+[
+669.0,
+1154.0
+],
+[
+1495.0,
+1154.0
+],
+[
+1495.0,
+930.0
+]
+]
+},
+{
+"id": "W25",
+"a": "L3.N",
+"b": "X2.N5b",
+"kind": "N",
+"cond": null,
+"module": "6",
+"from": "lamp L3 holder, N screw",
+"to": "X2 N5, lower screw",
+"pts": [
+[
+1525.0,
+930.0
+],
+[
+1525.0,
+1044.0
+],
+[
+1065.0,
+1044.0
+],
+[
+1065.0,
+928.0
+]
+]
+},
+{
+"id": "W26",
+"a": "X2.L6b",
+"b": "K1.R8.COM",
+"kind": "L",
+"cond": null,
+"module": "6",
+"from": "X2 L6, lower screw",
+"to": "relay board K1, relay R8, COM screw",
+"pts": [
+[
+827.0,
+928.0
+],
+[
+827.0,
+1174.0
+],
+[
+744.0,
+1174.0
+],
+[
+744.0,
+1319.0
+]
+]
+},
+{
+"id": "W27",
+"a": "K1.R8.NO",
+"b": "L4.L",
+"kind": "L",
+"cond": null,
+"module": "6",
+"from": "relay board K1, relay R8, NO screw",
+"to": "lamp L4 holder, L screw",
+"pts": [
+[
+727.0,
+1319.0
+],
+[
+727.0,
+1014.0
+],
+[
+1575.0,
+1014.0
+],
+[
+1575.0,
+930.0
+]
+]
+},
+{
+"id": "W28",
+"a": "L4.N",
+"b": "X2.N6b",
+"kind": "N",
+"cond": null,
+"module": "6",
+"from": "lamp L4 holder, N screw",
+"to": "X2 N6, lower screw",
+"pts": [
+[
+1605.0,
+930.0
+],
+[
+1605.0,
+1174.0
+],
+[
+1099.0,
+1174.0
+],
+[
+1099.0,
+928.0
+]
+]
+},
+{
+"id": "W29",
+"a": "X2.L7b",
+"b": "M3.Iin",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "X2 L7, lower screw",
+"to": "M3 PZEM, mains screw I in",
+"pts": [
+[
+861.0,
+928.0
+],
+[
+861.0,
+1164.0
+],
+[
+1685.0,
+1164.0
+],
+[
+1685.0,
+920.0
+]
+]
+},
+{
+"id": "W30",
+"a": "M3.Iout",
+"b": "X3.L1b",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "M3 PZEM, mains screw I out",
+"to": "X3 L1, lower screw",
+"pts": [
+[
+1720.0,
+920.0
+],
+[
+1720.0,
+1044.0
+],
+[
+1977.0,
+1044.0
+],
+[
+1977.0,
+928.0
+]
+]
+},
+{
+"id": "W31",
+"a": "X2.N7b",
+"b": "M3.VN",
+"kind": "N",
+"cond": null,
+"module": "7",
+"from": "X2 N7, lower screw",
+"to": "M3 PZEM, mains screw V\u00b7N",
+"pts": [
+[
+1133.0,
+928.0
+],
+[
+1133.0,
+1194.0
+],
+[
+1790.0,
+1194.0
+],
+[
+1790.0,
+920.0
+]
+]
+},
+{
+"id": "W32",
+"a": "X3.L2b",
+"b": "M3.VL",
+"kind": "L",
+"cond": "only if check B6 shows V\u00b7L is NOT joined to the shunt inside the module",
+"module": "7",
+"from": "X3 L2, lower screw",
+"to": "M3 PZEM, mains screw V\u00b7L",
+"pts": [
+[
+2011.0,
+928.0
+],
+[
+2011.0,
+1104.0
+],
+[
+1755.0,
+1104.0
+],
+[
+1755.0,
+920.0
+]
+]
+},
+{
+"id": "W33",
+"a": "X3.L3b",
+"b": "K1.R4.COM",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "X3 L3, lower screw",
+"to": "relay board K1, relay R4, COM screw",
+"pts": [
+[
+2045.0,
+928.0
+],
+[
+2045.0,
+1064.0
+],
+[
+512.0,
+1064.0
+],
+[
+512.0,
+1319.0
+]
+]
+},
+{
+"id": "W34",
+"a": "K1.R4.NO",
+"b": "L5.L",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "relay board K1, relay R4, NO screw",
+"to": "lamp L5 holder, L screw",
+"pts": [
+[
+495.0,
+1319.0
+],
+[
+495.0,
+1054.0
+],
+[
+2165.0,
+1054.0
+],
+[
+2165.0,
+930.0
+]
+]
+},
+{
+"id": "W35",
+"a": "L5.N",
+"b": "X2.N8b",
+"kind": "N",
+"cond": null,
+"module": "7",
+"from": "lamp L5 holder, N screw",
+"to": "X2 N8, lower screw",
+"pts": [
+[
+2195.0,
+930.0
+],
+[
+2195.0,
+1204.0
+],
+[
+1167.0,
+1204.0
+],
+[
+1167.0,
+928.0
+]
+]
+},
+{
+"id": "W36",
+"a": "X3.L4b",
+"b": "K1.R5.COM",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "X3 L4, lower screw",
+"to": "relay board K1, relay R5, COM screw",
+"pts": [
+[
+2079.0,
+928.0
+],
+[
+2079.0,
+1114.0
+],
+[
+570.0,
+1114.0
+],
+[
+570.0,
+1319.0
+]
+]
+},
+{
+"id": "W37",
+"a": "K1.R5.NO",
+"b": "L6.L",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "relay board K1, relay R5, NO screw",
+"to": "lamp L6 holder, L screw",
+"pts": [
+[
+553.0,
+1319.0
+],
+[
+553.0,
+1094.0
+],
+[
+2245.0,
+1094.0
+],
+[
+2245.0,
+930.0
+]
+]
+},
+{
+"id": "W38",
+"a": "L6.N",
+"b": "X2.N9b",
+"kind": "N",
+"cond": null,
+"module": "7",
+"from": "lamp L6 holder, N screw",
+"to": "X2 N9, lower screw",
+"pts": [
+[
+2275.0,
+930.0
+],
+[
+2275.0,
+1214.0
+],
+[
+1201.0,
+1214.0
+],
+[
+1201.0,
+928.0
+]
+]
+},
+{
+"id": "W39",
+"a": "X3.L5b",
+"b": "K1.R6.COM",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "X3 L5, lower screw",
+"to": "relay board K1, relay R6, COM screw",
+"pts": [
+[
+2113.0,
+928.0
+],
+[
+2113.0,
+1144.0
+],
+[
+628.0,
+1144.0
+],
+[
+628.0,
+1319.0
+]
+]
+},
+{
+"id": "W40",
+"a": "K1.R6.NO",
+"b": "S3.L",
+"kind": "L",
+"cond": null,
+"module": "7",
+"from": "relay board K1, relay R6, NO screw",
+"to": "S3 \u00b7 group 3 socket, L screw",
+"pts": [
+[
+611.0,
+1319.0
+],
+[
+611.0,
+1134.0
+],
+[
+2345.0,
+1134.0
+],
+[
+2345.0,
+930.0
+]
+]
+},
+{
+"id": "W41",
+"a": "S3.N",
+"b": "X2.N10b",
+"kind": "N",
+"cond": null,
+"module": "7",
+"from": "S3 \u00b7 group 3 socket, N screw",
+"to": "X2 N10, lower screw",
+"pts": [
+[
+2385.0,
+930.0
+],
+[
+2385.0,
+1224.0
+],
+[
+1235.0,
+1224.0
+],
+[
+1235.0,
+928.0
+]
+]
+},
+{
+"id": "W42",
+"a": "X2.L8b",
+"b": "K1.R3.COM",
+"kind": "L",
+"cond": null,
+"module": "8",
+"from": "X2 L8, lower screw",
+"to": "relay board K1, relay R3, COM screw",
+"pts": [
+[
+895.0,
+928.0
+],
+[
+895.0,
+1034.0
+],
+[
+454.0,
+1034.0
+],
+[
+454.0,
+1319.0
+]
+]
+},
+{
+"id": "W43",
+"a": "K1.R3.NO",
+"b": "S1.L",
+"kind": "L",
+"cond": null,
+"module": "8",
+"from": "relay board K1, relay R3, NO screw",
+"to": "S1 \u00b7 UPS input socket, L screw",
+"pts": [
+[
+437.0,
+1319.0
+],
+[
+437.0,
+1024.0
+],
+[
+2255.0,
+1024.0
+],
+[
+2255.0,
+1300.0
+]
+]
+},
+{
+"id": "W44",
+"a": "S1.N",
+"b": "X2.N11b",
+"kind": "N",
+"cond": null,
+"module": "8",
+"from": "S1 \u00b7 UPS input socket, N screw",
+"to": "X2 N11, lower screw",
+"pts": [
+[
+2295.0,
+1300.0
+],
+[
+2295.0,
+1234.0
+],
+[
+1269.0,
+1234.0
+],
+[
+1269.0,
+928.0
+]
+]
+},
+{
+"id": "U01",
+"a": "P2.L",
+"b": "X4.L1b",
+"kind": "UL",
+"cond": null,
+"module": "8",
+"from": "UPS output cord P2, L core",
+"to": "X4 L1, lower screw",
+"pts": [
+[
+2517.0,
+1784.0
+],
+[
+2517.0,
+1688.0
+]
+]
+},
+{
+"id": "U02",
+"a": "P2.N",
+"b": "X4.N1b",
+"kind": "UN",
+"cond": null,
+"module": "8",
+"from": "UPS output cord P2, N core",
+"to": "X4 N1, lower screw",
+"pts": [
+[
+2585.0,
+1784.0
+],
+[
+2585.0,
+1688.0
+]
+]
+},
+{
+"id": "E02",
+"a": "P2.PE",
+"b": "X4.PEb",
+"kind": "PE",
+"cond": null,
+"module": "8",
+"from": "UPS output cord P2, PE core",
+"to": "X4 PE, lower screw",
+"pts": [
+[
+2653.0,
+1784.0
+],
+[
+2653.0,
+1688.0
+]
+]
+},
+{
+"id": "U03",
+"a": "X4.L1t",
+"b": "M2.Iin",
+"kind": "UL",
+"cond": null,
+"module": "8",
+"from": "X4 L1, upper screw",
+"to": "M2 PZEM, mains screw I in",
+"pts": [
+[
+2517.0,
+1652.0
+],
+[
+2517.0,
+1501.0
+],
+[
+2525.0,
+1501.0
+],
+[
+2525.0,
+1470.0
+]
+]
+},
+{
+"id": "U04",
+"a": "M2.Iout",
+"b": "L8.L",
+"kind": "UL",
+"cond": null,
+"module": "8",
+"from": "M2 PZEM, mains screw I out",
+"to": "lamp L8 holder, L screw",
+"pts": [
+[
+2560.0,
+1470.0
+],
+[
+2560.0,
+1501.0
+],
+[
+2715.0,
+1501.0
+],
+[
+2715.0,
+1640.0
+]
+]
+},
+{
+"id": "U05",
+"a": "L8.N",
+"b": "X4.N1t",
+"kind": "UN",
+"cond": null,
+"module": "8",
+"from": "lamp L8 holder, N screw",
+"to": "X4 N1, upper screw",
+"pts": [
+[
+2745.0,
+1640.0
+],
+[
+2745.0,
+1521.0
+],
+[
+2585.0,
+1521.0
+],
+[
+2585.0,
+1652.0
+]
+]
+},
+{
+"id": "U06",
+"a": "X4.N2t",
+"b": "M2.VN",
+"kind": "UN",
+"cond": null,
+"module": "8",
+"from": "X4 N2, upper screw",
+"to": "M2 PZEM, mains screw V\u00b7N",
+"pts": [
+[
+2619.0,
+1652.0
+],
+[
+2619.0,
+1531.0
+],
+[
+2630.0,
+1531.0
+],
+[
+2630.0,
+1470.0
+]
+]
+},
+{
+"id": "U07",
+"a": "X4.L2t",
+"b": "M2.VL",
+"kind": "UL",
+"cond": "only if check B6 shows V\u00b7L is NOT joined to the shunt inside the module",
+"module": "8",
+"from": "X4 L2, upper screw",
+"to": "M2 PZEM, mains screw V\u00b7L",
+"pts": [
+[
+2551.0,
+1652.0
+],
+[
+2551.0,
+1511.0
+],
+[
+2595.0,
+1511.0
+],
+[
+2595.0,
+1470.0
+]
+]
+},
+{
+"id": "E03",
+"a": "X1.PEb",
+"b": "PE.1",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "X1 PE, lower screw",
+"to": "earth bar PE, screw 1 (X1)",
+"pts": [
+[
+125.0,
+118.0
+],
+[
+125.0,
+150.0
+],
+[
+318.0,
+150.0
+],
+[
+318.0,
+1004.0
+],
+[
+1905.0,
+1004.0
+],
+[
+1905.0,
+1311.0
+]
+]
+},
+{
+"id": "E04",
+"a": "S1.PE",
+"b": "PE.2",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "S1 \u00b7 UPS input socket, PE screw",
+"to": "earth bar PE, screw 2 (S1)",
+"pts": [
+[
+2335.0,
+1300.0
+],
+[
+2335.0,
+1004.0
+],
+[
+1945.0,
+1004.0
+],
+[
+1945.0,
+1311.0
+]
+]
+},
+{
+"id": "E05",
+"a": "S3.PE",
+"b": "PE.3",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "S3 \u00b7 group 3 socket, PE screw",
+"to": "earth bar PE, screw 3 (S3)",
+"pts": [
+[
+2425.0,
+930.0
+],
+[
+2425.0,
+1074.0
+],
+[
+1985.0,
+1074.0
+],
+[
+1985.0,
+1311.0
+]
+]
+},
+{
+"id": "E06",
+"a": "S4.PE",
+"b": "PE.4",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "S4 \u00b7 aux socket, PE screw",
+"to": "earth bar PE, screw 4 (S4)",
+"pts": [
+[
+155.0,
+1300.0
+],
+[
+155.0,
+994.0
+],
+[
+2025.0,
+994.0
+],
+[
+2025.0,
+1311.0
+]
+]
+},
+{
+"id": "E07",
+"a": "X4.PEt",
+"b": "PE.5",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "X4 PE, upper screw",
+"to": "earth bar PE, screw 5 (X4)",
+"pts": [
+[
+2653.0,
+1652.0
+],
+[
+2653.0,
+1612.0
+],
+[
+2783.0,
+1612.0
+],
+[
+2783.0,
+994.0
+],
+[
+2065.0,
+994.0
+],
+[
+2065.0,
+1311.0
+]
+]
+},
+{
+"id": "E08",
+"a": "DIN.E",
+"b": "PE.6",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "DIN rail earth clamp",
+"to": "earth bar PE, screw 6 (DIN rail)",
+"pts": [
+[
+2550.0,
+930.0
+],
+[
+2550.0,
+1044.0
+],
+[
+2105.0,
+1044.0
+],
+[
+2105.0,
+1311.0
+]
+]
+},
+{
+"id": "E09",
+"a": "SHELF.E",
+"b": "PE.7",
+"kind": "PE",
+"cond": null,
+"module": "9",
+"from": "lamp shelf earth screw",
+"to": "earth bar PE, screw 7 (lamp shelf)",
+"pts": [
+[
+2712.0,
+930.0
+],
+[
+2712.0,
+1064.0
+],
+[
+2145.0,
+1064.0
+],
+[
+2145.0,
+1311.0
+]
+]
+}
+]
