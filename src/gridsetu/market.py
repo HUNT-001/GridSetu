@@ -240,18 +240,19 @@ def run_city(sc: Scenario, inp: CityInputs) -> tuple[DispatchResult, DispatchRes
     outage starts does not know about it; later days do."""
     spd = sc.steps_per_day
     da_parts, rt_parts = [], []
+    carried = {o["unit"] for o in sc.raw.get("forced_outages", []) if pd.Timestamp(o["start"]) < sc.index[0]}
     for d in range(sc.n_days):
         steps = np.arange(d * spd, (d + 1) * spd)
         known = {}
         for g, mask in inp.outage.items():
-            k = mask.copy()
-            # unforeseen on its first day: DA only knows outages that began before this day
-            started_today = np.zeros_like(k)
-            if mask[steps].any():
-                first = np.argmax(mask)
-                if first >= steps[0]:
-                    started_today[first:] = True
-            known[g] = k & ~started_today
+            # unforeseen on its first day: DA only knows an outage that began before this day
+            # (a unit may break down more than once in a week)
+            k = np.zeros_like(mask)
+            ongoing = mask[steps[0] - 1] if d else g in carried
+            if ongoing:
+                still_out = np.argmin(mask[steps]) if not mask[steps].all() else len(steps)
+                k[steps[:still_out]] = True
+            known[g] = k
         da = _solve_day(sc, inp, steps, "DA", None, known)
         sched = {g: da["gen"][g] for g in da["gen"] if sc.generators[g]["kind"] == "thermal"}
         rt = _solve_day(sc, inp, steps, "RT", sched, inp.outage)

@@ -605,6 +605,23 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
                 add(f"real.stress_week.{case}.{var}.evening_unserved_kwh", round(v), "kWh/week", f"{v:,.0f} kWh",
                     f"{src}:stress_week.{case}.feeders.{var}.evening_window_unserved_kwh")
 
+    fy_path = out / "full_year" / "full_year.json"        # python -m gridsetu full-year
+    if fy_path.exists():
+        fy = json.loads(fy_path.read_text(encoding="utf-8"))
+        for case, s in fy["cases"].items():
+            for v in ("baseline", "gridsetu", "battery_only"):
+                for k, unit in (("saidi_h", "h per household per year"), ("critical_outage_hours", "h/year"),
+                                ("overload_trips", "per year")):
+                    m = s["year"][v][k]
+                    src = f"full_year/full_year.json:cases.{case}.year.{v}.{k}"
+                    add(f"full_year.{case}.{v}.{k}", round(m["mean"], 1), unit,
+                        f"{m['mean']:,.0f}" + ("" if k == "overload_trips" else " h"), f"{src}.mean", check=False)
+                    add(f"full_year.{case}.{v}.{k}_range", [round(m["min"], 1), round(m["max"], 1)], unit,
+                        f"{m['min']:,.0f} to {m['max']:,.0f}" + ("" if k == "overload_trips" else " h"), f"{src}.min/max", check=False)
+            b, g = (s["year"][v]["saidi_h"]["mean"] for v in ("baseline", "gridsetu"))
+            add(f"full_year.{case}.change.saidi_h", _pct_change(b, g), "%", _pct_change(b, g),
+                f"derived from full_year.{case}.baseline/gridsetu.saidi_h", check=False)
+
     hw_path = out / "hardware" / "bench_results.json"     # bench figures, only once a measured run exists
     if hw_path.exists():
         hw = json.loads(hw_path.read_text(encoding="utf-8"))

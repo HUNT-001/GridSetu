@@ -1,7 +1,6 @@
 # Reality check: do our baseline outage hours look like measured ones?
 
-A juror may say the outage numbers are synthetic. This note puts them next to the only measured Tamil Nadu figures
-we could get without a login. It is a plausibility check, not a calibration. The simulator was not tuned to these
+A juror may say the outage numbers are synthetic. This note puts them next to published measured Tamil Nadu figures. It is a plausibility check, not a calibration. The simulator was not tuned to these
 numbers.
 
 ## Measured (CAG with Prayas, ESMI monitors, May to December 2018)
@@ -21,8 +20,14 @@ count as short and longer as long. The page gives no duration per cut and no tim
 | Simulator baseline, 6 stress weeks a year | 184 |
 | Simulator baseline, the 12 headline months (`reliability.baseline.saidi_h_per_year`) | 200 |
 
-The simulator's baseline is the same order as what was measured and sits at the upper end of the range. It is not
+| Full-year study, main case (`full_year.main.baseline.saidi_h`) | 490 |
+
+The simulator's headline baseline is the same order as what was measured and sits at the upper end of the range. It is not
 an outlier, and it is closer to the semi-rural district than to Chennai.
+
+The full-year study does not pass this check: its 490 h is 2.6 to 5 times the measured figures. It keeps one overloaded
+transformer in service through the hot months with nobody upgrading it, so it is a stress case and not a typical feeder
+([FULL_YEAR.md](FULL_YEAR.md)).
 
 ## What this does and does not show
 
@@ -36,11 +41,10 @@ an outlier, and it is closer to the semi-rural district than to Chennai.
 
 ## What would make it a real calibration
 
-ESMI's minute-by-minute data is downloadable from watchyourpower.org, but it needs a free login, which has to be
-created by a team member and not by us. With it: outage count and duration per location, the share of cuts longer
+ESMI's minute-by-minute data for 2014 to 2019 is on Harvard Dataverse (https://doi.org/10.7910/DVN/CLLZZM, CC0). The
+site asks for a short guestbook form before each download. The location file lists 29 Tamil Nadu homes with 2018 data. With it: outage count and duration per location, the share of cuts longer
 than one hour, and the time of day. That would let us check the evening share of cuts against the 17:00 to 23:00
-window the simulator reports, and fit the rotation durations. Estimated 2 days once the file is in hand. Prayas
-describes the initiative in the past tense, so confirm the data is still available before planning on it.
+window the simulator reports, and fit the rotation durations. Estimated 2 days once the files are in hand.
 
 ## Sources
 

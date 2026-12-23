@@ -37,9 +37,22 @@ A shared battery cannot carry a city-wide generation shortfall; it can keep the 
 publishes. We report both cases.
 
 **Q: Then what's the value on the worst nights?**
-Critical loads never go dark, and GridSetu is honest about what it can't do, so the operator can
+Critical loads stay on through the stress week, and GridSetu is honest about what it can't do, so the operator can
 plan the rest of the shed. A feeder that over-promises is worse than one that says "twice that is
 beyond me".
+
+**Q: You simulated one month. What about a whole year?**
+We ran 52 weeks on real 2025 weather, with coal units breaking down at CEA's published rate, on one
+fixed feeder. Hours without supply per home fall 68%, or 84% at a lower breakdown rate. When only
+the transformer is the problem they fall to almost nothing. GridSetu fixes an overloaded
+transformer; it only softens a generation shortage. The yearly baseline is a stress case, well above
+measured Tamil Nadu hours, so we quote the percentages (docs/FULL_YEAR.md).
+
+**Q: So do critical loads ever go dark?**
+In the headline month, no. Over a full year, yes: 32 h on average against 490 h today. Most of that
+is one run in five where both coal units were out at once. A 200 kWh battery cannot carry a clinic
+through a shortage that lasts days. In those weeks a plain battery that ignores the DISCOM does
+slightly better for the clinic, because GridSetu also spends energy on the DISCOM's calls.
 
 ## The MATLAB model
 
@@ -178,7 +191,7 @@ It matches measured daily energy (4.9 vs 4.6 kWh), evening load (0.22 vs 0.21 kW
 
 **Q: Did the refit change your results?**
 Yes, and we show both. The same transformer now serves 1,090 lighter homes instead of 420 heavy
-ones. Critical loads still never go dark and overload trips still disappear; evening unserved
+ones. Critical loads still stay on all month and overload trips still disappear; evening unserved
 energy falls 74% instead of 82%. Lifeline helps less, because real homes already draw little in
 the evening, so capping them at 200 W frees less power.
 

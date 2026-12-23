@@ -21,7 +21,7 @@ it (``simulation.weather_source: nasa_power``). What is real and what is not:
 """
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +32,7 @@ from .weather import clear_sky_ghi, cos_zenith, make_weather
 ROOT = Path(__file__).resolve().parents[2]
 NASA_FILE = ROOT / "data" / "real" / "nasa_power_coimbatore_2025.csv"
 IEX_FILE = ROOT / "data" / "real" / "iex_dam_2025-09-14_20.csv"
+NASA_YEAR_FILE = ROOT / "data" / "real" / "nasa_power_coimbatore_year.csv"   # python -m gridsetu fetch-weather
 NASA_LAT, NASA_LON = 11.02, 76.96
 # NASA POWER "LST" is UTC + round(lon/15) h = UTC+5 here, so IST = LST + 30 min.
 # Checked: Haurwitz clear-sky vs NASA clear-sky correlates best at +30 min (r = 0.997).
@@ -61,9 +62,18 @@ def to_real_dates(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
     return pd.DatetimeIndex([t - YEAR_SHIFT for t in index])
 
 
-def _hourly_to_steps(real_idx: pd.DatetimeIndex, step_min: int, lat: float, lon: float) -> pd.DataFrame:
+def wind_cf_from_speed(v50: np.ndarray) -> np.ndarray:
+    """Capacity factor from the NASA 50 m wind speed (m/s): generic turbine, cubic from 3 m/s cut-in to
+    12 m/s rated, 25 m/s cut-out, 5 % losses. ASSUMPTION: a generic curve, no hub-height correction."""
+    v = np.asarray(v50, float)
+    cf = 0.95 * np.clip((v ** 3 - 27) / (12 ** 3 - 27), 0, 1)
+    return np.where(v >= 25, 0.0, cf)
+
+
+def _hourly_to_steps(real_idx: pd.DatetimeIndex, step_min: int, lat: float, lon: float,
+                     path: str | Path = NASA_FILE) -> pd.DataFrame:
     """Disaggregate NASA hourly GHI to the step grid, keeping each hour's energy."""
-    nasa = load_nasa()
+    nasa = load_nasa(path)
     # NASA hours run hh:30-hh+1:30 IST; steps of 15 or 30 min fall wholly inside one of them
     hours = (real_idx - LST_TO_IST).floor("h") + LST_TO_IST
     first, last = nasa.index[0], nasa.index[-1]
@@ -83,12 +93,18 @@ def _hourly_to_steps(real_idx: pd.DatetimeIndex, step_min: int, lat: float, lon:
     t_mid = nasa.index + pd.Timedelta(minutes=30)
     step_mid = real_idx + pd.Timedelta(minutes=step_min / 2)
     temp = np.interp(step_mid.asi8, t_mid.asi8, nasa["temp_c"].values)
-    return pd.DataFrame({"ghi": ghi, "temp_c": temp, "ghi_clear": cs_step}, index=real_idx)
+    out = pd.DataFrame({"ghi": ghi, "temp_c": temp, "ghi_clear": cs_step}, index=real_idx)
+    if "ws50_ms" in nasa:
+        out["ws50"] = np.interp(step_mid.asi8, t_mid.asi8, nasa["ws50_ms"].values)
+    return out
 
 
 def nasa_weather(index: pd.DatetimeIndex, lat: float, lon: float, seed: int,
-                 forced_cloudy_days=None) -> pd.DataFrame:
+                 forced_cloudy_days=None, path: str | Path = NASA_FILE) -> pd.DataFrame:
     """Real weather on the simulated index, in the schema of ``make_weather``.
+
+    With a file that has the 50 m wind speed (the full-year file), wind is real too; its day-ahead
+    forecast is the real series smoothed over 4 h plus the synthetic model's forecast error.
 
     ``forced_cloudy_days`` is ignored: the real week has whatever sky it had.
     """
@@ -98,12 +114,12 @@ def nasa_weather(index: pd.DatetimeIndex, lat: float, lon: float, seed: int,
     # one extra day before the window for the persistence forecast; for the first week of the
     # file there is no day before, so that week's first day is its own "yesterday"
     before = real_idx[0] - pd.Timedelta(days=1)
-    if before < load_nasa().index[0].floor("D"):
+    if before < load_nasa(path).index[0].floor("D"):
         before = real_idx[0]
         ext = real_idx[:spd].append(real_idx)
     else:
         ext = pd.date_range(before, periods=len(index) + spd, freq=f"{step_min}min")
-    w = _hourly_to_steps(ext, step_min, lat, lon)
+    w = _hourly_to_steps(ext, step_min, lat, lon, path)
     cz = cos_zenith(index, lat, lon)
     ghi_clear = clear_sky_ghi(cz)
     ghi = w["ghi"].values[spd:]
@@ -118,18 +134,24 @@ def nasa_weather(index: pd.DatetimeIndex, lat: float, lon: float, seed: int,
     temp_fc = w["temp_c"].values[:len(index)]               # same time yesterday
     regime = np.repeat(np.where(day_csi[1:n_days + 1] >= 0.75, 0, np.where(day_csi[1:n_days + 1] >= 0.5, 1, 2)), spd)
 
-    syn = make_weather(index, lat, lon, seed)                # wind only (no wind in the NASA file)
+    syn = make_weather(index, lat, lon, seed)                # wind only (the 63-day NASA file has none)
+    wind, wind_fc = syn["wind_cf"].values, syn["wind_cf_fc"].values
+    if "ws50" in w:
+        smooth = lambda x: pd.Series(x).rolling(16, center=True, min_periods=1).mean().values
+        err = wind_fc - smooth(wind)                         # the synthetic model's forecast error
+        wind = wind_cf_from_speed(w["ws50"].values[spd:])
+        wind_fc = np.clip(smooth(wind) + err, 0, 0.95)
     return pd.DataFrame({
         "cos_zenith": cz,
         "ghi_clear": ghi_clear,
         "csi": csi,
         "ghi": ghi,
         "temp_c": w["temp_c"].values[spd:],
-        "wind_cf": syn["wind_cf"].values,
+        "wind_cf": wind,
         "csi_fc": csi_fc,
         "ghi_fc": ghi_clear * csi_fc,
         "temp_fc": temp_fc,
-        "wind_cf_fc": syn["wind_cf_fc"].values,
+        "wind_cf_fc": wind_fc,
         "regime": regime,
     }, index=index)
 
@@ -148,7 +170,8 @@ def weather_for(sc, index: pd.DatetimeIndex, seed: int, forced_cloudy_days=None)
     """The scenario's weather source: synthetic (default) or nasa_power."""
     simc = sc.raw["simulation"]
     src = simc.get("weather_source", "synthetic")
-    fn = {"synthetic": make_weather, "nasa_power": nasa_weather}.get(src)
+    fn = {"synthetic": make_weather, "nasa_power": nasa_weather,
+          "nasa_power_year": partial(nasa_weather, path=NASA_YEAR_FILE)}.get(src)
     if fn is None:
         raise ValueError(f"unknown simulation.weather_source {src!r}")
     return fn(index, simc["latitude_deg"], simc["longitude_deg"], seed, forced_cloudy_days=forced_cloudy_days)

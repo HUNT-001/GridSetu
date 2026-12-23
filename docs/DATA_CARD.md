@@ -26,6 +26,12 @@ Outage hours are checked against published measured Tamil Nadu figures in `docs/
 
 ## Real data
 
+### Weather for the full-year study: NASA POWER, Coimbatore (REAL)
+
+`data/real/nasa_power_coimbatore_year.csv`: hourly sun, temperature and 50 m wind speed, 1 Nov 2024 to 10 Jan 2026, no
+missing hours, downloaded by `python -m gridsetu fetch-weather`. Wind power is DERIVED from the speed with a generic
+turbine curve. Used only by `python -m gridsetu full-year` ([FULL_YEAR.md](FULL_YEAR.md)).
+
 ### Weather: NASA POWER, Coimbatore (REAL)
 
 | | |

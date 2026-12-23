@@ -47,6 +47,8 @@ def feeder_signals(sc: Scenario, inp, da, rt) -> FeederSignals:
     if fq.get("pilot_in_sps_block", False):
         n_restore = max(1, int(round(fq["restoration_minutes"] / (sc.dt_h * 60))))
         for o in sc.raw.get("forced_outages", []):
+            if pd.Timestamp(o["start"]) < sc.index[0]:
+                continue                    # tripped in an earlier week: its frequency event is over
             s0 = sc.step_of(o["start"])
             if s0 < sc.n_steps:
                 sps[s0:s0 + n_restore] = True
@@ -55,12 +57,15 @@ def feeder_signals(sc: Scenario, inp, da, rt) -> FeederSignals:
 
 
 def run_week(sc: Scenario, label: str, cloudy_days: list[int] | None = None,
-             comm_cfg: dict | None = None, verbose: bool = True, log=None) -> WeekResult:
+             comm_cfg: dict | None = None, verbose: bool = True, log=None,
+             hh_scale: float | None = None, coordinated: bool = True) -> WeekResult:
+    """hh_scale: household scale from another week (full-year run: one feeder for every week); None
+    scales this week to the target peak. coordinated=False skips the city-coordination variant."""
     simc = sc.raw["simulation"]
     if log is None:
         log = print if verbose else (lambda *a, **k: None)
     wx = weather_for(sc, sc.index, sc.rng_seed, forced_cloudy_days=cloudy_days)
-    fl, hh_scale = feeder_loads(sc, wx, seed=sc.rng_seed + 5)
+    fl, hh_scale = feeder_loads(sc, wx, seed=sc.rng_seed + 5, hh_scale=hh_scale)
     log(f"[{label}] training quantile forecasters on {simc['history_weeks']} history weeks"
         f" ({simc.get('weather_source', 'synthetic')} weather)")
     hist = history_weeks(sc, hh_scale, simc["history_weeks"])
@@ -71,9 +76,11 @@ def run_week(sc: Scenario, label: str, cloudy_days: list[int] | None = None,
              "conformal_widening_kw": model.conformal}
 
     city, signals = {}, {}
-    for name, coordinated in (("baseline", False), ("coordinated", True)):
+    for name, coord in (("baseline", False), ("coordinated", True)):
+        if coord and not coordinated:
+            continue
         log(f"[{label}] clearing day-ahead market and real-time dispatch: {name} city")
-        inp = build_city_inputs(sc, wx, coordinated)
+        inp = build_city_inputs(sc, wx, coord)
         da, rt = run_city(sc, inp)
         city[name] = {"inputs": inp, "da": da, "rt": rt}
         signals[name] = feeder_signals(sc, inp, da, rt)
@@ -84,6 +91,8 @@ def run_week(sc: Scenario, label: str, cloudy_days: list[int] | None = None,
                                      ("gridsetu", "gridsetu", "baseline"),
                                      ("gridsetu_coordinated", "gridsetu", "coordinated"),
                                      ("battery_only", "battery_only", "baseline")):
+        if city_name not in signals:
+            continue
         log(f"[{label}] simulating pilot feeder: {variant}")
         feeders[variant] = simulate_feeder(sc, fl, fc, signals[city_name], mode, draws, comm_cfg,
                                            hist_last=hist[0])

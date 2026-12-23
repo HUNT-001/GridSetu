@@ -33,6 +33,21 @@ the software side and the run procedure.
 | 20:00–22:00 | 300–420 s | + L4 | 300 (+UPS idle) | One group per interval |
 | 22:30 | 450 s | | | Mock ADMS call-2: cut 200 W. Above the offer: GridSetu gives what it has, declines the rest |
 
+## Bring-up with only the ESP32 (no mains, no relays, no lamps)
+
+Tests Wi-Fi, the broker, signed commands, the watchdog and the override button before the panel exists.
+
+1. Keys, `secrets.h` and firmware upload: steps 2 and 3 of the run procedure below.
+2. Broker on the laptop: `mosquitto -c hardware/mosquitto_bench.conf -v`. Mosquitto 2.x without this file refuses the ESP32.
+3. `python -m gridsetu.bench.run --scenario failsafe --dashboard`, then `python -m gridsetu.bench.run --dashboard`.
+   Pressing B1 = touching GPIO 22 to GND.
+
+Without meters the power reads -1. The board LED blinks in the safe state and is steady while the controller is in charge.
+**These run folders carry the bench label but measured nothing: delete them, never analyse or export them.**
+
+The PZEM meters answer only while their mains terminals are live. Before the panel is wired, set their addresses one at a
+time with `firmware/pzem_address` (M1 = 0x01, M2 = 0x02, M3 = 0x03), at the lab with the supervisor present.
+
 ## Run procedure (lab day)
 
 1. **Laptop:** `pip install -e .` then install mosquitto (`sudo apt install mosquitto` or the Windows

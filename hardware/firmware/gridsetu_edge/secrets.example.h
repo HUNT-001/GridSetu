@@ -1,5 +1,5 @@
 // Copy to secrets.h (git-ignored) and fill in. Generate keys with:
-//   python -m hardware.bench.keys
+//   python -m gridsetu.bench.keys
 #pragma once
 #define WIFI_SSID "lab-network"
 #define WIFI_PASS "change-me"

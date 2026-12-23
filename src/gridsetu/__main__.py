@@ -19,6 +19,12 @@ def main(argv=None):
     r.add_argument("--config", default=None, help="scenario YAML (default config/city.yaml)")
     r.add_argument("--pf-every", type=int, default=2, help="run AC power flow every N steps")
     r.add_argument("--quiet", action="store_true")
+    fw = sub.add_parser("fetch-weather", help="download 14 months of real Coimbatore weather (NASA POWER, no login)")
+    fw.add_argument("--force", action="store_true", help="download again even if the file is there")
+    fy = sub.add_parser("full-year", help="52 weeks on real weather with random plant breakdowns (parallel, resumable)")
+    fy.add_argument("--out", default="outputs/full_year")
+    fy.add_argument("--workers", type=int, default=None, help="parallel processes (default: up to 16, two cores left free)")
+    fy.add_argument("--quick", action="store_true", help="smoke test: every 13th week, one seed, main case")
     ca = sub.add_parser("calibrate", help="check the Reliability Reserve's stated confidence against outcomes")
     ca.add_argument("--seeds", type=int, default=30)
     ca.add_argument("--out", default="outputs")
@@ -180,6 +186,14 @@ def main(argv=None):
     if args.cmd == "p2p":
         from .p2p import run_study as run_p2p
         print(json.dumps(run_p2p(args.out)["scenarios"], indent=1))
+        return
+    if args.cmd == "fetch-weather":
+        from .fullyear import fetch_weather
+        fetch_weather(force=args.force)
+        return
+    if args.cmd == "full-year":
+        from .fullyear import run_study
+        run_study(args.out, workers=args.workers, quick=args.quick)
         return
     if args.cmd == "real-data":
         from .realstudy import run_study

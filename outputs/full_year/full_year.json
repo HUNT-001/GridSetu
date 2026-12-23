@@ -1,0 +1,945 @@
+{
+  "about": {
+    "label": "SIMULATION on real 2025 weather (NASA POWER); load, prices and breakdown dates are synthetic",
+    "year": "52 weeks from 2026-01-05, weather of the same dates in 2025",
+    "feeder": "scaled once to a 340 kW evening peak in 14-20 Sep, then fixed for the year",
+    "breakdown_cases": {
+      "main": "CEA all-India 2010-11, 8.72 %",
+      "low": "CEA 2024 achievable level, 4 %",
+      "none": "no plant breakdowns: transformer overload only"
+    },
+    "breakdown_sources": [
+      "CEA, Performance Review of Thermal Power Stations 2010-11",
+      "CEA, report on increasing the PLF of pithead plants (2024)"
+    ],
+    "mean_breakdown_h": 74.1,
+    "quick": false
+  },
+  "cases": {
+    "main": {
+      "seeds": 5,
+      "weeks": 52,
+      "breakdowns": {
+        "mean": 22.6,
+        "min": 18.0,
+        "max": 32.0
+      },
+      "weeks_with_a_unit_out": {
+        "mean": 24.8,
+        "min": 18.0,
+        "max": 33.0
+      },
+      "weeks_with_rotation": {
+        "mean": 21.6,
+        "min": 17.0,
+        "max": 27.0
+      },
+      "evening_peak_kw": {
+        "mean": 378.106,
+        "min": 370.04,
+        "max": 385.943
+      },
+      "year": {
+        "baseline": {
+          "saidi_h": {
+            "mean": 489.5,
+            "min": 337.25,
+            "max": 570.75
+          },
+          "saifi": {
+            "mean": 701.8,
+            "min": 569.0,
+            "max": 880.0
+          },
+          "critical_outage_hours": {
+            "mean": 489.5,
+            "min": 337.25,
+            "max": 570.75
+          },
+          "total_unserved_kwh": {
+            "mean": 148922.499,
+            "min": 101326.192,
+            "max": 179783.673
+          },
+          "overload_trips": {
+            "mean": 283.6,
+            "min": 182.0,
+            "max": 410.0
+          },
+          "feeder_outage_hours": {
+            "mean": 489.5,
+            "min": 337.25,
+            "max": 570.75
+          },
+          "dark_home_hours": {
+            "mean": 533555.0,
+            "min": 367602.5,
+            "max": 622117.5
+          },
+          "lifeline_home_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_cost_inr": {
+            "mean": 9702913.945,
+            "min": 9539794.095,
+            "max": 9792568.378
+          }
+        },
+        "gridsetu": {
+          "saidi_h": {
+            "mean": 156.116,
+            "min": 90.586,
+            "max": 319.689
+          },
+          "saifi": {
+            "mean": 241.35,
+            "min": 207.881,
+            "max": 299.076
+          },
+          "critical_outage_hours": {
+            "mean": 32.1,
+            "min": 0.75,
+            "max": 144.5
+          },
+          "total_unserved_kwh": {
+            "mean": 55412.046,
+            "min": 34092.257,
+            "max": 92126.855
+          },
+          "overload_trips": {
+            "mean": 0.6,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "feeder_outage_hours": {
+            "mean": 155.05,
+            "min": 89.75,
+            "max": 318.75
+          },
+          "dark_home_hours": {
+            "mean": 170166.7,
+            "min": 98739.25,
+            "max": 348460.75
+          },
+          "lifeline_home_hours": {
+            "mean": 41029.45,
+            "min": 33163.0,
+            "max": 60906.25
+          },
+          "battery_discharge_kwh": {
+            "mean": 51572.299,
+            "min": 50405.236,
+            "max": 52267.547
+          },
+          "energy_cost_inr": {
+            "mean": 10108145.97,
+            "min": 9759571.101,
+            "max": 10347296.458
+          }
+        },
+        "gridsetu_targeted_plugs": {
+          "saidi_h": {
+            "mean": 158.333,
+            "min": 90.751,
+            "max": 319.868
+          },
+          "saifi": {
+            "mean": 243.443,
+            "min": 207.995,
+            "max": 300.2
+          },
+          "critical_outage_hours": {
+            "mean": 32.1,
+            "min": 0.75,
+            "max": 144.5
+          },
+          "total_unserved_kwh": {
+            "mean": 56570.816,
+            "min": 34680.613,
+            "max": 92637.855
+          },
+          "overload_trips": {
+            "mean": 2.6,
+            "min": 1.0,
+            "max": 8.0
+          },
+          "feeder_outage_hours": {
+            "mean": 157.05,
+            "min": 89.75,
+            "max": 318.75
+          },
+          "dark_home_hours": {
+            "mean": 172583.2,
+            "min": 98918.25,
+            "max": 348656.5
+          },
+          "lifeline_home_hours": {
+            "mean": 48481.15,
+            "min": 39921.75,
+            "max": 71105.5
+          },
+          "battery_discharge_kwh": {
+            "mean": 51597.852,
+            "min": 50405.236,
+            "max": 52370.774
+          },
+          "energy_cost_inr": {
+            "mean": 10103397.055,
+            "min": 9758727.541,
+            "max": 10330171.469
+          }
+        },
+        "battery_only": {
+          "saidi_h": {
+            "mean": 245.2,
+            "min": 147.25,
+            "max": 378.25
+          },
+          "saifi": {
+            "mean": 474.0,
+            "min": 391.0,
+            "max": 623.0
+          },
+          "critical_outage_hours": {
+            "mean": 18.4,
+            "min": 0.0,
+            "max": 91.0
+          },
+          "total_unserved_kwh": {
+            "mean": 66810.615,
+            "min": 39519.682,
+            "max": 95504.153
+          },
+          "overload_trips": {
+            "mean": 31.2,
+            "min": 6.0,
+            "max": 61.0
+          },
+          "feeder_outage_hours": {
+            "mean": 245.2,
+            "min": 147.25,
+            "max": 378.25
+          },
+          "dark_home_hours": {
+            "mean": 267268.0,
+            "min": 160502.5,
+            "max": 412292.5
+          },
+          "lifeline_home_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 23157.388,
+            "min": 18044.945,
+            "max": 28129.356
+          },
+          "energy_cost_inr": {
+            "mean": 10244377.422,
+            "min": 9963606.598,
+            "max": 10397721.334
+          }
+        }
+      },
+      "by_month": {
+        "baseline": {
+          "1": 4.912,
+          "2": 8.075,
+          "3": 10.575,
+          "4": 14.75,
+          "5": 13.425,
+          "6": 9.438,
+          "7": 8.44,
+          "8": 7.6,
+          "9": 8.35,
+          "10": 6.66,
+          "11": 5.912,
+          "12": 13.42
+        },
+        "gridsetu": {
+          "1": 1.703,
+          "2": 2.624,
+          "3": 1.591,
+          "4": 3.486,
+          "5": 4.316,
+          "6": 1.895,
+          "7": 1.945,
+          "8": 2.335,
+          "9": 1.855,
+          "10": 1.683,
+          "11": 1.11,
+          "12": 10.166
+        },
+        "gridsetu_targeted_plugs": {
+          "1": 1.706,
+          "2": 2.628,
+          "3": 1.794,
+          "4": 3.532,
+          "5": 4.572,
+          "6": 1.9,
+          "7": 1.949,
+          "8": 2.34,
+          "9": 1.859,
+          "10": 1.686,
+          "11": 1.112,
+          "12": 10.171
+        },
+        "battery_only": {
+          "1": 2.587,
+          "2": 4.287,
+          "3": 4.037,
+          "4": 7.56,
+          "5": 7.088,
+          "6": 3.663,
+          "7": 3.38,
+          "8": 3.4,
+          "9": 3.087,
+          "10": 2.65,
+          "11": 1.812,
+          "12": 11.48
+        }
+      },
+      "evening_temp_by_month": {
+        "1": 21.7,
+        "2": 24.1,
+        "3": 27.0,
+        "4": 27.0,
+        "5": 25.5,
+        "6": 24.1,
+        "7": 23.4,
+        "8": 23.3,
+        "9": 23.8,
+        "10": 23.7,
+        "11": 23.1,
+        "12": 21.4
+      }
+    },
+    "low": {
+      "seeds": 3,
+      "weeks": 52,
+      "breakdowns": {
+        "mean": 15.333,
+        "min": 12.0,
+        "max": 19.0
+      },
+      "weeks_with_a_unit_out": {
+        "mean": 17.333,
+        "min": 12.0,
+        "max": 22.0
+      },
+      "weeks_with_rotation": {
+        "mean": 16.667,
+        "min": 11.0,
+        "max": 22.0
+      },
+      "evening_peak_kw": {
+        "mean": 382.332,
+        "min": 379.203,
+        "max": 385.943
+      },
+      "year": {
+        "baseline": {
+          "saidi_h": {
+            "mean": 465.833,
+            "min": 355.0,
+            "max": 552.75
+          },
+          "saifi": {
+            "mean": 626.667,
+            "min": 453.0,
+            "max": 746.0
+          },
+          "critical_outage_hours": {
+            "mean": 465.833,
+            "min": 355.0,
+            "max": 552.75
+          },
+          "total_unserved_kwh": {
+            "mean": 146559.642,
+            "min": 110189.484,
+            "max": 174756.032
+          },
+          "overload_trips": {
+            "mean": 362.667,
+            "min": 297.0,
+            "max": 418.0
+          },
+          "feeder_outage_hours": {
+            "mean": 465.833,
+            "min": 355.0,
+            "max": 552.75
+          },
+          "dark_home_hours": {
+            "mean": 507758.333,
+            "min": 386950.0,
+            "max": 602497.5
+          },
+          "lifeline_home_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_cost_inr": {
+            "mean": 9865487.956,
+            "min": 9730014.685,
+            "max": 9995053.39
+          }
+        },
+        "gridsetu": {
+          "saidi_h": {
+            "mean": 75.767,
+            "min": 41.119,
+            "max": 100.885
+          },
+          "saifi": {
+            "mean": 162.429,
+            "min": 96.37,
+            "max": 204.855
+          },
+          "critical_outage_hours": {
+            "mean": 3.333,
+            "min": 0.5,
+            "max": 5.75
+          },
+          "total_unserved_kwh": {
+            "mean": 30737.664,
+            "min": 16837.474,
+            "max": 40204.188
+          },
+          "overload_trips": {
+            "mean": 0.333,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "feeder_outage_hours": {
+            "mean": 75.083,
+            "min": 40.75,
+            "max": 100.0
+          },
+          "dark_home_hours": {
+            "mean": 82585.583,
+            "min": 44819.75,
+            "max": 109965.0
+          },
+          "lifeline_home_hours": {
+            "mean": 25358.083,
+            "min": 12433.75,
+            "max": 33134.5
+          },
+          "battery_discharge_kwh": {
+            "mean": 51677.488,
+            "min": 51082.23,
+            "max": 52005.246
+          },
+          "energy_cost_inr": {
+            "mean": 10427439.924,
+            "min": 10393468.867,
+            "max": 10454521.254
+          }
+        },
+        "gridsetu_targeted_plugs": {
+          "saidi_h": {
+            "mean": 78.247,
+            "min": 42.2,
+            "max": 105.076
+          },
+          "saifi": {
+            "mean": 164.739,
+            "min": 97.367,
+            "max": 208.79
+          },
+          "critical_outage_hours": {
+            "mean": 3.333,
+            "min": 0.5,
+            "max": 5.75
+          },
+          "total_unserved_kwh": {
+            "mean": 31676.21,
+            "min": 17228.472,
+            "max": 41708.431
+          },
+          "overload_trips": {
+            "mean": 2.667,
+            "min": 2.0,
+            "max": 4.0
+          },
+          "feeder_outage_hours": {
+            "mean": 77.417,
+            "min": 41.75,
+            "max": 104.0
+          },
+          "dark_home_hours": {
+            "mean": 85289.667,
+            "min": 45998.0,
+            "max": 114532.75
+          },
+          "lifeline_home_hours": {
+            "mean": 30122.333,
+            "min": 14971.25,
+            "max": 39192.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 51706.802,
+            "min": 51092.895,
+            "max": 52055.971
+          },
+          "energy_cost_inr": {
+            "mean": 10421970.718,
+            "min": 10383272.667,
+            "max": 10452441.279
+          }
+        },
+        "battery_only": {
+          "saidi_h": {
+            "mean": 166.75,
+            "min": 91.0,
+            "max": 215.5
+          },
+          "saifi": {
+            "mean": 340.333,
+            "min": 194.0,
+            "max": 429.0
+          },
+          "critical_outage_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "total_unserved_kwh": {
+            "mean": 47300.039,
+            "min": 25191.322,
+            "max": 61308.977
+          },
+          "overload_trips": {
+            "mean": 57.0,
+            "min": 30.0,
+            "max": 72.0
+          },
+          "feeder_outage_hours": {
+            "mean": 166.75,
+            "min": 91.0,
+            "max": 215.5
+          },
+          "dark_home_hours": {
+            "mean": 181757.5,
+            "min": 99190.0,
+            "max": 234895.0
+          },
+          "lifeline_home_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 26115.5,
+            "min": 22985.682,
+            "max": 27984.1
+          },
+          "energy_cost_inr": {
+            "mean": 10495622.2,
+            "min": 10422728.328,
+            "max": 10592012.674
+          }
+        }
+      },
+      "by_month": {
+        "baseline": {
+          "1": 4.792,
+          "2": 5.688,
+          "3": 12.667,
+          "4": 14.217,
+          "5": 12.25,
+          "6": 8.958,
+          "7": 8.9,
+          "8": 8.333,
+          "9": 9.771,
+          "10": 9.517,
+          "11": 6.75,
+          "12": 5.167
+        },
+        "gridsetu": {
+          "1": 1.241,
+          "2": 0.189,
+          "3": 2.058,
+          "4": 1.059,
+          "5": 1.093,
+          "6": 0.296,
+          "7": 1.043,
+          "8": 1.43,
+          "9": 2.334,
+          "10": 3.063,
+          "11": 1.281,
+          "12": 2.051
+        },
+        "gridsetu_targeted_plugs": {
+          "1": 1.243,
+          "2": 0.189,
+          "3": 2.478,
+          "4": 1.127,
+          "5": 1.179,
+          "6": 0.296,
+          "7": 1.045,
+          "8": 1.434,
+          "9": 2.339,
+          "10": 3.07,
+          "11": 1.283,
+          "12": 2.054
+        },
+        "battery_only": {
+          "1": 1.833,
+          "2": 0.604,
+          "3": 5.521,
+          "4": 6.083,
+          "5": 4.354,
+          "6": 1.354,
+          "7": 2.333,
+          "8": 2.417,
+          "9": 3.646,
+          "10": 4.867,
+          "11": 1.812,
+          "12": 2.833
+        }
+      },
+      "evening_temp_by_month": {
+        "1": 21.7,
+        "2": 24.1,
+        "3": 27.0,
+        "4": 27.0,
+        "5": 25.5,
+        "6": 24.1,
+        "7": 23.4,
+        "8": 23.3,
+        "9": 23.8,
+        "10": 23.7,
+        "11": 23.1,
+        "12": 21.4
+      }
+    },
+    "none": {
+      "seeds": 3,
+      "weeks": 52,
+      "breakdowns": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "weeks_with_a_unit_out": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "weeks_with_rotation": {
+        "mean": 0.667,
+        "min": 0.0,
+        "max": 2.0
+      },
+      "evening_peak_kw": {
+        "mean": 382.332,
+        "min": 379.203,
+        "max": 385.943
+      },
+      "year": {
+        "baseline": {
+          "saidi_h": {
+            "mean": 379.667,
+            "min": 307.0,
+            "max": 440.0
+          },
+          "saifi": {
+            "mean": 379.667,
+            "min": 307.0,
+            "max": 440.0
+          },
+          "critical_outage_hours": {
+            "mean": 379.667,
+            "min": 307.0,
+            "max": 440.0
+          },
+          "total_unserved_kwh": {
+            "mean": 121152.966,
+            "min": 96316.639,
+            "max": 141341.559
+          },
+          "overload_trips": {
+            "mean": 379.667,
+            "min": 307.0,
+            "max": 440.0
+          },
+          "feeder_outage_hours": {
+            "mean": 379.667,
+            "min": 307.0,
+            "max": 440.0
+          },
+          "dark_home_hours": {
+            "mean": 413836.667,
+            "min": 334630.0,
+            "max": 479600.0
+          },
+          "lifeline_home_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "energy_cost_inr": {
+            "mean": 10078675.148,
+            "min": 10012112.441,
+            "max": 10115426.353
+          }
+        },
+        "gridsetu": {
+          "saidi_h": {
+            "mean": 0.334,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "saifi": {
+            "mean": 0.335,
+            "min": 0.0,
+            "max": 1.002
+          },
+          "critical_outage_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "total_unserved_kwh": {
+            "mean": 2277.603,
+            "min": 1735.041,
+            "max": 2552.932
+          },
+          "overload_trips": {
+            "mean": 0.333,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "feeder_outage_hours": {
+            "mean": 0.333,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "dark_home_hours": {
+            "mean": 363.75,
+            "min": 0.0,
+            "max": 1090.5
+          },
+          "lifeline_home_hours": {
+            "mean": 122.75,
+            "min": 0.0,
+            "max": 295.5
+          },
+          "battery_discharge_kwh": {
+            "mean": 51235.029,
+            "min": 50962.676,
+            "max": 51405.645
+          },
+          "energy_cost_inr": {
+            "mean": 10706682.676,
+            "min": 10603544.571,
+            "max": 10760300.95
+          }
+        },
+        "gridsetu_targeted_plugs": {
+          "saidi_h": {
+            "mean": 2.668,
+            "min": 2.0,
+            "max": 4.002
+          },
+          "saifi": {
+            "mean": 2.67,
+            "min": 2.0,
+            "max": 4.006
+          },
+          "critical_outage_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "total_unserved_kwh": {
+            "mean": 2831.268,
+            "min": 1950.223,
+            "max": 3567.171
+          },
+          "overload_trips": {
+            "mean": 2.667,
+            "min": 2.0,
+            "max": 4.0
+          },
+          "feeder_outage_hours": {
+            "mean": 2.667,
+            "min": 2.0,
+            "max": 4.0
+          },
+          "dark_home_hours": {
+            "mean": 2907.583,
+            "min": 2180.0,
+            "max": 4362.0
+          },
+          "lifeline_home_hours": {
+            "mean": 162.5,
+            "min": 0.0,
+            "max": 404.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 51264.343,
+            "min": 50973.341,
+            "max": 51456.37
+          },
+          "energy_cost_inr": {
+            "mean": 10701329.8,
+            "min": 10601410.139,
+            "max": 10752187.038
+          }
+        },
+        "battery_only": {
+          "saidi_h": {
+            "mean": 59.167,
+            "min": 32.0,
+            "max": 74.5
+          },
+          "saifi": {
+            "mean": 59.667,
+            "min": 32.0,
+            "max": 76.0
+          },
+          "critical_outage_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "total_unserved_kwh": {
+            "mean": 17489.994,
+            "min": 9233.545,
+            "max": 22077.283
+          },
+          "overload_trips": {
+            "mean": 59.0,
+            "min": 32.0,
+            "max": 74.0
+          },
+          "feeder_outage_hours": {
+            "mean": 59.167,
+            "min": 32.0,
+            "max": 74.5
+          },
+          "dark_home_hours": {
+            "mean": 64491.667,
+            "min": 34880.0,
+            "max": 81205.0
+          },
+          "lifeline_home_hours": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "battery_discharge_kwh": {
+            "mean": 25302.538,
+            "min": 22453.656,
+            "max": 26919.026
+          },
+          "energy_cost_inr": {
+            "mean": 10758646.306,
+            "min": 10730666.605,
+            "max": 10775525.487
+          }
+        }
+      },
+      "by_month": {
+        "baseline": {
+          "1": 3.5,
+          "2": 5.417,
+          "3": 10.917,
+          "4": 12.867,
+          "5": 11.333,
+          "6": 8.5,
+          "7": 7.733,
+          "8": 6.5,
+          "9": 7.0,
+          "10": 5.8,
+          "11": 5.167,
+          "12": 2.867
+        },
+        "gridsetu": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.083,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0
+        },
+        "gridsetu_targeted_plugs": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.417,
+          "4": 0.067,
+          "5": 0.167,
+          "6": 0.0,
+          "7": 0.0,
+          "8": 0.0,
+          "9": 0.0,
+          "10": 0.0,
+          "11": 0.0,
+          "12": 0.0
+        },
+        "battery_only": {
+          "1": 0.0,
+          "2": 0.333,
+          "3": 2.917,
+          "4": 4.7,
+          "5": 3.0,
+          "6": 0.75,
+          "7": 0.933,
+          "8": 0.083,
+          "9": 0.25,
+          "10": 0.267,
+          "11": 0.083,
+          "12": 0.0
+        }
+      },
+      "evening_temp_by_month": {
+        "1": 21.7,
+        "2": 24.1,
+        "3": 27.0,
+        "4": 27.0,
+        "5": 25.5,
+        "6": 24.1,
+        "7": 23.4,
+        "8": 23.3,
+        "9": 23.8,
+        "10": 23.7,
+        "11": 23.1,
+        "12": 21.4
+      }
+    }
+  },
+  "economics": {
+    "annual_cost_inr": 686500,
+    "extra_energy_cost_inr": 400483,
+    "home_outage_hours_avoided": 360972,
+    "cost_per_avoided_home_outage_hour_inr": 3.01,
+    "price_curve": "the scenario's synthetic exchange price, not the IEX week"
+  }
+}

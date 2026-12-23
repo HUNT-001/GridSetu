@@ -2,6 +2,8 @@
 regression (q10 / q50 / q90), trained on synthetic history weeks."""
 from __future__ import annotations
 
+import os
+
 from dataclasses import dataclass
 
 import lightgbm as lgb
@@ -60,6 +62,10 @@ class QuantileForecast:
         }
 
 
+# LightGBM takes every core unless told otherwise; parallel studies (fullyear.py) set this to 1 per process
+N_JOBS = int(os.environ["GRIDSETU_LGBM_THREADS"]) if os.environ.get("GRIDSETU_LGBM_THREADS") else None
+
+
 class FeederForecaster:
     """Two quantile models: feeder net load (after rooftop PV) and community PV."""
 
@@ -75,7 +81,7 @@ class FeederForecaster:
             m = lgb.LGBMRegressor(objective="quantile", alpha=q, n_estimators=300,
                                   learning_rate=0.05, num_leaves=31, min_child_samples=20,
                                   subsample=0.8, subsample_freq=1, colsample_bytree=0.9,
-                                  random_state=self.seed, verbose=-1)
+                                  random_state=self.seed, verbose=-1, n_jobs=N_JOBS)
             m.fit(X, y)
             self.models[name][q] = m
 
