@@ -499,15 +499,17 @@ MODS = [
    "Plug G1 into any lab socket: relays R1–R6 click on. Unplug G1: they click off. Unplug the USB: they click off.",
    "If a relay stays on with its LED dark, or never releases: tell us, the board may need VCC from 3V3 instead."]),
  ("2", "Override buttons", "Day 2 · low voltage",
-  ["Normally-open push buttons. With a meter, find the two terminals that read 0 Ω only while pressed.",
+  ["Build the X5 perfboard first (drawing below the table): C18 lands on it, and the buttons only reach ESP32 GND through X5 once C19 is fitted in module 3.",
+   "Normally-open push buttons. With a meter, find the two terminals that read 0 Ω only while pressed.",
    "Wire C16 and C17 share terminal 2 of B2 and B3 (two wires under one screw or one solder joint)."],
-  ["USB on: D22, D21, D4 read 3.3 V to GND. Pressing each button pulls its pin to 0 V.",
-   "Serial monitor shows a button event when each button is pressed (after module 3, the event also reaches the laptop)."]),
+  ["USB off. Meter on Ω: D22 pin to X5 GND terminal reads 0 Ω only while B1 is pressed, open when released. Same for D21 with B2 and D4 with B3.",
+   "USB on: D22, D21, D4 read 3.3 V to ESP32 GND (internal pull-ups). The press-to-0 V test comes after module 3, when C19 joins X5 to ESP32 GND."]),
  ("3", "Meter bus X5 (three PZEMs on one serial port)", "Day 2 · low voltage",
-  ["Build the X5 perfboard first (drawing below the table): four traces, three diodes, one resistor.",
+  ["The X5 perfboard is already built (module 2).",
    "Before this module, set the PZEM addresses one meter at a time: M1 = 0x01, M2 = 0x02, M3 = 0x03 (library example 'PZEMChangeAddress'). A PZEM only answers with 230 V on its mains screws: do it on the lab's protected test lead with the supervisor.",
    "Label each module M1, M2, M3 with tape."],
   ["USB on: X5 RX trace reads 3.3 V to GND (pull-up working).",
+   "USB on: pressing B1, B2, B3 pulls D22, D21, D4 to 0 V, and the serial monitor shows a button event for each.",
    "Each diode before fitting: diode test 0.2–0.4 V one way, open the other way.",
    "The meters stay silent until they have mains (module 5 onwards). That is normal."]),
  ("4", "Supply and protection", "Day 3 · mains wiring: supply plug OUT of the wall from here to the dead checks",
@@ -639,7 +641,7 @@ pages.append(page("""
 """))
 for mid, title, when, before, test in MODS:
     extra = ""
-    if mid == "3":
+    if mid == "2":
         extra = f"<h3>Build the X5 perfboard</h3>{X5FIG.svg()}"
     pages.append(page(f"""
 <span class="tag {'lv' if mid in '123' else 'mains'}">Module {mid} · {E(when)}</span>
