@@ -9,6 +9,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import manual as M  # noqa: E402  (runs validation; exits 1 on any error)
 import site_extra as X  # noqa: E402
+import subprocess
+for script in ("verify_electrical.py", "verify_mutations.py"):   # passes 2-3 and the fault injection must pass
+    if subprocess.run([sys.executable, str(HERE / script)], capture_output=True).returncode:
+        sys.exit(f"{script} failed: fix the wiring before making the page")
+VE = json.loads((HERE / "verify_electrical.json").read_text())
+VM = json.loads((HERE / "verify_mutations.json").read_text())
 
 E = html.escape
 WK, MODS, F, X5FIG, COL, WIRE_TXT = M.WK, M.MODS, M.F, M.X5FIG, M.COL, M.WIRE_TXT
@@ -28,7 +34,8 @@ FIX = {
  "3": [("RX trace does not read 3.3 V", "RP (4.7 kΩ) is missing or on the wrong trace, or C20 (3V3) is not landed. RX trace to 3V3 trace must read 4.7 kΩ with USB off."),
        ("Later: one meter never answers", "Its diode is backwards (band must face the PZEM TX), its TX and RX are swapped, or its address was not set. Two meters with the same address both look broken."),
        ("Later: no meter answers", "C21 and C22 swapped at the ESP32 (RX2 = GPIO 16, TX2 = GPIO 17), or the meters have no mains on their screws yet.")],
- "4": [("Open where it should read under 1 Ω", "F1 or Q1 is off, the E-stop is pressed, or a ferrule is clamped on insulation. Tug each wire; re-strip to 8 mm."),
+ "4": [("Later: relays stay off after you release the E-stop", "That is correct: the supply-loss interlock latched them off. Start a run or the calibration to re-arm. Same after F1 or Q1 trips."),
+       ("Open where it should read under 1 Ω", "F1 or Q1 is off, the E-stop is pressed, or a ferrule is clamped on insulation. Tug each wire; re-strip to 8 mm."),
        ("Later: Q1 trips the moment you switch on", "An N wire touches PE, or an N from the UPS side (X4) is joined to the feeder side. Re-do dead check 4.")],
  "5": [("X2 L reads under 1 Ω to X0 L with relays off", "W12/W13 landed on NC instead of NO. On this relay board NO is the screw that reads open to COM with the coil off."),
        ("Check B6 result does not match the drawing", "Stop. Mark the change on the page and show the supervisor before fitting W14–W18.")],
@@ -68,11 +75,13 @@ DEAD = [("Plug L–PE and N–PE (insulation tester at 500 V if the lab has one,
         ("Short R1 and R2 COM–NO with test leads, fit the lamps, plug L–N", "a few ohms to a few tens of ohms (cold filaments); rises as each lamp is removed"),
         ("Remove test leads. X4 L and X4 N to anything on X2 or X0", "open"),
         ("ESP32 GND to plug L, N and PE", "open"),
+        ("Lamp holders and E-stop box are plastic. Any metal part (shelf, rail, box) to plug earth pin", "under 1 Ω (earth it to spare screw PE.8 if not)"),
         ("Walk every wire of modules 1–9 with the supervisor", "all ticked twice")]
 
-POWER = ["Lamps OUT. Plug in. F1 on, Q1 on. Press the RCCB test button: Q1 must trip. Reset it.",
+POWER = ["Socket tester in the lab socket you will use: it must show correct wiring. If L and N are swapped there, the E-stop would break neutral instead of live: use another socket and tell the supervisor.",
+         "Lamps OUT. Plug in. F1 on, Q1 on. Press the RCCB test button: Q1 must trip. Reset it.",
          "Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (UPS off).",
-         "Press the E-stop: every relay drops and the feeder goes dead. Release; the ESP32 brings the relays back.",
+         "Press the E-stop: every relay drops and the feeder goes dead. Release it: the relays must STAY OFF (ESP32 LED steady off, laptop log shows supply_lost). Only starting a run or the calibration re-arms them. If they come back on by themselves, stop: the firmware is not the current version.",
          "Plug the UPS into S1, switch it on. M2 now reads its output voltage.",
          "Fit the lamps one at a time. Run python -m gridsetu.bench.calibrate: every lamp lights only with its own relay, and M1 rises by about its wattage.",
          "Scope (isolated probe) on X2 L–N and on L8: clean 50 Hz.",
@@ -190,7 +199,8 @@ o("""<style>
 <div class="rule"><b>3 · Never skip a test</b>Each module's test takes two minutes. A missed fault costs an hour after power-on.</div>
 <div class="rule"><b>4 · Names, not positions</b>Land each wire on the pin or screw name printed in the table. Every number is on a ferrule marker at both ends.</div>
 </div>
-<div class="warn"><b>Mains.</b> Supervisor present for any 230 V work. Plug out of the wall while wiring. The UPS output stays live when the panel is off: switch the UPS off before touching X4, M2 or L8.</div>
+<div class="warn"><b>Mains.</b> Supervisor present for any 230 V work. Plug out of the wall while wiring. The UPS output stays live when the panel is off: switch the UPS off before touching X4, M2 or L8. <a href="#safety">Isolation steps</a>.</div>
+""" + X.stats_html(M.summary, VE, VM) + """
 </div>
 <div class="day"><h3 style="margin-top:0">The day, 09:00 to 21:00</h3><div class="hrs">""" + "".join(f"<span>{9+i}</span>" for i in range(12)) + "</div>")
 for who in ["A", "B", "C", "All"]:
@@ -205,12 +215,13 @@ o(f"""<p class="note" style="margin-bottom:0">Person A: modules 1–3 ({COUNT['1
 </div></div></header>""")
 
 # nav
-navs = [("tiers", "Tier 1 / 2"), ("prep", "Prep"), ("parts", "Parts"), ("layout", "Layout"), ("know", "Know parts"), ("wire", "Good wire"), ("meter", "Meter"), ("pins", "ESP32 pins"), ("b6", "Check B6")] + [(f"m{m[0]}", f"Module {m[0]}") for m in MODS] + \
-       [("dead", "Dead checks"), ("power", "Power-on"), ("fw", "Firmware"), ("runs", "Runs"), ("film", "Film"), ("words", "Words")]
+navs = [("tiers", "Tier 1 / 2"), ("safety", "Safety"), ("prep", "Prep"), ("parts", "Parts"), ("layout", "Layout"), ("know", "Know parts"), ("wire", "Good wire"), ("meter", "Meter"), ("pins", "ESP32 pins"), ("b6", "Check B6"), ("sheet", "Whole bench")] + [(f"m{m[0]}", f"Module {m[0]}") for m in MODS] + \
+       [("dead", "Dead checks"), ("power", "Power-on"), ("fw", "Firmware"), ("runs", "Runs"), ("film", "Film"), ("words", "Words"), ("valid", "Validation")]
 o('<style>.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:14px;padding:10px max(5vw,16px);overflow-x:auto;font-size:14px;font-weight:500;white-space:nowrap;align-items:center}.nav a{color:var(--ink);text-decoration:none;flex:none}.nav .pc{margin-left:auto;color:var(--ok);font-weight:700;flex:none}</style>')
 o('<nav class="nav">' + "".join(f'<a href="#{i}">{E(t)}</a>' for i, t in navs) + '<span class="pc" id="navp"></span></nav>')
 
 o(X.tiers_html(cb, copybox))
+o(X.safety_html(cb))
 # prep
 o('<section class="band alt" id="prep"><div class="wrap"><h2>The day before: get these done</h2><p>Each of these takes long or needs someone else. Done the day before, they cannot hold up the build.</p><ul class="cl">')
 o("".join(f'<li>{cb(f"pre-{i}", t)}<span>{E(t)}</span></li>' for i, t in enumerate(PREP)))
@@ -237,6 +248,7 @@ o("".join(f'<tr><td><b>{"GND (right row)" if p=="GND2" else ("GND (left row)" if
           for p, i in sorted(M.pin_use.items(), key=lambda kv: kv[1])))
 o('</tbody></table></div></div></section>')
 
+o(X.sheet_html((HERE / "wiring_sheet.svg").read_text().split("?>", 1)[-1]))
 # B6
 o("""<section class="band" id="b6"><div class="wrap"><h2>Check B6: find each PZEM's shunt with the meter</h2>
 <p>The 10 A PZEM's four mains screws are not in the same order on every batch. Do this on all three meters, unpowered, before modules 5, 7 and 8.</p>
@@ -281,6 +293,8 @@ for idx, (mid, title, when, before, test) in enumerate(MODS):
     def web(b):
         return (b.replace(" (drawing below the table)", " (drawing above)").replace(" (page 4)", " (section above)")
                  .replace("on this manual", "on the printed manual"))
+    if not lv:
+        o(f'<div class="warn" style="margin-top:0"><ul class="cl" style="margin:0"><li style="border:0">{cb(f"iso-{mid}", "isolation done")}<span><b>Isolation done</b>: panel plug out, UPS off and P2 out, tested dead with the two-pole tester. <a href="#safety">The four steps</a>.</span></li></ul></div>')
     o('<h3 style="margin-top:0">Before you start</h3><ul>' + "".join(f"<li>{E(web(b))}</li>" for b in before) + "</ul>")
     TEST = ('<div class="tst"><b>Test before the next module</b><ul class="cl">' +
       "".join(f'<li>{cb(f"t-{mid}-{i}", t)}<span>{E(t)}</span></li>' for i, t in enumerate(test)) + '</ul></div>' +
@@ -333,15 +347,7 @@ o("".join(f'<li>{cb(f"film-{i}", t)}<span><b>Clip {i+1}.</b> {E(t)}</span></li>'
 o('</ul></div></section>')
 
 o(X.gloss_html())
-# validation
-s = M.summary
-o(f"""<section class="band alt"><div class="wrap"><h2>Checked by computer before this page was made</h2>
-<ul><li>All {s['wires_total']} wires are drawn exactly once, each in its own module, with the same number as in its table and in build_manual.pdf.</li>
-<li>Together with the parts' internal links, the {s['wires_total']} wires rebuild exactly the {s['nets_total']} intended connections, and nothing else. No connection joins L to N; the UPS output shares no connection with the feeder side.</li>
-<li>Relay inputs IN1–IN8 on GPIO 18, 19, 23, 32, 33, 25, 26, 27; buttons on GPIO 22, 21, 4; meters 0x01, 0x02, 0x03 on RX2 = GPIO 16, TX2 = GPIO 17, as in gridsetu_edge.ino.</li></ul>
-<p><b>Still for you in the lab:</b> parts match the list, check B6 on each meter, every screw tight and tug-tested, the dead checks with the supervisor.</p>
-<p><button id="reset">Clear all my ticks</button> <span id="rs" class="note"></span></p></div></section>""")
-
+o(X.validation_html(M.summary, VE, VM))
 # script
 o("""<script>{
 const K='gridsetu-build-day-v1';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
@@ -350,6 +356,7 @@ const mark=b=>{const r=b.closest('tr,li');if(!r)return;const all=[...r.querySele
 const prog=()=>{const n=boxes.filter(b=>b.checked).length,t=boxes.length,p=Math.round(n/t*100);document.getElementById('prog').textContent=n+' of '+t+' ticks done';document.getElementById('pbar').style.width=p+'%';document.getElementById('navp').textContent=p+'%'};
 boxes.forEach(b=>{if(st[b.id])b.checked=true;mark(b);b.addEventListener('change',()=>{st[b.id]=b.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}mark(b);prog()})});prog();
 document.getElementById('reset').addEventListener('click',()=>{const m=document.getElementById('rs');if(m.dataset.ok!=='1'){m.dataset.ok='1';m.textContent='Click again to clear every tick.';return}st={};try{localStorage.removeItem(K)}catch(e){}boxes.forEach(b=>{b.checked=false;mark(b)});prog();m.dataset.ok='';m.textContent='Cleared.'});
+document.querySelectorAll('.zbar button').forEach(b=>b.addEventListener('click',()=>{const z=+b.dataset.z;document.getElementById('zin').style.width=(z*100)+'%'}));
 document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.c).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)}));
 }</script>
 </body></html>""")

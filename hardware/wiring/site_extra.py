@@ -8,7 +8,7 @@ E = html.escape
 
 def svg(w, h, body, label):
     return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{E(label)}" '
-            f'style="font-family:Inter,Arial,sans-serif">{body}</svg>')
+            f'style="font-family:Inter,Arial,sans-serif;max-width:{int(w*1.25)}px;margin:0 auto">{body}</svg>')
 
 
 def t(x, y, s, size=12, bold=False, anchor="start", col="#1b1f23"):
@@ -54,7 +54,7 @@ def tiers_html(cb, copybox):
         '<h3 id="tier1done">Tier 1 is done when</h3><ul class="cl">'
         + "".join(f'<li>{cb(f"tier1-{i}", s)}<span>{E(s)}</span></li>' for i, s in enumerate(TIER1)) + '</ul>'
         + copybox(TIER1_CMDS, "c-tier1") +
-        '<p class="note">Label Tier 1 clips <b>REAL ESP32 AND RELAYS, NO MAINS LOAD</b>. They prove the control and security path, not power numbers.</p>'
+        '<p class="note">The supply-loss interlock only arms once M1 has answered, so with no mains connected the relays still switch normally for these tests.</p><p class="note">Label Tier 1 clips <b>REAL ESP32 AND RELAYS, NO MAINS LOAD</b>. They prove the control and security path, not power numbers.</p>'
         '</div></section>')
 
 
@@ -312,3 +312,104 @@ CSS = """.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.steps .st{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px}
 .gl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:8px 18px}.gl dt{font-weight:700}.gl dd{margin:0}@media(max-width:600px){.gl{grid-template-columns:minmax(0,1fr)}.gl dd{margin-bottom:8px}}
 .mat{font-size:14px;margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:6px}.mat span{border:1px solid var(--line);border-radius:12px;padding:2px 9px;background:var(--card)}"""
+
+
+# ---------------- safety ----------------
+ISOLATE = [
+ "Pull the panel supply plug (CORD) out of the lab socket. Keep it in sight.",
+ "Switch the UPS OFF and pull P2 out of the UPS outlet. The UPS side (X4, M2, L8) is a SECOND SUPPLY: the E-stop, F1 and Q1 do not switch it off.",
+ "Prove it dead: two-pole voltage tester (or meter on AC V) on X0 L–N, X2 L–N and X4 L–N. Test the tester on a known live socket first.",
+ "Only now touch a screw. Never trust relays, the E-stop or the ESP32 to make anything safe to touch.",
+]
+RULES = [
+ ("Supervisor present", "For every step with 230 V connected: dead checks, power-on, runs."),
+ ("One hand", "When measuring live, keep one hand away from the bench. Probes in the CAT III sockets."),
+ ("Cover on", "Acrylic cover over the relay screws, DIN rails, meters and red box before power-on."),
+ ("Relays are not isolation", "R1 and R2 are two separate relays: one welded contact keeps a pole live. The 6 A MCB is the real overcurrent protection; the 300 W trip is a demonstration."),
+ ("Safe state is not touch-safe", "The ESP32's safe state keeps homes supplied (R1–R6 on). It is safe for the grid story, not for hands."),
+ ("Hot lamps", "Incandescent lamps reach over 150 °C. Nothing flammable near them; let them cool before changing."),
+ ("Never unattended", "Plug out the panel and switch the UPS off whenever nobody is at the bench."),
+]
+
+
+def safety_html(cb):
+    return ('<section class="band danger" id="safety"><div class="wrap"><h2>Before you touch any mains screw</h2>'
+            '<div class="two"><div><h3 style="margin-top:0">Isolation, every time (four steps)</h3><ol class="iso">'
+            + "".join(f"<li>{E(s)}</li>" for s in ISOLATE) + '</ol>'
+            '<p class="note" style="color:inherit">Every mains module below starts with a tick for this. Do not skip it because "the plug was out a minute ago".</p></div>'
+            '<div><h3 style="margin-top:0">What the E-stop does, and does not</h3><ul>'
+            '<li><b>Does:</b> breaks L to X0 and everything after it, drops G1, so every relay opens.</li>'
+            '<li><b>Then:</b> the ESP32 sees M1 go silent and latches every relay OFF. Releasing the E-stop (or resetting F1/Q1) does not bring anything back on. Starting a run or the calibration re-arms it.</li>'
+            '<li><b>Does not:</b> switch off the UPS side (L8 stays lit, by design: it is the critical load).</li>'
+            '<li><b>Does not:</b> break N. So the lab socket must be wired correctly: the socket tester checks it at power-on.</li></ul></div></div>'
+            '<div class="rules2">' + "".join(f'<div><b>{E(a)}</b><span>{E(b)}</span></div>' for a, b in RULES) + '</div>'
+            '</div></section>')
+
+
+# ---------------- whole bench sheet ----------------
+def sheet_html(svgtext):
+    return ('<section class="band" id="sheet"><div class="wrap"><h2>The whole bench on one sheet</h2>'
+            '<p>All 94 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
+            '<div class="zbar"><button data-z="1">Fit</button><button data-z="2">2×</button><button data-z="3">3×</button><button data-z="4">4×</button></div>'
+            f'<div class="zoom" id="zoom"><div id="zin">{svgtext}</div></div></div></section>')
+
+
+# ---------------- validation ----------------
+REVIEW = [
+ ("Critical", "Releasing the E-stop (or resetting F1/Q1) would restart the loads by itself, because the ESP32 kept driving the relays.",
+  "Fixed in firmware: supply-loss interlock latches every relay off when M1 goes silent with R1+R2 closed; only a deliberate run start re-arms. Pass 3 checks it, fault injection proves the check works, power-on step 4 tests it on the bench."),
+ ("Critical", "The UPS side (X4, M2, L8) stays live after the E-stop, F1 or Q1.",
+  "By design (the critical load must survive a feeder loss). Handled by the isolation procedure (UPS off and P2 out), SECOND SUPPLY labels on X4 and L8, the red box, and module 8 notes."),
+ ("Warning", "The E-stop breaks L only; a lab socket with L and N swapped would leave N-side parts live.",
+  "Socket tester added to the parts list and made power-on step 1. F1 and Q1 are 2-pole. Isolation is always by pulling the plug, never the E-stop."),
+ ("Warning", "R1 and R2 are separate relays; the 300 W trip recloses after 60 s and needs M1.",
+  "Stated as a rule: relays are not isolation, the MCB is the real protection. A silent M1 now latches everything off instead of leaving the trip blind."),
+ ("Warning", "The firmware safe state keeps loads on.", "Stated as a rule: safe for the grid story, not for hands."),
+ ("Warning", "Relay board fed 5 V with 3.3 V GPIO; coil and logic grounds tied; relay screws next to the header.",
+  "Module 1 test checks every channel off and on. G1 must be a proper isolated 5 V adapter. Acrylic cover over the relay screws."),
+ ("Warning", "Lamp L7 needs a plug and cord; the UPS outlet may be IEC C13.",
+  "Added to the parts list (plug-in L7 lamp, P2 matched to the UPS outlet) and to modules 7 and 8."),
+ ("Warning", "Lamp holders or the E-stop box could be metal with no earth.", "Parts list now says plastic or Bakelite; dead check 7 earths any metal part to spare screw PE.8."),
+ ("Note", "Nets, colours, screw counts, firmware pins, relay roles: all match.", "Confirmed by passes 1–3."),
+]
+
+
+def validation_html(summary, ve, vm):
+    caught = sum(1 for m in vm if m["caught"])
+    passes = [
+     ("Pass 1 · Connections", f"All {summary['wires_total']} wires drawn once, in their own module, and together they rebuild exactly the {summary['nets_total']} intended connections and nothing else.", True),
+     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, for both outcomes of check B6: {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the UPS output never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and S1 dead on both poles; M1 meters every grid load, M3 the groups, M2 the critical lamp.", ve["pass"]),
+     ("Pass 3 · Rules and firmware", "Wire colour matches its net; at most two conductors per screw; no jumper on a mains terminal; every earth point reaches the plug earth; relay roles match the controller's config; relay pins, buttons, meter addresses, active-low drive, safe boot, two-pole trip, watchdog and the new supply-loss interlock match the firmware.", ve["pass"]),
+     ("Proof the checks work", f"{len(vm)} deliberate mistakes injected one at a time (an L–N short, a UPS back-feed, a lamp bypassing its meter, a missing earth, a wrong GPIO, the interlock removed …): {caught} of {len(vm)} caught.", caught == len(vm)),
+     ("Independent review", "A separate reviewer with no part in the design checked the wiring and firmware from scratch. Its findings and what was done about each are below.", True),
+    ]
+    out = ['<section class="band alt" id="valid"><div class="wrap"><h2>Validated three times, then attacked</h2><div class="vgrid">']
+    for a, b, ok in passes:
+        out.append(f'<div class="vcard {"ok" if ok else "bad"}"><b>{"✓" if ok else "✗"} {E(a)}</b><span>{E(b)}</span></div>')
+    out.append('</div><h3>Independent review: findings and what was done</h3><table class="stack"><thead><tr><th>Level</th><th>Finding</th><th>What was done</th></tr></thead><tbody>')
+    out += [f'<tr><td><span class="lv lv{l[0]}">{E(l)}</span></td><td>{E(f)}</td><td>{E(r)}</td></tr>' for l, f, r in REVIEW]
+    out.append('</tbody></table><details class="fix"><summary>The injected mistakes</summary><ul>' +
+               "".join(f'<li>{"Caught" if m["caught"] else "MISSED"}: {E(m["fault"])}</li>' for m in vm) + '</ul></details>')
+    out.append('<p><b>What a computer cannot check:</b> that your parts match the list, check B6 on each meter, every screw tight and tug-tested, the dead checks with the supervisor, and one Arduino IDE build of the firmware on the real board.</p>'
+               '<p class="note">Re-run any time: python hardware/wiring/manual.py · python hardware/wiring/verify_electrical.py · python hardware/wiring/verify_mutations.py</p>')
+    out.append('<p><button id="reset">Clear all my ticks</button> <span id="rs" class="note"></span></p></div></section>')
+    return "".join(out)
+
+
+def stats_html(summary, ve, vm):
+    items = [(str(summary["wires_total"]), "wires, each drawn once"), (str(summary["nets_total"]), "connections rebuilt exactly"),
+             (f"{ve['states_checked']:,}", "circuit states simulated"), (f"{sum(m['caught'] for m in vm)}/{len(vm)}", "injected faults caught"),
+             ("3 + 1", "validation passes + independent review")]
+    return '<div class="stats">' + "".join(f'<div><b>{a}</b><span>{E(b)}</span></div>' for a, b in items) + '</div>'
+
+
+GLOSS.append(("Supply-loss interlock", "If M1 goes silent while R1+R2 are closed (E-stop, MCB, RCCB or G1 lost), the ESP32 latches every relay off until a run or the calibration starts. So nothing restarts by itself."))
+GLOSS.append(("Second supply", "The UPS output: X4, M2 and L8. Live even when the panel plug is out. Switch the UPS off and pull P2 to isolate it."))
+
+CSS += """
+.danger{background:#7f1d1d;color:#fff}.danger h2,.danger h3{color:#fff}.danger a{color:#ffd1cc}.iso li{margin-bottom:8px}
+.rules2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:16px}.rules2 div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.zbar{display:flex;gap:8px;margin:8px 0}.zoom{overflow:auto;max-height:80vh;background:#fff;border:1px solid var(--line);border-radius:8px}.zoom svg{display:block;width:100%;height:auto}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.vcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}.vcard b{font-family:Archivo,sans-serif;font-size:17px}.vcard.ok b{color:var(--ok)}.vcard.bad b{color:var(--mad)}
+.lv{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12.5px;font-weight:700;color:#fff}.lvC{background:#b8322a}.lvW{background:#b26a00}.lvN{background:#55607a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:10px;margin:18px 0 0}.stats div{border-top:3px solid var(--ok);padding-top:6px;display:flex;flex-direction:column}.stats b{font-family:Archivo,sans-serif;font-size:26px;line-height:1.1}.stats span{font-size:13.5px;color:var(--mut)}"""

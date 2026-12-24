@@ -1,0 +1,72 @@
+[
+ {
+  "fault": "W16 neutral relay to L bar (L-N short)",
+  "caught": true,
+  "report": "SHORT grid L = grid N in state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': False, 'R"
+ },
+ {
+  "fault": "UPS lamp neutral to grid neutral (back-feed)",
+  "caught": true,
+  "report": "L8 not fed by the UPS only, state {'R1': False, 'R2': False, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
+ },
+ {
+  "fault": "lamp N to earth bar",
+  "caught": true,
+  "report": "L1 live=False, expected True, state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
+ },
+ {
+  "fault": "L5 fed before M3 (bypass)",
+  "caught": true,
+  "report": "L5 bypasses M3's shunt, state {'R1': True, 'R2': True, 'R3': False, 'R4': True, 'R5': False, 'R6': False, 'R7'"
+ },
+ {
+  "fault": "L3 wired to R8 output",
+  "caught": true,
+  "report": "L3 live=True, expected False, state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
+ },
+ {
+  "fault": "socket S3 earth missing",
+  "caught": true,
+  "report": "E05 on no known net"
+ },
+ {
+  "fault": "relay IN3 on wrong GPIO",
+  "caught": true,
+  "report": "C04: K1.IN3 goes to U1.D27, firmware drives it from GPIO 23"
+ },
+ {
+  "fault": "PZEM 3V3 jumper to mains bus",
+  "caught": true,
+  "report": "low-voltage terminal X5.M1_5V is on a mains net"
+ },
+ {
+  "fault": "E-stop bypassed",
+  "caught": true,
+  "report": "S4 (G1 coil supply) live=True, expected False, state {'R1': False, 'R2': False, 'R3': False, 'R4': False, 'R5'"
+ },
+ {
+  "fault": "UPS input before breaker relays",
+  "caught": true,
+  "report": "S1 (UPS input) L pole still live with the breaker relays open, state {'R1': False, 'R2': False, 'R3': True, 'R"
+ },
+ {
+  "fault": "blue wire used for L",
+  "caught": true,
+  "report": "W19 kind N on the L net"
+ },
+ {
+  "fault": "firmware trip opens only R1",
+  "caught": true,
+  "report": "firmware 'breaker trip' does not switch R1 and R2 together"
+ },
+ {
+  "fault": "firmware: E-stop release restarts loads (interlock removed)",
+  "caught": true,
+  "report": "firmware: supply-loss interlock missing"
+ },
+ {
+  "fault": "firmware: watchdog re-closes relays while latched",
+  "caught": true,
+  "report": "firmware: watchdog can re-close relays while latched"
+ }
+]

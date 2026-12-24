@@ -9,6 +9,9 @@
 //   * Emulates the DISCOM breaker: P1 above 300 W for 30 s opens R1+R2 for 60 s (a "trip").
 //   * Watchdog: no valid controller heartbeat for 5 s -> safe state (all Tier-3 loads on,
 //     critical load back on the grid). The controller cannot leave homes switched off.
+//   * Supply-loss interlock: if M1 goes silent while R1+R2 are closed (E-stop, MCB or RCCB opened,
+//     or G1 lost), every relay latches OFF and stays off until a signed harness "reset". Releasing
+//     the E-stop therefore never restarts the loads by itself. LED steady off = latched.
 //   * Household override buttons B1..B3 force that group on for 60 s, whatever the controller says.
 //   * Stamps every command, relay change and relief with esp_timer microseconds.
 //
@@ -69,6 +72,13 @@ bool relayOn[8];
 float p1 = NAN, p2 = NAN, p3 = NAN, v1 = NAN;
 uint32_t overSinceMs = 0, tripUntilMs = 0, lastHbMs = 0, overrideUntil[3] = {0, 0, 0};
 bool tripped = false, safeMode = true, everHeartbeat = false;
+// Supply-loss interlock: once M1 has answered, losing it while R1+R2 are closed means the E-stop,
+// MCB or RCCB opened (or G1 died). Every relay is then latched OFF until a signed harness "reset",
+// so releasing the E-stop never restarts the loads by itself. Not armed until M1 has answered once
+// (so the low-voltage-only Tier 1 build still works).
+bool supplyLatched = false, m1Seen = false;
+uint8_t m1Miss = 0;
+uint32_t feedClosedMs = 0;   // a PZEM needs about a second to start after R1+R2 close
 uint32_t trips = 0, rejected = 0, accepted = 0;
 double hbEpoch = 0;   // epoch from heartbeat when SNTP is unavailable
 int64_t hbUs = 0;
@@ -113,6 +123,7 @@ static void setRelay(int r, bool on, int64_t cmdUs, const char *why) {
   if (relayOn[r] == on) return;
   digitalWrite(RELAY_PIN[r], on ? LOW : HIGH);  // active low: LOW energises the coil
   relayOn[r] = on;
+  if (on && (r == R1 || r == R2)) feedClosedMs = millis();
   JsonDocument d;
   d["ev"] = "relay";
   char name[4];
@@ -237,6 +248,8 @@ static void handleCommand(byte *raw, unsigned int len) {
     markUs = rxUs;
     return;
   }
+  if (supplyLatched && !(strcmp(cmd, "reset") == 0 && isHar))
+    return rejectEvent("supply lost: harness reset needed", kid);
   if (strcmp(cmd, "set") == 0 && isHar && strcmp(target, "FEED") == 0) {  // grid-loss test (H3, H4)
     setRelay(R1, value != 0, rxUs, "harness grid loss");
     setRelay(R2, value != 0, rxUs, "harness grid loss");
@@ -255,6 +268,7 @@ static void handleCommand(byte *raw, unsigned int len) {
   }
   if (strcmp(cmd, "reset") == 0 && isHar) {  // start of a run: clear counters, close the feeder
     trips = 0; rejected = 0; accepted = 0; tripped = false; overSinceMs = 0;
+    supplyLatched = false; m1Miss = 0;   // deliberate re-arm after a supply loss
     for (int r = R1; r <= R6; ++r) setRelay(r, true, rxUs, "reset");
     setRelay(R7, false, rxUs, "reset");
     setRelay(R8, false, rxUs, "reset");
@@ -270,6 +284,7 @@ static void onMessage(char *topic, byte *payload, unsigned int len) {
 // ---------------- protection, watchdog, buttons ----------------
 static void protection() {
   uint32_t ms = millis();
+  if (supplyLatched) return;
   if (tripped) {
     if (ms >= tripUntilMs) {
       tripped = false;
@@ -302,6 +317,7 @@ static void protection() {
 }
 
 static void watchdog() {
+  if (supplyLatched) return;
   if (!safeMode && millis() - lastHbMs > HB_TIMEOUT_MS) {
     safeMode = true;
     for (int r = R3; r <= R6; ++r) setRelay(r, true, 0, "watchdog");
@@ -313,6 +329,7 @@ static void watchdog() {
 
 static void buttons() {
   static uint32_t lastPress[3] = {0, 0, 0};
+  if (supplyLatched) return;
   for (int b = 0; b < 3; ++b) {
     if (digitalRead(BTN_PIN[b]) == LOW && millis() - lastPress[b] > 500) {  // pressed, debounced
       lastPress[b] = millis();
@@ -328,8 +345,23 @@ static void buttons() {
 }
 
 // ---------------- metering and telemetry ----------------
+static void latchSupplyLoss() {
+  supplyLatched = true;
+  for (int r = R1; r <= R8; ++r) setRelay(r, false, 0, "supply lost");
+  JsonDocument d;
+  d["ev"] = "supply_lost";
+  d["note"] = "E-stop, MCB, RCCB or coil supply opened; all relays latched off until a harness reset";
+  publishEvent(d);
+}
+
 static void readMeters(bool all) {
   p1 = m1.power();
+  if (!isnan(p1)) {
+    m1Seen = true;
+    m1Miss = 0;
+  } else if (m1Seen && !supplyLatched && !tripped && relayOn[R1] && relayOn[R2] && millis() - feedClosedMs > 3000) {
+    if (++m1Miss >= 3) latchSupplyLoss();   // three misses in a row, about 0.75 s
+  }
   if (all) {
     v1 = m1.voltage();
     p2 = m2.power();
@@ -367,6 +399,7 @@ static void telemetry() {
   d["trip"] = tripped ? 1 : 0;
   d["trips"] = trips;
   d["safe"] = safeMode ? 1 : 0;
+  d["latched"] = supplyLatched ? 1 : 0;
   d["ovr"] = ovr;
   d["acc"] = accepted;
   d["rej"] = rejected;
@@ -423,7 +456,7 @@ void loop() {
     if (all) {
       lastSlow = ms;
       if (mqtt.connected()) telemetry();
-      digitalWrite(LED_PIN, safeMode ? (ms / 250) % 2 : HIGH);  // blinking = safe state
+      digitalWrite(LED_PIN, supplyLatched ? LOW : (safeMode ? (ms / 250) % 2 : HIGH));  // off = latched, blinking = safe state
     }
   }
   protection();

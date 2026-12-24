@@ -527,10 +527,13 @@ MODS = [
    "R7 and R8 belong to the evening profile (the test harness switches them)."],
   ["L1 and L2 holder L screws to X2 L: under 1 Ω. L3 and L4: open until R7/R8 COM–NO is shorted with a test lead."]),
  ("7", "Household groups (Tier 3): meter M3, X3, R4–R6, L5, L6, S3", "Day 4 · mains wiring",
-  ["Check B6 on M3 first.", "X3 carries only L. The neutrals of L5, L6 and S3 go straight back to the X2 N bar."],
+  ["Check B6 on M3 first.", "X3 carries only L. The neutrals of L5, L6 and S3 go straight back to the X2 N bar.",
+   "L7 is the plug-in lamp: it plugs into the smart plug P1 in S3, or straight into S3 if you use R6 instead."],
   ["X3 L to X2 L: under 1 Ω (through M3's shunt).", "With R4 shorted: L5 L to X3 under 1 Ω. Same for R5 → L6 and R6 → S3 L."]),
  ("8", "UPS and the critical load L8", "Day 5 · mains wiring",
-  ["Check B6 on M2 first.", "Red sleeve or red tape on both ends of every U wire. Label X4: UPS OUTPUT – LIVE WHEN THE PANEL IS OFF."],
+  ["Check B6 on M2 first.", "Red sleeve or red tape on both ends of every U wire. Label X4 and L8: SECOND SUPPLY (UPS) – LIVE WHEN THE PANEL IS OFF.",
+   "Look at the UPS outlets first: P2 must be the plug that fits them (Indian 3-pin, or an IEC C14 lead for C13 outlets). The UPS input plug must fit S1.",
+   "The E-stop, F1 and Q1 do NOT switch this side off. To work here: switch the UPS off AND pull P2 out of it."],
   ["UPS off and unplugged: X4 L to X2 L reads open, X4 N to X2 N reads open (no back-feed path).",
    "R3 shorted: S1 L to X2 L under 1 Ω; S1 N to X2 N under 1 Ω."]),
  ("9", "Earth", "Day 5 · mains wiring",
@@ -596,14 +599,17 @@ pages.append(page(f"""
 # ---- page 2: parts
 parts = [("U1", "ESP32 DevKit V1, 30 pins (WROOM-32) + USB cable", 1), ("K1", "8-channel relay board, 5 V coils, optocoupled, with JD-VCC jumper, 10 A 250 V AC contacts", 1),
          ("M1, M2, M3", "PZEM-004T v3.0, 10 A version (built-in shunt)", 3), ("G1", "5 V 1 A adapter with bare DC leads (relay coil supply)", 1),
-         ("F1", "MCB 2-pole 6 A (C curve)", 1), ("Q1", "RCCB 2-pole 30 mA", 1), ("S0", "Emergency stop, mushroom head, 1 NC contact", 1),
+         ("F1", "MCB 2-pole 6 A (C curve)", 1), ("Q1", "RCCB 2-pole 30 mA", 1), ("S0", "Emergency stop, mushroom head, latching (twist to release), 1 NC contact, in a plastic box", 1),
          ("X1", "DIN terminal blocks: 3 positions (L, N, PE)", 1), ("X0", "DIN terminal blocks: 6 positions + 2 link bars (L1–L3, N1–N3)", 1),
          ("X2", "DIN terminal blocks: 19 positions + 2 link bars (L1–L8, N1–N11)", 1), ("X3", "DIN terminal blocks: 5 positions + 1 link bar", 1),
          ("X4", "DIN terminal blocks: 5 positions + 2 link bars (L1–L2, N1–N2) + PE; red label", 1), ("PE", "Earth bar, 8 screws", 1),
-         ("S1, S3, S4", "3-pin sockets with screw terminals", 3), ("L1–L8", "Lamp holders with screw terminals", 8),
+         ("S1, S3, S4", "3-pin sockets with screw terminals", 3), ("L1–L6, L8", "Lamp holders with screw terminals, plastic or Bakelite (not metal)", 7),
+         ("L7", "Plug-in lamp: plastic holder on a 1 m 2- or 3-core cord with a 3-pin plug (goes into P1, or straight into S3)", 1),
          ("Lamps", "Incandescent or halogen (not LED): 100 W ×1, 60 W ×1, 40 W ×2 (L3, L8), 25 W ×4 (L4–L7)", 8),
          ("UPS", "600 VA line-interactive UPS (borrowed is fine)", 1), ("P1", "Wi-Fi smart plug, Tasmota-capable (optional: R6 does the job without it)", 1),
-         ("P2 + cord", "3-pin plug + 1 m 3-core 1.0 mm² cord (UPS outlet to X4) and one more for the panel supply", 2),
+         ("P2 + cord", "1 m 3-core 1.0 mm² cord with a plug that fits the UPS OUTLET: Indian 3-pin plug, or an IEC C14 lead if the UPS has C13 outlets (L, N, PE)", 1),
+         ("Supply cord", "1 m 3-core 1.0 mm² cord + 3-pin plug for the lab socket", 1),
+         ("Socket tester", "Plug-in 3-lamp socket tester (shows L–N swapped or earth missing)", 1),
          ("B1–B3", "Push buttons, normally open", 3), ("D1–D3", "Schottky diodes 1N5819 (or BAT85)", 3), ("RP", "Resistor 4.7 kΩ ¼ W", 1),
          ("X5", "Small perfboard + 17 screw terminals (or a 17-way pin header)", 1), ("Wire", "1.0 mm² flexible brown 10 m, blue 10 m; 1.5 mm² green-yellow 5 m; red sleeves", 1),
          ("Jumpers", "Dupont female–female, 40 pcs", 1), ("Ferrules", "Bootlace ferrules 1.0 and 1.5 mm², crimper, ferrule number markers", 1),
@@ -665,9 +671,10 @@ pages.append(page("""
 <tr><td>6</td><td>Walk every wire of modules 1–9 with the supervisor</td><td>all ticked twice</td><td class="box">☐</td></tr></table>
 <h3>First power-on, one step at a time</h3>
 <ol>
+<li>Socket tester in the lab socket you will use: it must show correct wiring. L and N swapped there means the E-stop would break neutral: use another socket.</li>
 <li>Lamps OUT. Plug in. F1 on, Q1 on. Press the RCCB test button: Q1 must trip. Reset it.</li>
 <li>Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (UPS off).</li>
-<li>Press the E-stop: every relay drops and the feeder goes dead. Release; the ESP32 brings the relays back.</li>
+<li>Press the E-stop: every relay drops and the feeder goes dead. Release it: the relays must STAY OFF (ESP32 LED steady off, log shows supply_lost). Only starting a run or the calibration re-arms them.</li>
 <li>Plug the UPS into S1, switch it on. M2 now reads its output voltage.</li>
 <li>Fit the lamps one at a time. Run <span style="font-family:monospace">python -m gridsetu.bench.calibrate</span>: every lamp lights only with its own relay, and M1 rises by about its wattage.</li>
 <li>Scope (isolated probe) on X2 L–N and on L8: clean 50 Hz.</li>
