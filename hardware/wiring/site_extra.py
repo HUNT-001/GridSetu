@@ -133,24 +133,26 @@ def layout_html(cb):
 
 # ---------------- part identification ----------------
 def relay_svg():
-    b = r(10, 10, 600, 250, "#1f3a8a", rx=8) + t(310, 34, "8-channel relay board from above (R1–R4 shown; R5–R8 continue the same way)", 12, True, "middle", "#fff")
-    pins = ["GND", "IN1", "IN2", "IN3", "IN4", "IN5", "IN6", "IN7", "IN8", "VCC"]
-    for i, p in enumerate(pins):
-        x = 40 + i * 26
-        b += r(x - 8, 200, 16, 16, "#ffcf5c", "#6b4e00", 2) + f'<text x="{x}" y="236" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" transform="rotate(-50 {x} 236)">{p}</text>'
-    b += t(150, 190, "10-pin header: signals from the ESP32", 10.5, True, "middle", "#dbe4ff")
-    for i, (p, c) in enumerate([("GND", "#ffcf5c"), ("VCC", "#ffcf5c"), ("JD-VCC", "#ffcf5c")]):
-        x = 440 + i * 40
-        b += r(x - 8, 200, 16, 16, c, "#6b4e00", 2) + t(x, 236, p, 10, True, "middle", "#fff")
-    b += r(472, 196, 56, 24, "none", "#ff6b6b", 4, 2.5, "4 3") + t(500, 190, "jumper cap: REMOVE", 10.5, True, "middle", "#ffb3b3")
-    for i in range(4):
-        x = 60 + i * 140
-        b += r(x, 50, 110, 60, "#2f62d0", "#0b1f5c") + t(x + 55, 85, f"relay R{i+1}", 11, True, "middle", "#fff")
+    W = 700
+    b = r(10, 10, W - 20, 260, "#1f3a8a", rx=8) + t(W / 2, 34, "8-channel relay board, seen from above", 13, True, "middle", "#fff")
+    for i in range(8):
+        x = 26 + i * 82
+        b += r(x, 48, 72, 58, "#2f62d0", "#0b1f5c") + t(x + 36, 82, f"R{i+1}", 12, True, "middle", "#fff")
         for j, lab in enumerate(["NO", "COM", "NC"]):
-            b += screw(x + 22 + j * 33, 128, "")
-            b += t(x + 22 + j * 33, 156, lab, 10, True, "middle", "#fff")
-    b += t(310, 176, "Screw order NO · COM · NC is common but not universal: check below", 10.5, False, "middle", "#dbe4ff")
-    return svg(620, 270, b, "Relay board: 10-pin signal header, 3-pin power header with jumper to remove, three screws per relay")
+            b += screw(x + 13 + j * 23, 124, "")
+            b += t(x + 13 + j * 23, 150, lab, 9, True, "middle", "#fff")
+    b += t(W / 2, 172, "Screw order NO · COM · NC is common but not universal: find them with the meter (notes)", 10.5, False, "middle", "#dbe4ff")
+    pins = ["GND", "IN1", "IN2", "IN3", "IN4", "IN5", "IN6", "IN7", "IN8", "VCC"]
+    b += t(170, 194, "10-pin header: signals from the ESP32", 10.5, True, "middle", "#dbe4ff")
+    for i, p in enumerate(pins):
+        x = 50 + i * 27
+        b += r(x - 8, 204, 16, 16, "#ffcf5c", "#6b4e00", 2) + f'<text x="{x}" y="240" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" transform="rotate(-50 {x} 240)">{p}</text>'
+    for i, p in enumerate(["GND", "VCC", "JD-VCC"]):
+        x = 520 + i * 44
+        b += r(x - 8, 204, 16, 16, "#ffcf5c", "#6b4e00", 2) + t(x, 240, p, 10, True, "middle", "#fff")
+    b += r(554, 200, 64, 24, "none", "#ff6b6b", 4, 2.5, "4 3") + t(586, 194, "jumper cap: REMOVE", 10.5, True, "middle", "#ffb3b3")
+    b += t(564, 258, "3-pin power header", 10, False, "middle", "#dbe4ff")
+    return svg(W, 280, b, "Relay board: eight relays R1 to R8 with NO, COM, NC screws; 10-pin signal header; 3-pin power header with the jumper to remove")
 
 
 def pzem_svg():
