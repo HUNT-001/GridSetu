@@ -54,6 +54,19 @@ is one run in five where both coal units were out at once. A 200 kWh battery can
 through a shortage that lasts days. In those weeks a plain battery that ignores the DISCOM does
 slightly better for the clinic, because GridSetu also spends energy on the DISCOM's calls.
 
+## Sustainability
+
+**Q: Does GridSetu cut emissions?**
+On its own, no: homes that were dark now use power, so the feeder draws 2.8% more grid energy. With
+about 45 kWp more shared solar (105 kWp in all) it becomes carbon-neutral, battery manufacture
+included. The solar gives the carbon saving; GridSetu gives the reliability. Solar alone still
+leaves 15 h of outage a month, because the outages come after sunset (docs/SUSTAINABILITY.md).
+
+**Q: Is it cleaner than diesel backup?**
+At India's average grid factor, yes: 0.77 against 0.89 kg of CO2 per kWh of outage avoided. If all
+the extra power came from thermal plants it would be 1.08, worse than diesel. That is why the extra
+solar belongs in the design.
+
 ## The MATLAB model
 
 **Q: Why a second model in MATLAB?**

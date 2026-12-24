@@ -6,6 +6,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Icon } from "@/components/icon";
+import { WhatIfCard } from "@/components/what-if";
 import { api, IS_DEMO } from "@/lib/api";
 import { queryClient, useRunProgress, useRuns } from "@/lib/queries";
 import { useUI } from "@/lib/store";
@@ -23,7 +24,17 @@ const SLIDERS: { key: NumKey; label: string; min: number; max: number; step: num
   { key: "industrial_dr_mw", label: "Industrial demand response", min: 0, max: 40, step: 5, fmt: (v) => `${f0(v)} MW`, help: "City-level interruptible contracts" },
 ];
 
+/** The hosted copy has no simulator, so it offers the pre-computed settings; with the API, the live lab follows below them. */
 export default function LabPage() {
+  return (
+    <div className="space-y-4">
+      <WhatIfCard />
+      {!IS_DEMO && <LiveLab />}
+    </div>
+  );
+}
+
+function LiveLab() {
   const defaults = useQuery({ queryKey: ["lab-defaults"], queryFn: api.defaults });
   const [knobs, setKnobs] = useState<LabKnobs | null>(null);
   const [label, setLabel] = useState("");
@@ -79,13 +90,12 @@ export default function LabPage() {
               className="h-9 w-full rounded-md border bg-background/50 px-3 text-[13px] outline-none transition-[border-color] duration-100 placeholder:text-faint focus:border-primary"
               aria-label="Run name" />
             <div className="flex gap-2">
-              <Button className="flex-1" disabled={IS_DEMO || start.isPending || job?.status === "running" || job?.status === "queued"}
+              <Button className="flex-1" disabled={start.isPending || job?.status === "running" || job?.status === "queued"}
                 onClick={() => start.mutate()}>
                 <Icon name="play" />Run scenario
               </Button>
               <Button variant="ghost" disabled={changed.length === 0} onClick={() => setKnobs(d)}>Reset</Button>
             </div>
-            {IS_DEMO && <p className="text-[12px] text-amber">This shared copy has no simulator behind it. Run it locally with the API to try scenarios.</p>}
             {start.isError && <p className="text-[12px] text-danger">{(start.error as Error).message}</p>}
           </div>
         </CardContent>
@@ -151,9 +161,7 @@ function Compare({ jobId, reference, labReference }: { jobId: string | null; ref
       <CardHeader>
         <div>
           <CardTitle>A month on F07, reference versus your scenario</CardTitle>
-          <CardDescription>GridSetu figures. {IS_DEMO
-            ? "The reference is the three-seed average. Run the project locally to add your own scenario."
-            : labReference
+          <CardDescription>GridSetu figures. {labReference
             ? "Both runs use the same single seed, so differences come from your settings, not the weather."
             : "The one-seed reference is still computing, so this compares against the three-seed average; small differences can be noise."}</CardDescription>
         </div>

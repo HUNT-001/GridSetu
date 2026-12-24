@@ -1,0 +1,198 @@
+{
+  "about": {
+    "label": "SIMULATION with sourced emission factors; synthetic load and weather",
+    "month": "3 normal weeks + 1 stress week, mean of 3 seeds; a year is 13 such months",
+    "inputs": {
+      "grid_average": {
+        "value": 0.675,
+        "unit": "kg CO2/kWh",
+        "tag": "SOURCED",
+        "url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82",
+        "note": "CEA CO2 Baseline Database v22.0 (Aug 2026), FY 2025-26 weighted average incl. renewables"
+      },
+      "grid_combined_margin": {
+        "value": 0.705,
+        "unit": "kg CO2/kWh",
+        "tag": "SOURCED",
+        "url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82",
+        "note": "same report, combined margin"
+      },
+      "grid_operating_margin": {
+        "value": 0.963,
+        "unit": "kg CO2/kWh",
+        "tag": "SOURCED",
+        "url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82",
+        "note": "same report, operating margin: thermal plants only"
+      },
+      "diesel_kg_per_litre": {
+        "value": 2.68,
+        "unit": "kg CO2/litre",
+        "tag": "ASSUMED",
+        "note": "usual combustion factor; fuel production not counted"
+      },
+      "genset_kwh_per_litre": {
+        "value": 3.0,
+        "unit": "kWh/litre",
+        "tag": "ASSUMED",
+        "note": "config/city.yaml economics, small generator"
+      },
+      "battery_making": {
+        "value": 117.7,
+        "unit": "kg CO2e/kWh",
+        "tag": "SOURCED",
+        "url": "https://www.cobaltinstitute.org/wp-content/uploads/2025/04/CI-Battery-LCA-Report-V5-2.pdf",
+        "note": "LFP pack, Minviro life cycle assessment (2024); other studies give 54 to 152"
+      },
+      "battery_life_years": {
+        "value": 10,
+        "unit": "years",
+        "tag": "ASSUMED",
+        "note": "contract length used in the business case"
+      },
+      "pump_head_m": {
+        "value": 30,
+        "unit": "m",
+        "tag": "ASSUMED",
+        "note": "borewell or overhead tank lift"
+      },
+      "pump_efficiency": {
+        "value": 0.5,
+        "unit": "",
+        "tag": "ASSUMED",
+        "note": "pump and motor together"
+      },
+      "plant_water_m3_per_mwh": {
+        "value": 3.0,
+        "unit": "m3/MWh",
+        "tag": "SOURCED",
+        "url": "https://www.cag.org.in/newsletters/public-newsense/water-consumption-data-thermal-power-plants",
+        "note": "MoEFCC limit for coal plants built after 1 Jan 2017; upper bound here, as not all grid power is coal"
+      }
+    }
+  },
+  "today": {
+    "import_kwh": 152551.2,
+    "unserved_kwh": 4912.9,
+    "solar_used_kwh": 15074.4,
+    "solar_available_kwh": 15169.0,
+    "critical_outage_h": 16.7,
+    "saidi_h": 16.7,
+    "pump_lost_kwh": 46.2
+  },
+  "cases": {
+    "gridsetu_60": {
+      "community_solar_kwp": 60,
+      "operation": "gridsetu",
+      "extra_grid_kwh_month": 4312,
+      "outage_avoided_kwh_month": 4006,
+      "saidi_h_month": 2.28,
+      "critical_outage_h_month": 0.0,
+      "solar_used_pct": 100.0,
+      "change_t_co2_year": {
+        "grid_average": 40.2,
+        "grid_combined_margin": 41.9,
+        "grid_operating_margin": 56.3
+      },
+      "kg_co2_per_kwh_avoided": {
+        "grid_average": 0.772,
+        "grid_combined_margin": 0.804,
+        "grid_operating_margin": 1.082
+      }
+    },
+    "baseline_110": {
+      "community_solar_kwp": 110,
+      "operation": "baseline",
+      "extra_grid_kwh_month": -4597,
+      "outage_avoided_kwh_month": 548,
+      "saidi_h_month": 15.0,
+      "critical_outage_h_month": 15.0,
+      "solar_used_pct": 100.0,
+      "change_t_co2_year": {
+        "grid_average": -40.3,
+        "grid_combined_margin": -42.1,
+        "grid_operating_margin": -57.6
+      }
+    },
+    "gridsetu_110": {
+      "community_solar_kwp": 110,
+      "operation": "gridsetu",
+      "extra_grid_kwh_month": -758,
+      "outage_avoided_kwh_month": 4030,
+      "saidi_h_month": 2.2,
+      "critical_outage_h_month": 0.0,
+      "solar_used_pct": 100.0,
+      "change_t_co2_year": {
+        "grid_average": -4.3,
+        "grid_combined_margin": -4.6,
+        "grid_operating_margin": -7.1
+      },
+      "kg_co2_per_kwh_avoided": {
+        "grid_average": -0.082,
+        "grid_combined_margin": -0.088,
+        "grid_operating_margin": -0.136
+      }
+    },
+    "baseline_160": {
+      "community_solar_kwp": 160,
+      "operation": "baseline",
+      "extra_grid_kwh_month": -9652,
+      "outage_avoided_kwh_month": 548,
+      "saidi_h_month": 15.0,
+      "critical_outage_h_month": 15.0,
+      "solar_used_pct": 100.0,
+      "change_t_co2_year": {
+        "grid_average": -84.7,
+        "grid_combined_margin": -88.5,
+        "grid_operating_margin": -120.8
+      }
+    },
+    "gridsetu_160": {
+      "community_solar_kwp": 160,
+      "operation": "gridsetu",
+      "extra_grid_kwh_month": -5828,
+      "outage_avoided_kwh_month": 4033,
+      "saidi_h_month": 2.2,
+      "critical_outage_h_month": 0.0,
+      "solar_used_pct": 100.0,
+      "change_t_co2_year": {
+        "grid_average": -48.8,
+        "grid_combined_margin": -51.1,
+        "grid_operating_margin": -70.6
+      },
+      "kg_co2_per_kwh_avoided": {
+        "grid_average": -0.931,
+        "grid_combined_margin": -0.974,
+        "grid_operating_margin": -1.347
+      }
+    }
+  },
+  "diesel_kg_co2_per_kwh": 0.893,
+  "energy_neutral_community_solar_kwp": 103,
+  "carbon_neutral_community_solar_kwp": 105,
+  "battery_making_t": 23.5,
+  "diesel_equivalent": {
+    "litres_year": 17359,
+    "t_co2_year": 46.5,
+    "note": "if every avoided kWh of outage had come from small diesel sets; today most of it is simply missing"
+  },
+  "water": {
+    "pump_kwh_lost_today_month": 46,
+    "pump_kwh_lost_gridsetu_month": 0,
+    "pumped_water_restored_m3_month": 283,
+    "power_plant_water_extra_m3_month_max": 13
+  },
+  "hamlet": {
+    "legacy": {
+      "diesel_litres_week": 1839,
+      "served_kwh_week": 8217,
+      "unserved_kwh_week": 613,
+      "kg_co2_per_kwh_served": 0.6
+    },
+    "gridsetu": {
+      "diesel_litres_week": 1827,
+      "served_kwh_week": 8717,
+      "unserved_kwh_week": 114,
+      "kg_co2_per_kwh_served": 0.562
+    }
+  }
+}

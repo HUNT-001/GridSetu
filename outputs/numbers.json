@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-12-23T17:14:26+00:00",
-    "git_commit": "5550fca",
+    "generated_at": "2026-12-24T14:13:01+00:00",
+    "git_commit": "d50c156",
     "python": "3.13.5",
     "libraries": {
       "numpy": "2.4.6",
@@ -2450,6 +2450,55 @@
       "display": "513 kWh",
       "source": "real_data/real_data.json:stress_week.real_weather_and_prices.feeders.gridsetu.evening_window_unserved_kwh",
       "check": true
+    },
+    "sustainability.diesel_kg_per_kwh": {
+      "value": 0.893,
+      "unit": "kg CO2/kWh",
+      "display": "0.89",
+      "source": "sustainability/sustainability.json:diesel_kg_co2_per_kwh",
+      "check": false
+    },
+    "sustainability.gridsetu_kg_per_kwh": {
+      "value": 0.772,
+      "unit": "kg CO2/kWh",
+      "display": "0.77",
+      "source": "sustainability/sustainability.json:cases.gridsetu_60.kg_co2_per_kwh_avoided.grid_average",
+      "check": false
+    },
+    "sustainability.gridsetu_kg_per_kwh_thermal": {
+      "value": 1.082,
+      "unit": "kg CO2/kWh",
+      "display": "1.08",
+      "source": "sustainability/sustainability.json:cases.gridsetu_60.kg_co2_per_kwh_avoided.grid_operating_margin",
+      "check": false
+    },
+    "sustainability.gridsetu_change_t_year": {
+      "value": 40.2,
+      "unit": "t CO2/year",
+      "display": "40 t",
+      "source": "sustainability/sustainability.json:cases.gridsetu_60.change_t_co2_year.grid_average",
+      "check": false
+    },
+    "sustainability.carbon_neutral_solar_kwp": {
+      "value": 105,
+      "unit": "kWp",
+      "display": "105 kWp",
+      "source": "sustainability/sustainability.json:carbon_neutral_community_solar_kwp",
+      "check": false
+    },
+    "sustainability.diesel_litres_year": {
+      "value": 17359,
+      "unit": "litres/year",
+      "display": "17,359 litres",
+      "source": "sustainability/sustainability.json:diesel_equivalent.litres_year",
+      "check": false
+    },
+    "sustainability.pumped_water_m3_month": {
+      "value": 283,
+      "unit": "m3/month",
+      "display": "283 m³",
+      "source": "sustainability/sustainability.json:water.pumped_water_restored_m3_month",
+      "check": false
     },
     "full_year.main.baseline.saidi_h": {
       "value": 489.5,

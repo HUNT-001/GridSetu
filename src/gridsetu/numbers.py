@@ -605,6 +605,27 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
                 add(f"real.stress_week.{case}.{var}.evening_unserved_kwh", round(v), "kWh/week", f"{v:,.0f} kWh",
                     f"{src}:stress_week.{case}.feeders.{var}.evening_window_unserved_kwh")
 
+    su_path = out / "sustainability" / "sustainability.json"        # python -m gridsetu sustainability
+    if su_path.exists():
+        su = json.loads(su_path.read_text(encoding="utf-8"))
+        src = "sustainability/sustainability.json"
+        g60 = su["cases"]["gridsetu_60"]
+        for key, val, unit, disp, where in (
+                ("diesel_kg_per_kwh", su["diesel_kg_co2_per_kwh"], "kg CO2/kWh", f"{su['diesel_kg_co2_per_kwh']:.2f}", "diesel_kg_co2_per_kwh"),
+                ("gridsetu_kg_per_kwh", g60["kg_co2_per_kwh_avoided"]["grid_average"], "kg CO2/kWh",
+                 f"{g60['kg_co2_per_kwh_avoided']['grid_average']:.2f}", "cases.gridsetu_60.kg_co2_per_kwh_avoided.grid_average"),
+                ("gridsetu_kg_per_kwh_thermal", g60["kg_co2_per_kwh_avoided"]["grid_operating_margin"], "kg CO2/kWh",
+                 f"{g60['kg_co2_per_kwh_avoided']['grid_operating_margin']:.2f}", "cases.gridsetu_60.kg_co2_per_kwh_avoided.grid_operating_margin"),
+                ("gridsetu_change_t_year", g60["change_t_co2_year"]["grid_average"], "t CO2/year",
+                 f"{g60['change_t_co2_year']['grid_average']:.0f} t", "cases.gridsetu_60.change_t_co2_year.grid_average"),
+                ("carbon_neutral_solar_kwp", su["carbon_neutral_community_solar_kwp"], "kWp",
+                 f"{su['carbon_neutral_community_solar_kwp']} kWp", "carbon_neutral_community_solar_kwp"),
+                ("diesel_litres_year", su["diesel_equivalent"]["litres_year"], "litres/year",
+                 f"{su['diesel_equivalent']['litres_year']:,} litres", "diesel_equivalent.litres_year"),
+                ("pumped_water_m3_month", su["water"]["pumped_water_restored_m3_month"], "m3/month",
+                 f"{su['water']['pumped_water_restored_m3_month']} m³", "water.pumped_water_restored_m3_month")):
+            add(f"sustainability.{key}", val, unit, disp, f"{src}:{where}", check=False)
+
     fy_path = out / "full_year" / "full_year.json"        # python -m gridsetu full-year
     if fy_path.exists():
         fy = json.loads(fy_path.read_text(encoding="utf-8"))

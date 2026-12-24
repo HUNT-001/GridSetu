@@ -506,6 +506,8 @@ A home counts as interrupted only when it has no supply at all; a home on the 20
 
 The battery-only feeder has no communications, so the DISCOM's rotation switches it off like the baseline and it cannot answer the DISCOM's calls: that is the difference the software makes. Most of the gain over the baseline comes from the battery itself, which takes the evening peak off the overloaded transformer and so ends the overload trips. The software takes SAIDI from 3.8 h to 2.3 h by answering the DISCOM's calls instead of being switched off.
 
+**Sustainability.** Raising the shared solar from 60 to about 105 kWp makes GridSetu carbon-neutral, battery manufacture included. As designed today it draws 2.8% more grid energy, because homes that were dark now have power: 0.77 kg of CO₂ per kWh of outage avoided, against 0.89 for a small diesel set. It also keeps the village pump running, about 280 m³ of water a month. Method, limits and the less flattering cases: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
+
 **Over a full year.** The month above is September. On 52 weeks of real 2025 weather with coal units breaking down at a published rate, hours without supply per home fall by 68% (84% at a lower breakdown rate, and almost entirely when only the transformer is the problem). The clinic, school and pump are not perfectly safe over a year: they lose 32 h against 490 h today, nearly all of it in one run where both coal units were out together. The yearly baseline is a chronically overloaded transformer and sits well above measured Tamil Nadu outage hours, so it is a stress case: [docs/FULL_YEAR.md](docs/FULL_YEAR.md).
 
 **Other studies (stress week)**
@@ -822,7 +824,7 @@ flowchart LR
 
 ## Run it locally
 
-**Live demo:** [gridsetu-live.netlify.app](https://gridsetu-live.netlify.app/) is a static snapshot of the dashboard with the reference runs. The scenario lab and the copilot need the API, so run them locally as below.
+**Live demo:** [gridsetu-live.netlify.app](https://gridsetu-live.netlify.app/) is a static snapshot of the dashboard with the reference runs. In the scenario lab, visitors can switch between 96 pre-run settings (battery, transformer, solar, plant breakdown, lost messages; `python -m gridsetu whatif`). The free-form lab and the copilot need the API.
 
 **Requirements:** Python 3.11 or newer (`requirements-lock.txt` is verified on Python 3.13), Node 20 or newer. About 2 GB of RAM; no GPU needed.
 

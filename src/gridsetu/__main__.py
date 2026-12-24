@@ -19,6 +19,11 @@ def main(argv=None):
     r.add_argument("--config", default=None, help="scenario YAML (default config/city.yaml)")
     r.add_argument("--pf-every", type=int, default=2, help="run AC power flow every N steps")
     r.add_argument("--quiet", action="store_true")
+    wi = sub.add_parser("whatif", help="pre-compute the what-ifs that the hosted dashboard offers")
+    wi.add_argument("--out", default="outputs/whatif")
+    wi.add_argument("--workers", type=int, default=None)
+    su = sub.add_parser("sustainability", help="carbon, diesel and water, with and without more community solar")
+    su.add_argument("--out", default="outputs/sustainability")
     fw = sub.add_parser("fetch-weather", help="download 14 months of real Coimbatore weather (NASA POWER, no login)")
     fw.add_argument("--force", action="store_true", help="download again even if the file is there")
     fy = sub.add_parser("full-year", help="52 weeks on real weather with random plant breakdowns (parallel, resumable)")
@@ -186,6 +191,16 @@ def main(argv=None):
     if args.cmd == "p2p":
         from .p2p import run_study as run_p2p
         print(json.dumps(run_p2p(args.out)["scenarios"], indent=1))
+        return
+    if args.cmd == "whatif":
+        from .whatif import DEFAULT, key, run_study
+        r = run_study(args.out, args.workers)
+        print(f"{len(r['cases'])} settings; default:", json.dumps(r["cases"][key(DEFAULT)]))
+        return
+    if args.cmd == "sustainability":
+        from .sustainability import run_study
+        r = run_study(args.out)
+        print(json.dumps({k: r[k] for k in r if k != "about"}, indent=2))
         return
     if args.cmd == "fetch-weather":
         from .fullyear import fetch_weather
