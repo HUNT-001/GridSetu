@@ -254,7 +254,7 @@ o("""<style>.stp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2f
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.meta span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--ind) 10%,transparent)}
 .wid{font-weight:800;font-family:Archivo,sans-serif;white-space:nowrap}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid #0003}
 .fix{margin:10px 0}.fix summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.fix dl{margin:4px 0 0}.fix dt{font-weight:600;margin-top:8px}.fix dd{margin:2px 0 0 0;color:var(--ink)}
-.figs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}.figs .fig{max-width:980px}
+.figs{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.figs .fig{max-width:1150px;width:100%;margin:0 auto}
 @media(max-width:700px){.fig{overflow-x:auto}.fig svg{min-width:640px}}
 .cond{font-size:13px;color:var(--mad);font-weight:600}.tick{white-space:nowrap}</style>""")
 for idx, (mid, title, when, before, test) in enumerate(MODS):
