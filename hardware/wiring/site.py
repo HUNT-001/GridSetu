@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import manual as M  # noqa: E402  (runs validation; exits 1 on any error)
+import site_extra as X  # noqa: E402
 
 E = html.escape
 WK, MODS, F, X5FIG, COL, WIRE_TXT = M.WK, M.MODS, M.F, M.X5FIG, M.COL, M.WIRE_TXT
@@ -171,6 +172,7 @@ html{{scroll-padding-top:110px}}
 </head><body>
 """)
 
+o("<style>" + X.CSS + "</style>")
 # ---------- header + day plan (the picture) ----------
 o("""<style>
 .top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -203,11 +205,12 @@ o(f"""<p class="note" style="margin-bottom:0">Person A: modules 1–3 ({COUNT['1
 </div></div></header>""")
 
 # nav
-navs = [("prep", "Prep"), ("parts", "Parts"), ("pins", "ESP32 pins"), ("b6", "Check B6")] + [(f"m{m[0]}", f"Module {m[0]}") for m in MODS] + \
-       [("dead", "Dead checks"), ("power", "Power-on"), ("fw", "Firmware"), ("runs", "Runs"), ("film", "Film")]
+navs = [("tiers", "Tier 1 / 2"), ("prep", "Prep"), ("parts", "Parts"), ("layout", "Layout"), ("know", "Know parts"), ("wire", "Good wire"), ("meter", "Meter"), ("pins", "ESP32 pins"), ("b6", "Check B6")] + [(f"m{m[0]}", f"Module {m[0]}") for m in MODS] + \
+       [("dead", "Dead checks"), ("power", "Power-on"), ("fw", "Firmware"), ("runs", "Runs"), ("film", "Film"), ("words", "Words")]
 o('<style>.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:14px;padding:10px max(5vw,16px);overflow-x:auto;font-size:14px;font-weight:500;white-space:nowrap;align-items:center}.nav a{color:var(--ink);text-decoration:none;flex:none}.nav .pc{margin-left:auto;color:var(--ok);font-weight:700;flex:none}</style>')
 o('<nav class="nav">' + "".join(f'<a href="#{i}">{E(t)}</a>' for i, t in navs) + '<span class="pc" id="navp"></span></nav>')
 
+o(X.tiers_html(cb, copybox))
 # prep
 o('<section class="band alt" id="prep"><div class="wrap"><h2>The day before: get these done</h2><p>Each of these takes long or needs someone else. Done the day before, they cannot hold up the build.</p><ul class="cl">')
 o("".join(f'<li>{cb(f"pre-{i}", t)}<span>{E(t)}</span></li>' for i, t in enumerate(PREP)))
@@ -221,6 +224,7 @@ o('<table class="stack"><thead><tr><th>✓</th><th>Ref</th><th>Part</th><th>Qty<
 o("".join(f'<tr><td>{cb(f"part-{i}", r)}</td><td><b>{E(r)}</b></td><td class="t">{E(p)}</td><td>{q}</td></tr>' for i, (r, p, q) in enumerate(PARTS)))
 o('</tbody></table><div class="warn">Check when buying: PZEM-004T <b>10 A version</b> with the built-in shunt (not the 100 A clamp coil). Relay board <b>with a JD-VCC jumper</b>. Lamps <b>incandescent or halogen</b>, not LED.</div></div></section>')
 
+o(X.layout_html(cb)); o(X.parts_id_html()); o(X.wire_html()); o(X.meter_html())
 # pins
 def other(i):
     w = next(w for w in WK if w["id"] == i)
@@ -261,7 +265,13 @@ for idx, (mid, title, when, before, test) in enumerate(MODS):
     lv = mid in "123"
     o(f'<section class="band {"alt" if idx % 2 else ""}" id="m{mid}"><div class="wrap">')
     o(f'<h2><span class="n">{mid}</span>{E(title)}</h2>')
-    o(f'<div class="meta"><span>Person {WHO[mid]}</span><span>{COUNT[mid]} wires</span><span>about {TIME[mid]}</span><span>{"Low voltage, ESP32 on laptop USB" if lv else "Mains: plug OUT of the wall"}</span></div>')
+    o(f'<div class="meta"><span class="tier {"t1" if lv else "t2"}">{"Tier 1" if lv else "Tier 2"}</span><span>Person {WHO[mid]}</span><span>{COUNT[mid]} wires</span><span>about {TIME[mid]}</span><span>{"Low voltage, ESP32 on laptop USB" if lv else "Mains: plug OUT of the wall"}</span></div>')
+    kinds = {}
+    for w in WK:
+        if w["module"] == mid:
+            kinds[w["kind"]] = kinds.get(w["kind"], 0) + 1
+    o('<div class="mat"><b>Get ready:</b>' + "".join(f'<span><span class="sw" style="background:{COL[k]}"></span>{n} × {E(WIRE_TXT[k])}</span>' for k, n in kinds.items())
+      + ('<span>ferrules + markers</span><span>screwdriver, stripper, crimper</span>' if not lv else '<span>meter on DC V and continuity</span>') + '</div>')
     o('<div class="stp"><div class="figs">')
     if mid == "2":
         o(f'<div><h3 style="margin-top:0">First: build the X5 perfboard</h3><div class="fig">{X5FIG.svg()}</div></div><div><h3 style="margin-top:0">Then: the buttons</h3><div class="fig">{F[mid].svg()}</div></div>')
@@ -284,7 +294,10 @@ for idx, (mid, title, when, before, test) in enumerate(MODS):
           f'<td class="wid" style="color:{COL[w["kind"]]}">{w["id"]}</td><td class="t">{E(w["from"])}</td><td class="t">{E(w["to"])}</td>'
           f'<td><span class="sw" style="background:{COL[w["kind"]]}"></span>{E(WIRE_TXT[w["kind"]])}{cond}</td></tr>')
     o('</tbody></table>')
-    o('</div><div style="grid-column:1/-1">' + TEST + '</div></div></div></section>')
+    o('</div><div style="grid-column:1/-1">' + TEST +
+      f'<ul class="cl"><li>{cb(f"photo-{mid}", "photo saved")}<span>Photo of this module with the wire markers readable, saved as module{mid}.jpg (evidence for the report).</span></li></ul>' +
+      ('<div class="warn" style="margin-top:14px"><b>Tier 1 finish line.</b> Modules 1–3 done: go to <a href="#tier1done">Tier 1 is done when</a> and run those checks before starting any mains work.</div>' if mid == "3" else "") +
+      '</div></div></div></section>')
 
 # dead checks
 o('<section class="band" id="dead"><div class="wrap"><h2>Dead checks, with the supervisor</h2><p>Plug OUT, F1 and Q1 ON, E-stop released, lamps OUT, UPS off and unplugged.</p>')
@@ -319,6 +332,7 @@ o('<section class="band" id="film"><div class="wrap"><h2>What to film</h2><p>Pho
 o("".join(f'<li>{cb(f"film-{i}", t)}<span><b>Clip {i+1}.</b> {E(t)}</span></li>' for i, t in enumerate(VIDEO)))
 o('</ul></div></section>')
 
+o(X.gloss_html())
 # validation
 s = M.summary
 o(f"""<section class="band alt"><div class="wrap"><h2>Checked by computer before this page was made</h2>
