@@ -8,6 +8,7 @@ import { Kpi } from "@/components/kpi";
 import { DataTable, type Column } from "@/components/data-table";
 import { PlaybackBar } from "@/components/city/playback";
 import { useCanvasLoop } from "@/components/city/city-view";
+import { AdvicePanel } from "@/components/fleet/advice-panel";
 import { MapScene } from "@/components/fleet/map-scene";
 import { useActiveRun, useCity, useFleet, useMap, useMeta } from "@/lib/queries";
 import { useStepInt, useUI } from "@/lib/store";
@@ -85,6 +86,7 @@ export default function FleetPage() {
         <FeederDetail fleet={data} group={selected} level={lvl} />
       </div>
 
+      {data?.advice && <AdvicePanel fleet={data} adopted={adoptedSet(data, lvl)} selected={selected} onSelect={setSelected} />}
       <AdoptionCurves curve={data?.curve} level={lvl} onPick={(v) => setLevel(String(v) as Level)} />
       <FeederTable fleet={data} level={lvl} onPick={setSelected} />
       {data && (

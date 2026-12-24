@@ -212,3 +212,23 @@ the evening, so capping them at 200 W frees less power.
 It's the largest public 15-minute smart-meter dataset of Indian homes we found. We use the
 Tamil Nadu state average as a cross-check, and a DISCOM's smart-meter data would replace it in
 a pilot.
+
+## Control-room advice
+
+**Q: What does the DISCOM operator actually get from this?**
+A list each day of which feeders are likely to be in trouble, why, and what to do, written the day before. For example:
+"F07 could reach 354 kW on a 300 kW transformer from 17:30 to 22:00. Fill the water tank before 17:00; have the battery at
+95% by 17:30."
+
+**Q: How often is it right?**
+In simulation, on six weeks it had not seen, it warned about 91% of the days with a transformer trip. Feeders marked "act"
+tripped on 56% of those days, feeders marked "OK" on 3%. With GridSetu running, none tripped. Real feeders would score lower
+until the fuse curve is fitted to the DISCOM's own records.
+
+**Q: Can it predict power cuts?**
+Only the ones the day-ahead market can already see; in our stress week it warned about that one every time. The other
+shortage follows a power plant breaking down that evening. Nobody can predict that, which is why GridSetu always holds a
+reserve.
+
+**Q: Is this AI?**
+The forecast is a machine-learning model. The advice is fixed rules on top of it, so an operator can check every line.

@@ -626,6 +626,15 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
                  f"{su['water']['pumped_water_restored_m3_month']} m³", "water.pumped_water_restored_m3_month")):
             add(f"sustainability.{key}", val, unit, disp, f"{src}:{where}", check=False)
 
+    ad_path = out / "advice" / "advice.json"        # python -m gridsetu advice
+    if ad_path.exists():
+        sc_ = json.loads(ad_path.read_text(encoding="utf-8"))["score"]
+        src = "advice/advice.json:score"
+        for i, lv in enumerate(sc_["levels"]):
+            add(f"advice.{lv['level']}.tripped_pct", lv["tripped_pct"], "% of feeder-days", f"{lv['tripped_pct']:.0f}%",
+                f"{src}.levels.{i}.tripped_pct", check=False)
+        add("advice.trip_days_warned_pct", sc_["caught_pct"], "% of trip days", f"{sc_['caught_pct']:.0f}%", f"{src}.caught_pct", check=False)
+
     fy_path = out / "full_year" / "full_year.json"        # python -m gridsetu full-year
     if fy_path.exists():
         fy = json.loads(fy_path.read_text(encoding="utf-8"))

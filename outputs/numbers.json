@@ -3,9 +3,9 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-12-24T14:13:01+00:00",
-    "git_commit": "d50c156",
-    "python": "3.13.5",
+    "generated_at": "2026-12-24T14:35:30+00:00",
+    "git_commit": "eefb3f8",
+    "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
       "pandas": "2.3.3",
@@ -2498,6 +2498,34 @@
       "unit": "m3/month",
       "display": "283 m³",
       "source": "sustainability/sustainability.json:water.pumped_water_restored_m3_month",
+      "check": false
+    },
+    "advice.act.tripped_pct": {
+      "value": 55.7,
+      "unit": "% of feeder-days",
+      "display": "56%",
+      "source": "advice/advice.json:score.levels.0.tripped_pct",
+      "check": false
+    },
+    "advice.watch.tripped_pct": {
+      "value": 22.7,
+      "unit": "% of feeder-days",
+      "display": "23%",
+      "source": "advice/advice.json:score.levels.1.tripped_pct",
+      "check": false
+    },
+    "advice.ok.tripped_pct": {
+      "value": 3.4,
+      "unit": "% of feeder-days",
+      "display": "3%",
+      "source": "advice/advice.json:score.levels.2.tripped_pct",
+      "check": false
+    },
+    "advice.trip_days_warned_pct": {
+      "value": 90.6,
+      "unit": "% of trip days",
+      "display": "91%",
+      "source": "advice/advice.json:score.caught_pct",
       "check": false
     },
     "full_year.main.baseline.saidi_h": {

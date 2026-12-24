@@ -172,7 +172,17 @@ export interface FleetCurvePoint {
   household_dark_hours: number; critical_site_hours: number; r3_feeder_head_peak_kw: number;
   batteries_kwh: number;
 }
+export interface AdviceRow {
+  group: number; id: string; level: "act" | "watch" | "ok"; tags: string[]; trip_risk_pct: number;
+  peak_q50_kw: number; peak_q90_kw: number; loading_pct: number;
+  why: string[]; without: string[]; with: string[];
+  happened: { baseline: number; gridsetu: number };
+}
+export interface AdviceDay {
+  day: number; date: string; market_short: boolean; shortage_happened: boolean; feeders: AdviceRow[];
+}
 export interface FleetPayload extends Axis {
+  advice?: { days: AdviceDay[] };   // absent on runs cached before the advice panel existed
   state_codes: string[]; feeders: FleetFeederRow[]; curve: FleetCurvePoint[];
   states_b64: Record<"baseline" | "gridsetu", string>;   // uint8 [feeder][step]
   import_b64: Record<"baseline" | "gridsetu", string>;   // int16 LE kW [feeder][step]

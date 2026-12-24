@@ -124,7 +124,7 @@ def run_fleet(week) -> dict:
     n_groups = len(fleet)
     draws_base = sc.rng(31337)
     pilot_peak, pilot_comm = sc.feeder["target_peak_kw"], sc.feeder["community_solar_kwp"]
-    feeders = []
+    feeders, items = [], []
     for ff in fleet:
         if ff.is_pilot:
             fl, fc = week.feeder_loads, week.forecast
@@ -140,7 +140,9 @@ def run_fleet(week) -> dict:
             draws = np.random.default_rng(int(draws_base.integers(1 << 31))).random(sc.n_steps)
             res = {m: simulate_feeder(fsc, fl, fc, sig, m, draws) for m in ("baseline", "gridsetu")}
         feeders.append((ff, fl, res))
-    return summarise(sc, feeders)
+        items.append((ff, fl, fc, res))
+    from .advice import week_advice
+    return {**summarise(sc, feeders), "advice": week_advice(sc, items, sig0)}
 
 
 def _dark(ts):

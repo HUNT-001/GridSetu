@@ -124,6 +124,7 @@ The unit-commitment card solves the day-ahead schedule as a mixed-integer proble
 The pilot is one of 20 domestic feeders in R3. This page runs GridSetu on none of them, some, or all:
 - **Adoption level:** 0, 25, 50, 75 or 100%. The rollout starts with overloaded transformers, then feeders with a clinic or school.
 - **Map:** plants, the 220 kV lines with power flowing, R1 and R2 load zones that dim with shedding, and each R3 feeder's village. Every village shows its state at the playhead. Hover for details; click to open the feeder's week.
+- **Day-ahead advice:** which feeders to act on each day, why, and what to do, written from the forecast alone. On six unseen simulated weeks it warned about 91% of the days with a transformer trip ([how it is scored](docs/ADVICE.md)).
 - **What each step buys:** critical-site hours, dark home-hours, unserved energy and overload trips at every adoption level.
 - **All 20 feeders:** homes, transformer loading, critical sites, and outcomes under both controllers.
 

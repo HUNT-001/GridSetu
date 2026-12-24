@@ -21,7 +21,7 @@ export const NAV: { href: string; label: string; icon: IconName; title: string; 
   { href: "/feeder", label: "Pilot feeder", icon: "zap", title: "Pilot feeder F07",
     blurb: "Battery, tiers, curtailment requests and the Reliability Reserve." },
   { href: "/fleet", label: "City map", icon: "map", title: "City map and fleet",
-    blurb: "GridSetu on 1 feeder or all 20: what the rollout buys the city." },
+    blurb: "All 20 feeders: which need action each day, and what the rollout buys." },
   { href: "/households", label: "Households", icon: "users", title: "Households and fairness",
     blurb: "Every home on the feeder and every curtailment it received." },
   { href: "/wams", label: "Protection", icon: "activity", title: "Protection and WAMS",

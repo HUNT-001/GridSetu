@@ -19,6 +19,12 @@ def main(argv=None):
     r.add_argument("--config", default=None, help="scenario YAML (default config/city.yaml)")
     r.add_argument("--pf-every", type=int, default=2, help="run AC power flow every N steps")
     r.add_argument("--quiet", action="store_true")
+    ad = sub.add_parser("advice", help="score the control room's day-ahead feeder advice against what happened")
+    ad.add_argument("--out", default="outputs/advice")
+    bs = sub.add_parser("battery-size", help="the full-year study for several battery sizes (parallel, resumable)")
+    bs.add_argument("--out", default="outputs/battery_size")
+    bs.add_argument("--workers", type=int, default=None)
+    bs.add_argument("--quick", action="store_true", help="smoke test: every 13th week, one seed")
     wi = sub.add_parser("whatif", help="pre-compute the what-ifs that the hosted dashboard offers")
     wi.add_argument("--out", default="outputs/whatif")
     wi.add_argument("--workers", type=int, default=None)
@@ -191,6 +197,14 @@ def main(argv=None):
     if args.cmd == "p2p":
         from .p2p import run_study as run_p2p
         print(json.dumps(run_p2p(args.out)["scenarios"], indent=1))
+        return
+    if args.cmd == "advice":
+        from .advice import run_study
+        print(json.dumps(run_study(args.out)["score"], indent=2))
+        return
+    if args.cmd == "battery-size":
+        from .batterysize import run_study
+        run_study(args.out, args.workers, args.quick)
         return
     if args.cmd == "whatif":
         from .whatif import DEFAULT, key, run_study

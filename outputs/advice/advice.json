@@ -1,0 +1,49 @@
+{
+  "about": {
+    "label": "SIMULATION: 20 feeders, 7 days, 2 weeks per seed, one row per feeder and day",
+    "seeds": [
+      342,
+      442,
+      542
+    ],
+    "uses": "day-ahead forecast, day-ahead market and the T-24h reserve only",
+    "act_risk": 0.4,
+    "watch_risk": 0.15,
+    "short_share": 0.01,
+    "pilot_voltage_limit_kw": 291
+  },
+  "score": {
+    "feeder_days": 840,
+    "trip_days": 159,
+    "levels": [
+      {
+        "level": "act",
+        "feeder_days": 158,
+        "mean_risk_pct": 49.7,
+        "tripped": 88,
+        "tripped_pct": 55.7,
+        "tripped_with_gridsetu": 0
+      },
+      {
+        "level": "watch",
+        "feeder_days": 247,
+        "mean_risk_pct": 27.2,
+        "tripped": 56,
+        "tripped_pct": 22.7,
+        "tripped_with_gridsetu": 0
+      },
+      {
+        "level": "ok",
+        "feeder_days": 435,
+        "mean_risk_pct": 4.1,
+        "tripped": 15,
+        "tripped_pct": 3.4,
+        "tripped_with_gridsetu": 0
+      }
+    ],
+    "caught_pct": 90.6,
+    "shortage_days": 6,
+    "shortage_days_warned": 3,
+    "shortage_false_alarms": 0
+  }
+}

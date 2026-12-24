@@ -30,7 +30,7 @@ from ..simulate import stress_and_representative
 from ..wams import wams_study
 from ..citymap import build_map
 
-ENGINE_VERSION = "1.2.0"
+ENGINE_VERSION = "1.3.0"
 WEEKS = ("stress", "representative")
 STATE_CODES = ["normal", "cap", "sps_relief", "rotation_trip", "sps_trip", "cap_shortfall_trip",
                "cap_shortfall_trip+island", "rotation_trip+island", "sps_trip+island",
@@ -343,7 +343,8 @@ def fleet_payload(w) -> dict:
         states[m] = base64.b64encode(st.tobytes()).decode()       # [feeder][step]
         imports[m] = base64.b64encode(imp.tobytes()).decode()     # int16 little-endian kW
     return {**_week_axis(w), "state_codes": STATE_CODES, "feeders": r["feeders"], "curve": r["curve"],
-            "states_b64": states, "import_b64": imports, "note": r["note"]}
+            "states_b64": states, "import_b64": imports, "note": r["note"],
+            "advice": {"days": r["advice"]["days"]}}
 
 
 def uc_payload(w) -> dict:
