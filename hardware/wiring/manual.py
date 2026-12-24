@@ -642,7 +642,7 @@ pages.append(page("""
 for mid, title, when, before, test in MODS:
     extra = ""
     if mid == "2":
-        extra = f"<h3>Build the X5 perfboard</h3>{X5FIG.svg()}"
+        extra = f'<div style="break-before:page;break-inside:avoid"><h3>Build the X5 perfboard</h3>{X5FIG.svg()}</div>'
     pages.append(page(f"""
 <span class="tag {'lv' if mid in '123' else 'mains'}">Module {mid} · {E(when)}</span>
 <h2>{E(title)}</h2>
