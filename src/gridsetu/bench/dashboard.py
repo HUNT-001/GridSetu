@@ -3,6 +3,7 @@ It polls /state.json once a second. No internet, no external scripts."""
 from __future__ import annotations
 
 import json
+import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -55,7 +56,9 @@ def serve(ctl, port: int = 8765):
             self.end_headers()
             self.wfile.write(body)
 
-    srv = ThreadingHTTPServer(("127.0.0.1", port), H)
+    # Read-only page. On a Raspberry Pi set GRIDSETU_DASH_BIND=0.0.0.0 to view it from the laptop.
+    bind = os.environ.get("GRIDSETU_DASH_BIND", "127.0.0.1")
+    srv = ThreadingHTTPServer((bind, port), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    print(f"dashboard on http://localhost:{port}")
+    print(f"dashboard on http://{'localhost' if bind == '127.0.0.1' else '<this-device-ip>'}:{port}")
     return srv
