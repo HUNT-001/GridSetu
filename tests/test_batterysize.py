@@ -22,3 +22,16 @@ def test_summary_adds_weeks_and_averages_seeds():
     assert s["200"]["dark_home_hours"] == {"mean": 50.0, "min": 30.0, "max": 70.0}
     assert s["200"]["paused_h_worst_home_week"]["max"] == 1 and s["200"]["call_capacity_kw"]["mean"] == 100
     assert s["200_aged"]["cost"] == s["200"]["cost"]                      # an aged pack was bought new
+
+
+def test_published_sizes_support_the_written_conclusion():
+    """docs/BATTERY_SIZE.md: 100 kWh nearly doubles the pauses, 150 kWh stays close to the design, new and aged."""
+    d = json.loads((ROOT / "outputs" / "battery_size" / "battery_size.json").read_text(encoding="utf-8"))
+    assert not d["about"]["quick"] and set(d["about"]["sizes_kwh_kw"]) == set(B.SIZES)
+    for case in d["cases"].values():
+        g = lambda n, k: case[n][k]["mean"]  # noqa: E731
+        assert g("100", "paused_home_hours") > 1.9 * g("200", "paused_home_hours")
+        for a, b in (("150", "200"), ("150_aged", "200_aged")):
+            assert 0 <= g(a, "critical_outage_hours") - g(b, "critical_outage_hours") < 3
+            assert g(a, "paused_h_worst_home_week") < 1.1 * g(b, "paused_h_worst_home_week")
+        assert case["150"]["cost"]["per_home_month"] < 0.81 * case["200"]["cost"]["per_home_month"]

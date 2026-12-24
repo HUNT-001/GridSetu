@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Icon } from "@/components/icon";
 import { WhatIfCard } from "@/components/what-if";
+import { BatterySizeCard, FullYearCard } from "@/components/year-cards";
 import { api, IS_DEMO } from "@/lib/api";
 import { queryClient, useRunProgress, useRuns } from "@/lib/queries";
 import { useUI } from "@/lib/store";
@@ -29,6 +30,8 @@ export default function LabPage() {
   return (
     <div className="space-y-4">
       <WhatIfCard />
+      <FullYearCard />
+      <BatterySizeCard />
       {!IS_DEMO && <LiveLab />}
     </div>
   );

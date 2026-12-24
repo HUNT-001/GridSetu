@@ -635,6 +635,18 @@ def build_numbers(out_dir: str | Path = "outputs") -> dict:
                 f"{src}.levels.{i}.tripped_pct", check=False)
         add("advice.trip_days_warned_pct", sc_["caught_pct"], "% of trip days", f"{sc_['caught_pct']:.0f}%", f"{src}.caught_pct", check=False)
 
+    bz_path = out / "battery_size" / "battery_size.json"        # python -m gridsetu battery-size
+    if bz_path.exists():
+        for n, y in json.loads(bz_path.read_text(encoding="utf-8"))["cases"]["main"].items():
+            if n == "none":
+                continue
+            src = f"battery_size/battery_size.json:cases.main.{n}"
+            for k, unit, fmt in (("saidi_h", "h per household per year", "{:,.0f} h"), ("critical_outage_hours", "h/year", "{:,.0f} h"),
+                                 ("paused_home_hours", "home-hours/year", "{:,.0f}")):
+                add(f"battery_size.{n}.{k}", round(y[k]["mean"], 1), unit, fmt.format(y[k]["mean"]), f"{src}.{k}.mean", check=False)
+            add(f"battery_size.{n}.cost", y["cost"]["per_home_month"], "INR per home per month", f"₹{y['cost']['per_home_month']:.0f}",
+                f"{src}.cost.per_home_month", check=False)
+
     fy_path = out / "full_year" / "full_year.json"        # python -m gridsetu full-year
     if fy_path.exists():
         fy = json.loads(fy_path.read_text(encoding="utf-8"))

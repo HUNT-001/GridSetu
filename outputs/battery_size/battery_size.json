@@ -1,0 +1,1011 @@
+{
+  "about": {
+    "label": "SIMULATION on real 2025 weather (NASA POWER); load, prices and breakdown dates are synthetic",
+    "sizes_kwh_kw": {
+      "100": [
+        100,
+        50
+      ],
+      "100_aged": [
+        75,
+        50
+      ],
+      "150": [
+        150,
+        75
+      ],
+      "150_aged": [
+        112.5,
+        75
+      ],
+      "200": [
+        200,
+        100
+      ],
+      "200_aged": [
+        150,
+        100
+      ],
+      "300": [
+        300,
+        150
+      ]
+    },
+    "design": "200",
+    "quick": false,
+    "aged": "a pack after ten years at 25 % fade, same inverter; cost is that of the pack when new",
+    "cost": "business-case tariff, linear in size; extra grid energy not included"
+  },
+  "cases": {
+    "main": {
+      "none": {
+        "saidi_h": {
+          "mean": 489.5,
+          "min": 337.25,
+          "max": 570.75
+        },
+        "critical_outage_hours": {
+          "mean": 489.5,
+          "min": 337.25,
+          "max": 570.75
+        },
+        "overload_trips": {
+          "mean": 283.6,
+          "min": 182.0,
+          "max": 410.0
+        },
+        "total_unserved_kwh": {
+          "mean": 148922.5,
+          "min": 101326.19,
+          "max": 179783.67
+        },
+        "dark_home_hours": {
+          "mean": 533555.0,
+          "min": 367602.5,
+          "max": 622117.5
+        },
+        "lifeline_home_hours": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "battery_cycles": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "100": {
+        "saidi_h": {
+          "mean": 176.15,
+          "min": 104.43,
+          "max": 333.75
+        },
+        "critical_outage_hours": {
+          "mean": 34.7,
+          "min": 1.5,
+          "max": 152.25
+        },
+        "overload_trips": {
+          "mean": 9.2,
+          "min": 3.0,
+          "max": 18.0
+        },
+        "total_unserved_kwh": {
+          "mean": 65894.03,
+          "min": 41913.21,
+          "max": 99582.82
+        },
+        "dark_home_hours": {
+          "mean": 192004.9,
+          "min": 113824.25,
+          "max": 363791.75
+        },
+        "lifeline_home_hours": {
+          "mean": 54078.95,
+          "min": 44712.5,
+          "max": 79401.75
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 15117.51,
+          "min": 10167.68,
+          "max": 20187.08
+        },
+        "battery_cycles": {
+          "mean": 174.34,
+          "min": 155.7,
+          "max": 190.76
+        },
+        "paused_home_hours": {
+          "mean": 178485.75,
+          "min": 119425.75,
+          "max": 243308.0
+        },
+        "paused_h_worst_home_week": {
+          "mean": 30.35,
+          "min": 23.25,
+          "max": 42.5
+        },
+        "call_capacity_kw": {
+          "mean": 91.71,
+          "min": 89.06,
+          "max": 94.34
+        },
+        "cost": {
+          "battery": 276000,
+          "total": 410500,
+          "per_home_month": 31.4
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.2
+      },
+      "100_aged": {
+        "saidi_h": {
+          "mean": 177.14,
+          "min": 105.98,
+          "max": 334.53
+        },
+        "critical_outage_hours": {
+          "mean": 35.5,
+          "min": 1.75,
+          "max": 156.0
+        },
+        "overload_trips": {
+          "mean": 9.4,
+          "min": 4.0,
+          "max": 16.0
+        },
+        "total_unserved_kwh": {
+          "mean": 68682.15,
+          "min": 44511.11,
+          "max": 101770.47
+        },
+        "dark_home_hours": {
+          "mean": 193084.4,
+          "min": 115522.0,
+          "max": 364639.0
+        },
+        "lifeline_home_hours": {
+          "mean": 58119.7,
+          "min": 48299.75,
+          "max": 85142.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 19862.2,
+          "min": 13934.98,
+          "max": 25315.37
+        },
+        "battery_cycles": {
+          "mean": 85.54,
+          "min": 75.22,
+          "max": 97.79
+        },
+        "paused_home_hours": {
+          "mean": 240052.2,
+          "min": 167003.75,
+          "max": 311359.25
+        },
+        "paused_h_worst_home_week": {
+          "mean": 33.3,
+          "min": 25.75,
+          "max": 46.25
+        },
+        "call_capacity_kw": {
+          "mean": 88.38,
+          "min": 85.75,
+          "max": 91.0
+        },
+        "cost": {
+          "battery": 276000,
+          "total": 410500,
+          "per_home_month": 31.4
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.21
+      },
+      "150": {
+        "saidi_h": {
+          "mean": 165.51,
+          "min": 95.59,
+          "max": 326.69
+        },
+        "critical_outage_hours": {
+          "mean": 33.45,
+          "min": 1.25,
+          "max": 147.75
+        },
+        "overload_trips": {
+          "mean": 4.6,
+          "min": 1.0,
+          "max": 10.0
+        },
+        "total_unserved_kwh": {
+          "mean": 60310.38,
+          "min": 37374.71,
+          "max": 95670.77
+        },
+        "dark_home_hours": {
+          "mean": 180408.15,
+          "min": 104198.5,
+          "max": 356087.5
+        },
+        "lifeline_home_hours": {
+          "mean": 51714.1,
+          "min": 43401.5,
+          "max": 75649.75
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 10496.75,
+          "min": 6588.45,
+          "max": 14767.64
+        },
+        "battery_cycles": {
+          "mean": 256.86,
+          "min": 248.01,
+          "max": 264.95
+        },
+        "paused_home_hours": {
+          "mean": 119921.25,
+          "min": 76131.25,
+          "max": 173031.25
+        },
+        "paused_h_worst_home_week": {
+          "mean": 26.95,
+          "min": 20.25,
+          "max": 37.75
+        },
+        "call_capacity_kw": {
+          "mean": 97.92,
+          "min": 95.13,
+          "max": 100.57
+        },
+        "cost": {
+          "battery": 414000,
+          "total": 548500,
+          "per_home_month": 41.9
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.55
+      },
+      "150_aged": {
+        "saidi_h": {
+          "mean": 174.44,
+          "min": 103.65,
+          "max": 332.49
+        },
+        "critical_outage_hours": {
+          "mean": 34.5,
+          "min": 1.5,
+          "max": 151.25
+        },
+        "overload_trips": {
+          "mean": 8.0,
+          "min": 3.0,
+          "max": 15.0
+        },
+        "total_unserved_kwh": {
+          "mean": 64569.88,
+          "min": 40983.26,
+          "max": 98515.65
+        },
+        "dark_home_hours": {
+          "mean": 190136.95,
+          "min": 112978.0,
+          "max": 362416.75
+        },
+        "lifeline_home_hours": {
+          "mean": 53226.7,
+          "min": 44071.75,
+          "max": 78090.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 13486.85,
+          "min": 8803.74,
+          "max": 18337.63
+        },
+        "battery_cycles": {
+          "mean": 201.53,
+          "min": 185.98,
+          "max": 216.36
+        },
+        "paused_home_hours": {
+          "mean": 156970.0,
+          "min": 102313.75,
+          "max": 218278.75
+        },
+        "paused_h_worst_home_week": {
+          "mean": 29.0,
+          "min": 22.5,
+          "max": 41.25
+        },
+        "call_capacity_kw": {
+          "mean": 93.34,
+          "min": 90.67,
+          "max": 95.98
+        },
+        "cost": {
+          "battery": 414000,
+          "total": 548500,
+          "per_home_month": 41.9
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.6
+      },
+      "200": {
+        "saidi_h": {
+          "mean": 158.33,
+          "min": 90.75,
+          "max": 319.87
+        },
+        "critical_outage_hours": {
+          "mean": 32.1,
+          "min": 0.75,
+          "max": 144.5
+        },
+        "overload_trips": {
+          "mean": 2.6,
+          "min": 1.0,
+          "max": 8.0
+        },
+        "total_unserved_kwh": {
+          "mean": 56570.82,
+          "min": 34680.61,
+          "max": 92637.85
+        },
+        "dark_home_hours": {
+          "mean": 172583.2,
+          "min": 98918.25,
+          "max": 348656.5
+        },
+        "lifeline_home_hours": {
+          "mean": 48481.15,
+          "min": 39921.75,
+          "max": 71105.5
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 8130.63,
+          "min": 5049.27,
+          "max": 11735.53
+        },
+        "battery_cycles": {
+          "mean": 303.52,
+          "min": 296.5,
+          "max": 308.06
+        },
+        "paused_home_hours": {
+          "mean": 91983.25,
+          "min": 59548.75,
+          "max": 135895.0
+        },
+        "paused_h_worst_home_week": {
+          "mean": 25.5,
+          "min": 18.5,
+          "max": 36.5
+        },
+        "call_capacity_kw": {
+          "mean": 103.38,
+          "min": 100.57,
+          "max": 106.02
+        },
+        "cost": {
+          "battery": 552000,
+          "total": 686500,
+          "per_home_month": 52.5
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.9
+      },
+      "200_aged": {
+        "saidi_h": {
+          "mean": 167.97,
+          "min": 97.36,
+          "max": 327.94
+        },
+        "critical_outage_hours": {
+          "mean": 33.5,
+          "min": 1.5,
+          "max": 147.0
+        },
+        "overload_trips": {
+          "mean": 5.2,
+          "min": 1.0,
+          "max": 13.0
+        },
+        "total_unserved_kwh": {
+          "mean": 60911.16,
+          "min": 37786.55,
+          "max": 95931.69
+        },
+        "dark_home_hours": {
+          "mean": 183086.05,
+          "min": 106118.25,
+          "max": 357450.75
+        },
+        "lifeline_home_hours": {
+          "mean": 50660.45,
+          "min": 41619.0,
+          "max": 74496.5
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 10495.0,
+          "min": 6610.04,
+          "max": 14817.31
+        },
+        "battery_cycles": {
+          "mean": 256.03,
+          "min": 247.62,
+          "max": 263.69
+        },
+        "paused_home_hours": {
+          "mean": 119668.75,
+          "min": 76286.25,
+          "max": 173406.0
+        },
+        "paused_h_worst_home_week": {
+          "mean": 26.8,
+          "min": 20.5,
+          "max": 37.75
+        },
+        "call_capacity_kw": {
+          "mean": 97.91,
+          "min": 95.12,
+          "max": 100.54
+        },
+        "cost": {
+          "battery": 552000,
+          "total": 686500,
+          "per_home_month": 52.5
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.96
+      },
+      "300": {
+        "saidi_h": {
+          "mean": 146.93,
+          "min": 79.92,
+          "max": 310.54
+        },
+        "critical_outage_hours": {
+          "mean": 31.2,
+          "min": 0.75,
+          "max": 142.0
+        },
+        "overload_trips": {
+          "mean": 0.6,
+          "min": 0.0,
+          "max": 2.0
+        },
+        "total_unserved_kwh": {
+          "mean": 51677.69,
+          "min": 30483.01,
+          "max": 89053.6
+        },
+        "dark_home_hours": {
+          "mean": 160150.3,
+          "min": 87116.75,
+          "max": 338494.0
+        },
+        "lifeline_home_hours": {
+          "mean": 42981.5,
+          "min": 35469.5,
+          "max": 61615.5
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 5933.67,
+          "min": 3721.34,
+          "max": 8947.98
+        },
+        "battery_cycles": {
+          "mean": 316.11,
+          "min": 303.47,
+          "max": 324.29
+        },
+        "paused_home_hours": {
+          "mean": 66728.55,
+          "min": 43594.75,
+          "max": 101869.25
+        },
+        "paused_h_worst_home_week": {
+          "mean": 22.2,
+          "min": 16.0,
+          "max": 31.25
+        },
+        "call_capacity_kw": {
+          "mean": 112.75,
+          "min": 110.09,
+          "max": 114.96
+        },
+        "cost": {
+          "battery": 828000,
+          "total": 962500,
+          "per_home_month": 73.6
+        },
+        "service_cost_per_avoided_home_hour_inr": 2.58
+      }
+    },
+    "low": {
+      "none": {
+        "saidi_h": {
+          "mean": 465.83,
+          "min": 355.0,
+          "max": 552.75
+        },
+        "critical_outage_hours": {
+          "mean": 465.83,
+          "min": 355.0,
+          "max": 552.75
+        },
+        "overload_trips": {
+          "mean": 362.67,
+          "min": 297.0,
+          "max": 418.0
+        },
+        "total_unserved_kwh": {
+          "mean": 146559.64,
+          "min": 110189.48,
+          "max": 174756.03
+        },
+        "dark_home_hours": {
+          "mean": 507758.33,
+          "min": 386950.0,
+          "max": 602497.5
+        },
+        "lifeline_home_hours": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "battery_cycles": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "100": {
+        "saidi_h": {
+          "mean": 98.18,
+          "min": 54.26,
+          "max": 130.46
+        },
+        "critical_outage_hours": {
+          "mean": 4.42,
+          "min": 1.0,
+          "max": 8.0
+        },
+        "overload_trips": {
+          "mean": 15.67,
+          "min": 10.0,
+          "max": 21.0
+        },
+        "total_unserved_kwh": {
+          "mean": 41890.29,
+          "min": 24405.57,
+          "max": 54052.9
+        },
+        "dark_home_hours": {
+          "mean": 107019.67,
+          "min": 59148.75,
+          "max": 142196.5
+        },
+        "lifeline_home_hours": {
+          "mean": 33408.08,
+          "min": 17513.5,
+          "max": 43698.25
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 16627.06,
+          "min": 12994.93,
+          "max": 18455.59
+        },
+        "battery_cycles": {
+          "mean": 177.71,
+          "min": 163.78,
+          "max": 188.29
+        },
+        "paused_home_hours": {
+          "mean": 195822.5,
+          "min": 151412.25,
+          "max": 218142.5
+        },
+        "paused_h_worst_home_week": {
+          "mean": 28.58,
+          "min": 26.25,
+          "max": 30.5
+        },
+        "call_capacity_kw": {
+          "mean": 93.47,
+          "min": 92.35,
+          "max": 94.33
+        },
+        "cost": {
+          "battery": 276000,
+          "total": 410500,
+          "per_home_month": 31.4
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.02
+      },
+      "100_aged": {
+        "saidi_h": {
+          "mean": 99.79,
+          "min": 58.02,
+          "max": 131.51
+        },
+        "critical_outage_hours": {
+          "mean": 4.67,
+          "min": 1.0,
+          "max": 8.5
+        },
+        "overload_trips": {
+          "mean": 16.67,
+          "min": 13.0,
+          "max": 21.0
+        },
+        "total_unserved_kwh": {
+          "mean": 45073.76,
+          "min": 27949.97,
+          "max": 57230.64
+        },
+        "dark_home_hours": {
+          "mean": 108774.08,
+          "min": 63245.5,
+          "max": 143342.25
+        },
+        "lifeline_home_hours": {
+          "mean": 35998.5,
+          "min": 18743.5,
+          "max": 47352.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 22318.41,
+          "min": 18429.44,
+          "max": 24293.84
+        },
+        "battery_cycles": {
+          "mean": 79.65,
+          "min": 68.22,
+          "max": 88.56
+        },
+        "paused_home_hours": {
+          "mean": 270010.0,
+          "min": 221282.5,
+          "max": 295178.75
+        },
+        "paused_h_worst_home_week": {
+          "mean": 31.83,
+          "min": 27.25,
+          "max": 36.25
+        },
+        "call_capacity_kw": {
+          "mean": 90.13,
+          "min": 89.03,
+          "max": 91.0
+        },
+        "cost": {
+          "battery": 276000,
+          "total": 410500,
+          "per_home_month": 31.4
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.03
+      },
+      "150": {
+        "saidi_h": {
+          "mean": 86.14,
+          "min": 48.48,
+          "max": 112.9
+        },
+        "critical_outage_hours": {
+          "mean": 3.92,
+          "min": 0.75,
+          "max": 7.0
+        },
+        "overload_trips": {
+          "mean": 7.67,
+          "min": 6.0,
+          "max": 9.0
+        },
+        "total_unserved_kwh": {
+          "mean": 35728.53,
+          "min": 20377.46,
+          "max": 46050.82
+        },
+        "dark_home_hours": {
+          "mean": 93892.42,
+          "min": 52838.0,
+          "max": 123062.0
+        },
+        "lifeline_home_hours": {
+          "mean": 32156.25,
+          "min": 16194.25,
+          "max": 42163.75
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 11098.08,
+          "min": 7852.0,
+          "max": 12740.18
+        },
+        "battery_cycles": {
+          "mean": 258.0,
+          "min": 250.56,
+          "max": 263.92
+        },
+        "paused_home_hours": {
+          "mean": 124876.75,
+          "min": 87111.75,
+          "max": 143783.5
+        },
+        "paused_h_worst_home_week": {
+          "mean": 25.58,
+          "min": 24.25,
+          "max": 27.5
+        },
+        "call_capacity_kw": {
+          "mean": 99.75,
+          "min": 98.56,
+          "max": 100.59
+        },
+        "cost": {
+          "battery": 414000,
+          "total": 548500,
+          "per_home_month": 41.9
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.33
+      },
+      "150_aged": {
+        "saidi_h": {
+          "mean": 95.67,
+          "min": 53.75,
+          "max": 125.93
+        },
+        "critical_outage_hours": {
+          "mean": 4.5,
+          "min": 1.0,
+          "max": 8.25
+        },
+        "overload_trips": {
+          "mean": 13.67,
+          "min": 10.0,
+          "max": 17.0
+        },
+        "total_unserved_kwh": {
+          "mean": 40324.13,
+          "min": 23507.45,
+          "max": 51845.32
+        },
+        "dark_home_hours": {
+          "mean": 104275.58,
+          "min": 58588.75,
+          "max": 137263.25
+        },
+        "lifeline_home_hours": {
+          "mean": 33069.5,
+          "min": 17148.75,
+          "max": 43512.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 14792.19,
+          "min": 11357.31,
+          "max": 16550.31
+        },
+        "battery_cycles": {
+          "mean": 204.44,
+          "min": 190.41,
+          "max": 214.06
+        },
+        "paused_home_hours": {
+          "mean": 171461.0,
+          "min": 130210.0,
+          "max": 192685.75
+        },
+        "paused_h_worst_home_week": {
+          "mean": 27.42,
+          "min": 24.75,
+          "max": 29.0
+        },
+        "call_capacity_kw": {
+          "mean": 95.11,
+          "min": 93.97,
+          "max": 95.98
+        },
+        "cost": {
+          "battery": 414000,
+          "total": 548500,
+          "per_home_month": 41.9
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.36
+      },
+      "200": {
+        "saidi_h": {
+          "mean": 78.25,
+          "min": 42.2,
+          "max": 105.08
+        },
+        "critical_outage_hours": {
+          "mean": 3.33,
+          "min": 0.5,
+          "max": 5.75
+        },
+        "overload_trips": {
+          "mean": 2.67,
+          "min": 2.0,
+          "max": 4.0
+        },
+        "total_unserved_kwh": {
+          "mean": 31676.21,
+          "min": 17228.47,
+          "max": 41708.43
+        },
+        "dark_home_hours": {
+          "mean": 85289.67,
+          "min": 45998.0,
+          "max": 114532.75
+        },
+        "lifeline_home_hours": {
+          "mean": 30122.33,
+          "min": 14971.25,
+          "max": 39192.0
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 8072.13,
+          "min": 5247.49,
+          "max": 9584.31
+        },
+        "battery_cycles": {
+          "mean": 304.16,
+          "min": 300.55,
+          "max": 306.21
+        },
+        "paused_home_hours": {
+          "mean": 88751.75,
+          "min": 57292.0,
+          "max": 105649.5
+        },
+        "paused_h_worst_home_week": {
+          "mean": 23.75,
+          "min": 22.0,
+          "max": 26.25
+        },
+        "call_capacity_kw": {
+          "mean": 105.11,
+          "min": 103.85,
+          "max": 105.99
+        },
+        "cost": {
+          "battery": 552000,
+          "total": 686500,
+          "per_home_month": 52.5
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.62
+      },
+      "200_aged": {
+        "saidi_h": {
+          "mean": 88.55,
+          "min": 49.71,
+          "max": 118.65
+        },
+        "critical_outage_hours": {
+          "mean": 3.92,
+          "min": 0.75,
+          "max": 7.0
+        },
+        "overload_trips": {
+          "mean": 9.0,
+          "min": 7.0,
+          "max": 13.0
+        },
+        "total_unserved_kwh": {
+          "mean": 36356.71,
+          "min": 20743.24,
+          "max": 47610.55
+        },
+        "dark_home_hours": {
+          "mean": 96515.0,
+          "min": 54189.25,
+          "max": 129324.25
+        },
+        "lifeline_home_hours": {
+          "mean": 31472.0,
+          "min": 15831.0,
+          "max": 41087.5
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 11131.23,
+          "min": 7898.78,
+          "max": 12773.06
+        },
+        "battery_cycles": {
+          "mean": 256.93,
+          "min": 249.89,
+          "max": 262.78
+        },
+        "paused_home_hours": {
+          "mean": 125152.92,
+          "min": 87523.0,
+          "max": 144567.25
+        },
+        "paused_h_worst_home_week": {
+          "mean": 25.67,
+          "min": 23.75,
+          "max": 27.75
+        },
+        "call_capacity_kw": {
+          "mean": 99.73,
+          "min": 98.54,
+          "max": 100.57
+        },
+        "cost": {
+          "battery": 552000,
+          "total": 686500,
+          "per_home_month": 52.5
+        },
+        "service_cost_per_avoided_home_hour_inr": 1.67
+      },
+      "300": {
+        "saidi_h": {
+          "mean": 69.77,
+          "min": 38.17,
+          "max": 92.5
+        },
+        "critical_outage_hours": {
+          "mean": 2.0,
+          "min": 0.5,
+          "max": 3.5
+        },
+        "overload_trips": {
+          "mean": 0.33,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "total_unserved_kwh": {
+          "mean": 27792.68,
+          "min": 14986.69,
+          "max": 36416.22
+        },
+        "dark_home_hours": {
+          "mean": 76047.75,
+          "min": 41606.25,
+          "max": 100825.25
+        },
+        "lifeline_home_hours": {
+          "mean": 27052.83,
+          "min": 13747.75,
+          "max": 34362.5
+        },
+        "tier3_curtailed_kwh": {
+          "mean": 5301.2,
+          "min": 2871.13,
+          "max": 6666.14
+        },
+        "battery_cycles": {
+          "mean": 320.65,
+          "min": 318.22,
+          "max": 322.13
+        },
+        "paused_home_hours": {
+          "mean": 58109.67,
+          "min": 32337.25,
+          "max": 72619.5
+        },
+        "paused_h_worst_home_week": {
+          "mean": 19.42,
+          "min": 17.25,
+          "max": 21.25
+        },
+        "call_capacity_kw": {
+          "mean": 114.0,
+          "min": 112.78,
+          "max": 114.63
+        },
+        "cost": {
+          "battery": 828000,
+          "total": 962500,
+          "per_home_month": 73.6
+        },
+        "service_cost_per_avoided_home_hour_inr": 2.23
+      }
+    }
+  }
+}

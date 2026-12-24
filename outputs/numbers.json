@@ -3,8 +3,8 @@
     "label": "SIMULATION: synthetic data, not field measurement",
     "seeds": 3,
     "month_definition": "3 representative weeks + 1 stress week",
-    "generated_at": "2026-12-24T14:35:30+00:00",
-    "git_commit": "eefb3f8",
+    "generated_at": "2026-12-24T19:14:41+00:00",
+    "git_commit": "5a164ed",
     "python": "3.13.18",
     "libraries": {
       "numpy": "2.4.6",
@@ -2526,6 +2526,202 @@
       "unit": "% of trip days",
       "display": "91%",
       "source": "advice/advice.json:score.caught_pct",
+      "check": false
+    },
+    "battery_size.100.saidi_h": {
+      "value": 176.2,
+      "unit": "h per household per year",
+      "display": "176 h",
+      "source": "battery_size/battery_size.json:cases.main.100.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.100.critical_outage_hours": {
+      "value": 34.7,
+      "unit": "h/year",
+      "display": "35 h",
+      "source": "battery_size/battery_size.json:cases.main.100.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.100.paused_home_hours": {
+      "value": 178485.8,
+      "unit": "home-hours/year",
+      "display": "178,486",
+      "source": "battery_size/battery_size.json:cases.main.100.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.100.cost": {
+      "value": 31.4,
+      "unit": "INR per home per month",
+      "display": "₹31",
+      "source": "battery_size/battery_size.json:cases.main.100.cost.per_home_month",
+      "check": false
+    },
+    "battery_size.100_aged.saidi_h": {
+      "value": 177.1,
+      "unit": "h per household per year",
+      "display": "177 h",
+      "source": "battery_size/battery_size.json:cases.main.100_aged.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.100_aged.critical_outage_hours": {
+      "value": 35.5,
+      "unit": "h/year",
+      "display": "36 h",
+      "source": "battery_size/battery_size.json:cases.main.100_aged.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.100_aged.paused_home_hours": {
+      "value": 240052.2,
+      "unit": "home-hours/year",
+      "display": "240,052",
+      "source": "battery_size/battery_size.json:cases.main.100_aged.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.100_aged.cost": {
+      "value": 31.4,
+      "unit": "INR per home per month",
+      "display": "₹31",
+      "source": "battery_size/battery_size.json:cases.main.100_aged.cost.per_home_month",
+      "check": false
+    },
+    "battery_size.150.saidi_h": {
+      "value": 165.5,
+      "unit": "h per household per year",
+      "display": "166 h",
+      "source": "battery_size/battery_size.json:cases.main.150.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.150.critical_outage_hours": {
+      "value": 33.5,
+      "unit": "h/year",
+      "display": "33 h",
+      "source": "battery_size/battery_size.json:cases.main.150.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.150.paused_home_hours": {
+      "value": 119921.2,
+      "unit": "home-hours/year",
+      "display": "119,921",
+      "source": "battery_size/battery_size.json:cases.main.150.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.150.cost": {
+      "value": 41.9,
+      "unit": "INR per home per month",
+      "display": "₹42",
+      "source": "battery_size/battery_size.json:cases.main.150.cost.per_home_month",
+      "check": false
+    },
+    "battery_size.150_aged.saidi_h": {
+      "value": 174.4,
+      "unit": "h per household per year",
+      "display": "174 h",
+      "source": "battery_size/battery_size.json:cases.main.150_aged.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.150_aged.critical_outage_hours": {
+      "value": 34.5,
+      "unit": "h/year",
+      "display": "34 h",
+      "source": "battery_size/battery_size.json:cases.main.150_aged.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.150_aged.paused_home_hours": {
+      "value": 156970.0,
+      "unit": "home-hours/year",
+      "display": "156,970",
+      "source": "battery_size/battery_size.json:cases.main.150_aged.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.150_aged.cost": {
+      "value": 41.9,
+      "unit": "INR per home per month",
+      "display": "₹42",
+      "source": "battery_size/battery_size.json:cases.main.150_aged.cost.per_home_month",
+      "check": false
+    },
+    "battery_size.200.saidi_h": {
+      "value": 158.3,
+      "unit": "h per household per year",
+      "display": "158 h",
+      "source": "battery_size/battery_size.json:cases.main.200.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.200.critical_outage_hours": {
+      "value": 32.1,
+      "unit": "h/year",
+      "display": "32 h",
+      "source": "battery_size/battery_size.json:cases.main.200.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.200.paused_home_hours": {
+      "value": 91983.2,
+      "unit": "home-hours/year",
+      "display": "91,983",
+      "source": "battery_size/battery_size.json:cases.main.200.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.200.cost": {
+      "value": 52.5,
+      "unit": "INR per home per month",
+      "display": "₹52",
+      "source": "battery_size/battery_size.json:cases.main.200.cost.per_home_month",
+      "check": false
+    },
+    "battery_size.200_aged.saidi_h": {
+      "value": 168.0,
+      "unit": "h per household per year",
+      "display": "168 h",
+      "source": "battery_size/battery_size.json:cases.main.200_aged.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.200_aged.critical_outage_hours": {
+      "value": 33.5,
+      "unit": "h/year",
+      "display": "34 h",
+      "source": "battery_size/battery_size.json:cases.main.200_aged.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.200_aged.paused_home_hours": {
+      "value": 119668.8,
+      "unit": "home-hours/year",
+      "display": "119,669",
+      "source": "battery_size/battery_size.json:cases.main.200_aged.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.200_aged.cost": {
+      "value": 52.5,
+      "unit": "INR per home per month",
+      "display": "₹52",
+      "source": "battery_size/battery_size.json:cases.main.200_aged.cost.per_home_month",
+      "check": false
+    },
+    "battery_size.300.saidi_h": {
+      "value": 146.9,
+      "unit": "h per household per year",
+      "display": "147 h",
+      "source": "battery_size/battery_size.json:cases.main.300.saidi_h.mean",
+      "check": false
+    },
+    "battery_size.300.critical_outage_hours": {
+      "value": 31.2,
+      "unit": "h/year",
+      "display": "31 h",
+      "source": "battery_size/battery_size.json:cases.main.300.critical_outage_hours.mean",
+      "check": false
+    },
+    "battery_size.300.paused_home_hours": {
+      "value": 66728.6,
+      "unit": "home-hours/year",
+      "display": "66,729",
+      "source": "battery_size/battery_size.json:cases.main.300.paused_home_hours.mean",
+      "check": false
+    },
+    "battery_size.300.cost": {
+      "value": 73.6,
+      "unit": "INR per home per month",
+      "display": "₹74",
+      "source": "battery_size/battery_size.json:cases.main.300.cost.per_home_month",
       "check": false
     },
     "full_year.main.baseline.saidi_h": {

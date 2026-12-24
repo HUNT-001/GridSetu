@@ -54,6 +54,12 @@ is one run in five where both coal units were out at once. A 200 kWh battery can
 through a shortage that lasts days. In those weeks a plain battery that ignores the DISCOM does
 slightly better for the clinic, because GridSetu also spends energy on the DISCOM's calls.
 
+**Q: Why 200 kWh? Would a smaller battery do?**
+We ran the same year with four sizes. 100 kWh is too small: it cuts outage almost as well, but only by pausing home
+appliances nearly twice as long. 300 kWh costs 40% more for 11 fewer hours a year. 150 kWh would work: 20% cheaper, a 66% cut
+in hours without power instead of 68%, and 30% more pauses, and it holds up after ten years. We designed for 200 kWh to keep
+pauses low, and would offer 150 kWh to a DISCOM with a tighter budget (docs/BATTERY_SIZE.md).
+
 ## Sustainability
 
 **Q: Does GridSetu cut emissions?**
