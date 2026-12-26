@@ -2006,13 +2006,13 @@
 {
 "id": "W38",
 "a": "K1.R6.NO",
-"b": "S3.L",
+"b": "L7.L",
 "kind": "L",
 "cond": null,
 "module": "7",
 "ct": null,
 "from": "relay board K1, relay R6, NO screw",
-"to": "S3 \u00b7 group 3 socket, L screw",
+"to": "lamp L7 holder, L screw",
 "pts": [
 [
 611.0,
@@ -2034,21 +2034,21 @@
 },
 {
 "id": "W39",
-"a": "S3.N",
+"a": "L7.N",
 "b": "X2.N10b",
 "kind": "N",
 "cond": null,
 "module": "7",
 "ct": null,
-"from": "S3 \u00b7 group 3 socket, N screw",
+"from": "lamp L7 holder, N screw",
 "to": "X2 N10, lower screw",
 "pts": [
 [
-2385.0,
+2375.0,
 930.0
 ],
 [
-2385.0,
+2375.0,
 1224.0
 ],
 [
@@ -2389,35 +2389,6 @@
 ],
 [
 1945.0,
-1311.0
-]
-]
-},
-{
-"id": "E05",
-"a": "S3.PE",
-"b": "PE.3",
-"kind": "PE",
-"cond": null,
-"module": "9",
-"ct": null,
-"from": "S3 \u00b7 group 3 socket, PE screw",
-"to": "earth bar PE, screw 3 (S3)",
-"pts": [
-[
-2425.0,
-930.0
-],
-[
-2425.0,
-1044.0
-],
-[
-1985.0,
-1044.0
-],
-[
-1985.0,
 1311.0
 ]
 ]

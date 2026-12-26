@@ -266,13 +266,6 @@
   "cond": null
  },
  {
-  "id": "E05",
-  "from": "S3 \u00b7 group 3 socket, PE screw",
-  "to": "earth bar PE, screw 3 (S3)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
   "id": "E06",
   "from": "S4 \u00b7 aux socket, PE screw",
   "to": "earth bar PE, screw 4 (S4)",
@@ -590,13 +583,13 @@
  {
   "id": "W38",
   "from": "relay board K1, relay R6, NO screw",
-  "to": "S3 \u00b7 group 3 socket, L screw",
+  "to": "lamp L7 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
   "id": "W39",
-  "from": "S3 \u00b7 group 3 socket, N screw",
+  "from": "lamp L7 holder, N screw",
   "to": "X2 N10, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null

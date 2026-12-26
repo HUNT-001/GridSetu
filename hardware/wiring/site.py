@@ -53,7 +53,7 @@ PREP = [
  "Laptop: repo installed (pip install -e .), mosquitto running, keys made (python -m gridsetu.bench.keys).",
  "Firmware flashed once with secrets.h filled in; serial monitor at 115200 prints \"GridSetu edge ready\".",
  "Rehearsal without mains passes: python -m gridsetu.bench.run --device fake --fast.",
- "Ferrule markers printed or written for all 89 wire numbers (C01–C34, W01–W42, U01–U06, E01–E07).",
+ "Ferrule markers printed or written for all 88 wire numbers (C01–C34, W01–W42, U01–U06, E01–E04, E06, E07; no E05).",
  "Supervisor booked for the dead checks and power-on (afternoon).",
 ]
 

@@ -41,7 +41,7 @@ class DSU:
 RELAYS = [f"R{i}" for i in range(1, 9)]
 # loads: (name, L terminal, N terminal) - impedances, never shorts
 LOADS = [("L1", "L1.L", "L1.N"), ("L2", "L2.L", "L2.N"), ("L3", "L3.L", "L3.N"), ("L4", "L4.L", "L4.N"),
-         ("L5", "L5.L", "L5.N"), ("L6", "L6.L", "L6.N"), ("S3 (L7)", "S3.L", "S3.N"),
+         ("L5", "L5.L", "L5.N"), ("L6", "L6.L", "L6.N"), ("L7", "L7.L", "L7.N"),
          ("S1 (battery stand-in)", "S1.L", "S1.N"), ("S4 (G1 coil supply)", "S4.L", "S4.N"), ("L8", "L8.L", "L8.N")]
 # PZEM 100 A meters: each measures the current in ONE live wire that passes through its CT ring
 CT_WIRE = {w["ct"]: (w["a"], w["b"]) for w in WK if w.get("ct")}
@@ -52,7 +52,7 @@ def expected_live(st):
     up = st["F1"] and st["Q1"] and st["S0"]
     feed = up and st["R1"] and st["R2"]
     e = {"S4 (G1 coil supply)": up, "L1": feed, "L2": feed, "L3": feed and st["R7"], "L4": feed and st["R8"],
-         "L5": feed and st["R4"], "L6": feed and st["R5"], "S3 (L7)": feed and st["R6"], "S1 (battery stand-in)": feed and st["R3"]}
+         "L5": feed and st["R4"], "L6": feed and st["R5"], "L7": feed and st["R6"], "S1 (battery stand-in)": feed and st["R3"]}
     return e
 
 
@@ -112,8 +112,8 @@ for bits in itertools.product([0, 1], repeat=11):
                     fail(f"{tp} still connected to the grid with R1 and R2 open, state {st}")
         # metering: remove a shunt and the loads it should carry must go dead
         if b6 is False and any(exp.values()):
-            for m, carried in (("M1", ["L1", "L2", "L3", "L4", "L5", "L6", "S3 (L7)", "S1 (battery stand-in)"]),
-                               ("M3", ["L5", "L6", "S3 (L7)"])):
+            for m, carried in (("M1", ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "S1 (battery stand-in)"]),
+                               ("M3", ["L5", "L6", "L7"])):
                 d2 = build(st, b6, drop_shunt=m)
                 r2L = d2.f("CORD.L")
                 for name, lt, nt in LOADS:
@@ -188,7 +188,7 @@ for t, n in count.items():
 two = sorted(t for t, n in count.items() if n == 2)
 notes.append("Two conductors under one screw (allowed, use a twin ferrule or two ferrules): " + ", ".join(two))
 
-for t in ["X1.PEt", "S1.PE", "S3.PE", "S4.PE", "X4.PEt", "P2.PE"]:
+for t in ["X1.PEt", "S1.PE", "S4.PE", "X4.PEt", "P2.PE"]:
     if d.f(t) != pe:
         fail(f"earth point {t} does not reach the supply earth")
 
@@ -197,7 +197,7 @@ roles = dict(re.findall(r'"(G\d)": "(R\d)"', CFG.split("GROUP_RELAY")[1].split("
 lamp = dict(re.findall(r'"(G\d)": "(L\d)"', CFG.split("GROUP_LAMP")[1].split("\n")[0]))
 batt = re.search(r'BATTERY_RELAY = "(R\d)"', CFG).group(1)
 prof = dict(re.findall(r'"(L\d)": "(R\d)"', CFG.split("PROFILE_RELAYS")[1].split("\n")[0]))
-LOAD_OF = {"L5": "L5", "L6": "L6", "L7": "S3 (L7)", "L3": "L3", "L4": "L4"}
+LOAD_OF = {"L5": "L5", "L6": "L6", "L7": "L7", "L3": "L3", "L4": "L4"}
 def relay_controls(r, load_name):
     st0 = {k: True for k in RELAYS + ["F1", "Q1", "S0"]}
     on, off = dict(st0), dict(st0); off[r] = False

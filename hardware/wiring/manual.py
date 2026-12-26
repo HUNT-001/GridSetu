@@ -3,7 +3,7 @@ that module's wires, the wire table, and the test to pass before the next module
 
 Every wire in every diagram is drawn from wirekeys.json (written by gen.py from the validated
 netlist). The script checks that each module's diagram draws exactly that module's wires, that
-all 89 wires are drawn once, and that the union of the modules rebuilds the 39 intended nets.
+all 88 wires are drawn once, and that the union of the modules rebuilds the 39 intended nets.
 """
 import json, html, sys
 from pathlib import Path
@@ -411,11 +411,10 @@ def fig7():
     f.wire("L5.N", "X2.N8b", [l5N, (510, 520), (535, 520), Nb["N8"]], tag_at=(486, 520))
     f.wire("X3.L4b", "K1.R5.COM", [X3["L4"], c5], tag_at=(586, 272)); f.wire("K1.R5.NO", "L6.L", [n5, l6L], tag_at=(586, 370))
     f.wire("L6.N", "X2.N9b", [l6N, (610, 520), (645, 520), Nb["N9"]], tag_at=(586, 520))
-    f.r(670, 400, 70, 60, "#f4f4f2", "#8a9097"); f.t(705, 436, "S3", 13, True, "middle")
-    f.screw(690, 400); f.t(680, 396, "L", 10, anchor="end"); f.screw(725, 460); f.t(735, 476, "N", 10)
-    f.wire("X3.L5b", "K1.R6.COM", [X3["L5"], c6], tag_at=(676, 272)); f.wire("K1.R6.NO", "S3.L", [n6, (700, 375), (690, 375), (690, 400)], tag_at=(676, 368))
-    f.wire("S3.N", "X2.N10b", [(725, 460), Nb["N10"]], tag_at=(725, 510))
-    f.note(30, 630, ["Group 3 = socket S3, switched by R6: plug lamp L7 (25 W) straight into S3.", "Or leave S3 out and wire the L7 holder on W38 and W39 in its place."], 11)
+    l7L, l7N = f.lamp(700, 390, "L7", "25 W grp 3", "#0f766e", h=90, left=True)
+    f.wire("X3.L5b", "K1.R6.COM", [X3["L5"], c6], tag_at=(676, 272)); f.wire("K1.R6.NO", "L7.L", [n6, l7L], tag_at=(676, 370))
+    f.wire("L7.N", "X2.N10b", [l7N, (700, 520), (725, 520), Nb["N10"]], tag_at=(676, 520))
+    f.note(30, 630, ["Group 3 = lamp L7 (25 W), wired like L5 and L6 and switched by R6.", "No socket and no smart plug. A plastic holder needs no earth wire."], 11)
     return f
 
 
@@ -453,16 +452,16 @@ def fig8():
 
 def fig9():
     f = Fig("9", 300)
-    items = [("X1.PEb", "X1 PE, lower screw"), ("S1.PE", "S1 socket earth"), ("S3.PE", "S3 socket earth"), ("S4.PE", "S4 socket earth"),
-             ("X4.PEt", "X4 PE, upper screw")]
+    items = [("X1.PEb", "X1 PE, lower screw", 1), ("S1.PE", "S1 socket earth", 2), ("S4.PE", "S4 socket earth", 4),
+             ("X4.PEt", "X4 PE, upper screw", 5)]
     f.el.append('<rect x="40" y="230" width="680" height="22" rx="4" fill="#3d9a46"/>')
     f.t(40, 280, "PE · earth bar (8 screws)", 12.5, True)
-    for i, (k, lab) in enumerate(items):
-        x = 80 + i * 90
-        f.screw(x, 241); f.t(x, 270, str(i + 1), 10.5, anchor="middle")
+    for k, lab, scr in items:
+        x = 80 + (scr - 1) * 90
+        f.screw(x, 241); f.t(x, 270, str(scr), 10.5, anchor="middle")
         f.r(x - 42, 40, 84, 60, "#f3f4f6"); f.t(x, 66, lab.split(",")[0].split(" ")[0], 12, True, "middle"); f.t(x, 84, " ".join(lab.replace(",", "").split(" ")[1:]), 9.5, anchor="middle", col="#5b636b")
         f.screw(x, 100)
-        f.wire(k, f"PE.{i+1}", [(x, 100), (x, 241)], tag_at=(x, 170))
+        f.wire(k, f"PE.{scr}", [(x, 100), (x, 241)], tag_at=(x, 170))
     f.screw(710, 241); f.t(710, 270, "8 spare", 10.5, anchor="middle")
     return f
 
@@ -539,10 +538,10 @@ MODS = [
   ["Lamp holders with screw terminals. Lamps OUT of the holders until first power-on.",
    "R7 and R8 belong to the evening profile (the test harness switches them)."],
   ["L1 and L2 holder L screws to X2 L: under 1 Ω. L3 and L4: open until R7/R8 COM–NO is shorted with a test lead."]),
- ("7", "Household groups (Tier 3): meter M3, X3, R4–R6, L5, L6, S3", "Day 4 · mains wiring",
-  ["Check B6 on M3 first. W28 is one brown wire from X2 L7 to X3 L1, threaded once through M3's CT ring.", "X3 carries only L. The neutrals of L5, L6 and S3 go straight back to the X2 N bar.",
-   "L7 is the plug-in lamp: it plugs straight into S3, and R6 switches it. No smart plug. If you skip S3, wire the L7 holder on W38 (L) and W39 (N); a plastic holder needs no E05."],
-  ["X3 L to X2 L: under 1 Ω (W28 through the ring).", "With R4 shorted: L5 L to X3 under 1 Ω. Same for R5 → L6 and R6 → S3 L."]),
+ ("7", "Household groups (Tier 3): meter M3, X3, R4–R6, L5, L6, L7", "Day 4 · mains wiring",
+  ["Check B6 on M3 first. W28 is one brown wire from X2 L7 to X3 L1, threaded once through M3's CT ring.", "X3 carries only L. The neutrals of L5, L6 and L7 go straight back to the X2 N bar.",
+   "L7 is a fixed lamp holder like L5 and L6: W38 from R6 NO to its L screw, W39 from its N screw to X2 N10. No socket, no smart plug, no earth wire."],
+  ["X3 L to X2 L: under 1 Ω (W28 through the ring).", "With R4 shorted: L5 L to X3 under 1 Ω. Same for R5 → L6 and R6 → L7."]),
  ("8", "Lab UPS supply and the critical load L8", "Day 5 · mains wiring",
   ["Check B6 on M2 first. U03 is one brown wire (red sleeve) from X4 L1 to L8's L screw, threaded once through M2's CT ring.", "Red sleeve or red tape on both ends of every U wire. Label X4 and L8: SECOND SUPPLY (LAB UPS) – LIVE WHEN THE PANEL IS OFF.",
    "P2 is a 3-core cord with an Indian 6 A 3-pin plug that fits the lab UPS socket. The panel cord goes into a normal (non-UPS) socket. S1 is NOT optional: plug a 40 W lamp (same as L8) into it. It is the grid side of the critical load: R3 open = the virtual battery carries it, and M1 drops by about 40 W. With S1 empty the battery relief would not show on M1.",
@@ -551,7 +550,7 @@ MODS = [
    "R3 shorted: S1 L to X2 L under 1 Ω; S1 N to X2 N under 1 Ω."]),
  ("9", "Earth", "Day 5 · mains wiring",
   ["1.5 mm² green-yellow. One wire per item, each to its own screw on the bar. Never loop earth through a device."],
-  ["Plug earth pin to every socket earth (S1, S3, S4) and to X4 PE: under 1 Ω each.", "Not earthed in this build: the DIN rail and the lamp board. MCB and RCCB are double-insulated, the holders are plastic and the board is wood. Keep the rail ends taped and the wires off the rail."]),
+  ["Plug earth pin to every socket earth (S1, S4) and to X4 PE: under 1 Ω each.", "Not earthed in this build: the DIN rail and the lamp board. MCB and RCCB are double-insulated, the holders are plastic and the board is wood. Keep the rail ends taped and the wires off the rail."]),
 ]
 
 CSS = """
@@ -604,7 +603,7 @@ pages.append(page(f"""
 <tr><td class="id">C01–C34</td><td>Low voltage (ESP32, relay inputs, meters' TTL, buttons)</td><td>Dupont jumpers: black GND, red +5 V, orange +3.3 V, others any colour</td></tr>
 <tr><td class="id" style="color:#8a4b17">W01–W44</td><td>Mains L and N</td><td>1.0 mm² flexible: brown = L, blue = N, ferrules both ends</td></tr>
 <tr><td class="id" style="color:#b42318">U01–U06</td><td>Lab UPS supply (separate source)</td><td>1.0 mm² brown/blue with a red sleeve at each end</td></tr>
-<tr><td class="id" style="color:#3d9a46">E01–E07</td><td>Earth</td><td>1.5 mm² green-yellow</td></tr></table>
+<tr><td class="id" style="color:#3d9a46">E01–E04, E06, E07</td><td>Earth (no E05)</td><td>1.5 mm² green-yellow</td></tr></table>
 <h3>10-day plan</h3>
 <table>{''.join(f'<tr><td style="white-space:nowrap"><b>{d}</b></td><td>{t}</td></tr>' for d, t in plan)}</table>
 <p class="small">Checked by computer: the {len(WK)} wires in this manual rebuild exactly the {len(want)} intended connections of the bench, and the ESP32 pins match the firmware (gridsetu_edge.ino). Page 14 lists the checks.</p>
@@ -616,8 +615,8 @@ parts = [("U1", "ESP32-S3 DevKitC-1, 44 pins (N8R8 or N16R8) + USB data cable", 
          ("X1", "DIN terminal blocks: 3 positions (L, N, PE)", 1), ("X0", "6-way barrier strip: screws 1–3 = L1–L3, 4–6 = N1–N3, joined by wire jumpers on the left screws", 1),
          ("X2", "DIN terminal blocks: 19 positions + 2 link bars (L1–L8, N1–N11)", 1), ("X3", "DIN terminal blocks: 5 positions + 1 link bar", 1),
          ("X4", "DIN terminal blocks: 5 positions + 2 link bars (L1–L2, N1–N2) + PE; red label", 1), ("PE", "Earth bar, 8 screws", 1),
-         ("S1, S3, S4", "3-pin sockets with screw terminals", 3), ("L1–L6, L8", "Lamp holders with screw terminals, plastic or Bakelite (not metal)", 7),
-         ("L7", "Plug-in lamp: plastic holder on a 1 m 2- or 3-core cord with a 3-pin plug (goes straight into S3). S1 lamp: 40 W, same holder-on-a-cord type, plugged into S1", 1),
+         ("S1, S4", "3-pin sockets with screw terminals", 2), ("L1–L8", "Lamp holders with screw terminals, plastic or Bakelite (not metal)", 8),
+         ("S1 lamp", "40 W lamp in a plastic holder on a 1 m cord with a 3-pin plug, plugged into S1 (battery stand-in)", 1),
          ("Lamps", "Incandescent or halogen (not LED): 100 W ×1, 60 W ×1, 40 W ×2 (L3, L8), 25 W ×4 (L4–L7)", 8),
          
          ("P2 + cord", "1 m 3-core 1.0 mm² cord with an Indian 6 A 3-pin plug for the lab UPS socket (L, N, PE)", 1),

@@ -25,9 +25,9 @@
   "report": "L3 live=True, expected False, state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
  },
  {
-  "fault": "socket S3 earth missing",
+  "fault": "socket S4 earth missing",
   "caught": true,
-  "report": "E05 on no known net"
+  "report": "E06 on no known net"
  },
  {
   "fault": "relay IN3 on wrong GPIO",
@@ -37,7 +37,7 @@
  {
   "fault": "PZEM 3V3 jumper to mains bus",
   "caught": true,
-  "report": "low-voltage terminal X5.M2_5V is on a mains net"
+  "report": "low-voltage terminal X5.M3_5V is on a mains net"
  },
  {
   "fault": "E-stop bypassed",
