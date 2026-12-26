@@ -177,22 +177,37 @@ class Sheet:
         s.tx(x + 16, y + 142, "contacts 10 A 250 V AC · inputs active low", "start", 11, c="#cfe8d6")
 
     def esp32(s, cid, x, y):
-        L = ["EN", "VP", "VN", "D34", "D35", "D32", "D33", "D25", "D26", "D27", "D14", "D12", "D13", "GND", "VIN"]
-        R = ["D23", "D22", "TX0", "RX0", "D21", "D19", "D18", "D5", "TX2", "RX2", "D4", "D2", "D15", "GND2", "3V3"]
-        G = {"D25": 25, "D26": 26, "D27": 27, "D32": 32, "D33": 33, "D23": 23, "D22": 22, "D21": 21, "D19": 19, "D18": 18,
-             "TX2": 17, "RX2": 16, "D4": 4}
-        s.body(cid, x + 8, y, 134, 350)
-        s.rect(x + 8, y, 134, 350, "#1d2126", rx=6)
-        s.rect(x + 38, y + 8, 74, 62, "#aab0b6", rx=3); s.rect(x + 58, y + 340, 34, 16, "#8e959c", rx=3)
-        s.tx(x + 75, y + 45, "ESP32", "middle", 13, True, "#15191d")
+        # ESP32-S3-DevKitC-1, component side up, USB at the bottom. Real header order, 22 pins a side.
+        # Terminal ids stay functional (VIN = the 5V pin, RX2/TX2 = the meter-bus UART pins, GND/GND2 = two G pins).
+        L = ["3V3", "3V3B", "RST", "G4", "G5", "G6", "G7", "G15", "G16", "G17", "G18", "G8", "G3", "G46", "G9", "G10",
+             "G11", "G12", "G13", "G14", "VIN", "GND"]
+        R = ["GND2", "TX", "RX", "G1", "G2", "G42", "G41_TX2", "G40_RX2", "G39", "G38", "G37", "G36", "G35", "G0", "G45",
+             "G48", "G47", "G21", "G20", "G19", "GNDB", "GNDC"]
+        ren = {"G41_TX2": "TX2", "G40_RX2": "RX2"}
+        printed = lambda p: {"VIN": "5V", "GND": "G", "GND2": "G", "GNDB": "G", "GNDC": "G", "3V3B": "3V3", "TX2": "41", "RX2": "40"}.get(p, p[1:] if p[:1] == "G" and p[1:].isdigit() else p)
+        G = {}
+        for p in L + R:
+            q = ren.get(p, p)
+            if q[:1] == "G" and q[1:].isdigit(): G[q] = int(q[1:])
+        G["TX2"], G["RX2"] = 41, 40
+        pitch, top = 15, 30
+        h = top + 21 * pitch + 22
+        s.body(cid, x + 8, y, 134, h)
+        s.rect(x + 8, y, 134, h, "#1d2126", rx=6)
+        s.rect(x + 38, y + 6, 74, 40, "#aab0b6", rx=3); s.rect(x + 58, y + h - 10, 34, 16, "#8e959c", rx=3)
+        s.tx(x + 75, y + 30, "ESP32-S3", "middle", 12, True, "#15191d")
+        def desc(q):
+            pr = printed(q)
+            extra = {"VIN": " (5 V)", "GND": " (left row, bottom)", "GND2": " (right row, top)"}.get(q, "")
+            return f"ESP32-S3 U1, pin {pr}" + (f" (GPIO {G[q]})" if q in G else "") + extra
         for i, p in enumerate(L):
-            yy = y + 35 + i * 20; s.pin(x, yy); s.tx(x + 14, yy + 4, p, "start", 10, c="#fff")
-            s.reg(cid, p, x, yy, "l", f"ESP32 U1, pin {p}" + (f" (GPIO {G[p]})" if p in G else "") + (" (left row)" if p == "GND" else ""))
+            q = ren.get(p, p); yy = y + top + i * pitch; s.pin(x, yy); s.tx(x + 14, yy + 4, printed(q), "start", 9.5, c="#fff")
+            s.reg(cid, q, x, yy, "l", desc(q))
         for i, p in enumerate(R):
-            yy = y + 35 + i * 20; s.pin(x + 150, yy); s.tx(x + 136, yy + 4, "GND" if p == "GND2" else p, "end", 10, c="#fff")
-            s.reg(cid, p, x + 150, yy, "r", f"ESP32 U1, pin {'GND (right row)' if p=='GND2' else p}" + (f" (GPIO {G[p]})" if p in G else ""))
-        s.tx(x, y + 376, "U1 · ESP32 DevKit V1 (30 pins, WROOM-32)", "start", 12.5, True)
-        s.tx(x, y + 392, "USB from the lab laptop", "start", 11, c="#5b636b")
+            q = ren.get(p, p); yy = y + top + i * pitch; s.pin(x + 150, yy); s.tx(x + 136, yy + 4, printed(q), "end", 9.5, c="#fff")
+            s.reg(cid, q, x + 150, yy, "r", desc(q))
+        s.tx(x, y + h + 18, "U1 · ESP32-S3 DevKitC-1 (44 pins)", "start", 12.5, True)
+        s.tx(x, y + h + 33, "USB (UART port) from the lab laptop", "start", 11, c="#5b636b")
         return G
 
     def button(s, cid, x, y, col, gpio):

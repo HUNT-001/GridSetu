@@ -14,15 +14,16 @@ svg, t, r, screw = X.svg, X.t, X.r, X.screw
 
 
 def esp_svg():
-    b = r(120, 10, 140, 250, "#111827", rx=8) + r(150, 18, 80, 50, "#6b7280") + t(190, 48, "ESP-WROOM-32", 9.5, True, "middle", "#fff")
-    for i in range(15):
-        y = 80 + i * 11
-        b += f'<circle cx="128" cy="{y}" r="3.2" fill="#ffcf5c"/><circle cx="252" cy="{y}" r="3.2" fill="#ffcf5c"/>'
-    b += r(170, 236, 40, 22, "#9ca3af", rx=3) + t(190, 276, "micro-USB", 10.5, True, "middle")
-    b += f'<circle cx="160" cy="215" r="5" fill="#ef4444"/>' + t(150, 219, "power LED", 10, False, "end")
-    b += f'<circle cx="220" cy="215" r="5" fill="#3b82f6"/>' + t(230, 219, "LED (GPIO 2)", 10, False, "start")
-    b += r(140, 180, 24, 14, "#e5e7eb", "#555", 2) + t(152, 176, "EN", 9, True, "middle") + r(216, 180, 24, 14, "#e5e7eb", "#555", 2) + t(228, 176, "BOOT", 9, True, "middle")
-    return svg(380, 285, b, "ESP32 DevKit: module at the top, 15 pins each side, two buttons EN and BOOT, power LED and GPIO 2 LED, micro-USB at the bottom")
+    b = r(120, 10, 140, 300, "#111827", rx=8) + r(150, 18, 80, 46, "#6b7280") + t(190, 46, "ESP32-S3", 11, True, "middle", "#fff")
+    for i in range(22):
+        y = 74 + i * 9.4
+        b += f'<circle cx="128" cy="{y:.1f}" r="2.8" fill="#ffcf5c"/><circle cx="252" cy="{y:.1f}" r="2.8" fill="#ffcf5c"/>'
+    b += r(140, 292, 30, 18, "#9ca3af", rx=3) + r(210, 292, 30, 18, "#9ca3af", rx=3)
+    b += t(155, 328, "UART", 10.5, True, "middle") + t(225, 328, "USB", 10.5, True, "middle")
+    b += f'<circle cx="190" cy="270" r="6" fill="#f472b6" stroke="#fff"/>' + t(270, 274, "RGB LED", 10, False, "start")
+    b += r(140, 250, 24, 12, "#e5e7eb", "#555", 2) + t(152, 246, "RST", 9, True, "middle") + r(216, 250, 24, 12, "#e5e7eb", "#555", 2) + t(228, 246, "BOOT", 9, True, "middle")
+    b += t(110, 78, "3V3", 9.5, True, "end") + t(110, 271, "5V · G", 9.5, True, "end") + t(270, 78, "G", 9.5, True, "start")
+    return svg(380, 340, b, "ESP32-S3 DevKitC-1: module at the top, 22 pins each side, RST and BOOT buttons, RGB LED, two USB sockets UART and USB at the bottom")
 
 
 def g1_svg():
@@ -122,10 +123,10 @@ C = [
    "Plug it into the lab socket you plan to use. The lights must match <b>correct</b> on its chart.",
    "If it shows L–N reversed or no earth: pick another socket and tell the supervisor."],
   ["Write the good socket's location on the board in marker."], "Lab wall socket", "Power-on step 1"),
- ("esp", "ESP32 DevKit V1 (U1)", "Electronics", esp_svg, [
-   "USB into the laptop: red power LED lights.",
-   "Arduino IDE shows a new COM port (Tools → Port). None? Install the CP210x or CH340 driver; try another cable (some are charge-only).",
-   "Upload File → Examples → Basics → Blink: the blue LED (GPIO 2) blinks. The board works."],
+ ("esp", "ESP32-S3 DevKitC-1 (U1)", "Electronics", esp_svg, [
+   "USB cable into the socket marked UART (or COM), other end into the laptop: the red power LED lights.",
+   "Arduino IDE shows a new COM port (Tools → Port). None? Install the CH343 or CP210x driver, try the other USB socket and another cable (some are charge-only).",
+   "Tools → Board: ESP32S3 Dev Module. Upload File → Examples → Basics → Blink: the RGB LED blinks. The board works."],
   ["Then upload the GridSetu firmware with secrets.h filled in (build-day page, Firmware). Serial monitor 115200 prints <b>GridSetu edge ready</b>.",
    "Fix it in the low-voltage zone with double-sided foam tape, USB socket reachable. Its pins stay free for the Dupont jumpers: never solder to them."], "Low-voltage zone", "Module 1"),
  ("g1", "5 V adapter (G1)", "Electronics", g1_svg, [
@@ -273,9 +274,9 @@ steps = [
  (3, "Laptop and ESP32", ["Arduino IDE 2: add the board URL https://espressif.github.io/arduino-esp32/package_esp32_index.json, install <b>esp32 by Espressif Systems</b>.",
      "Libraries: <b>PubSubClient</b>, <b>ArduinoJson</b> 7.x, <b>PZEM004Tv30</b>.",
      "Laptop: <code>pip install -e .</code>, start mosquitto, <code>python -m gridsetu.bench.keys</code>, copy the two key lines into secrets.h with the Wi-Fi name, password and the laptop's IP.",
-     "Upload the firmware (board: ESP32 Dev Module). Serial monitor 115200: <b>GridSetu edge ready</b>.",
+     "Upload the firmware (board: ESP32S3 Dev Module; on the USB socket set USB CDC On Boot: Enabled). Serial monitor 115200: <b>GridSetu edge ready</b>.",
      "Rehearsal with no hardware: <code>python -m gridsetu.bench.run --device fake --fast</code> finishes with no errors."], False),
- (4, "Meter addresses (with the supervisor)", ["One PZEM at a time on the ESP32 (5V pin → 3V3, GND, TX → GPIO 16, RX → GPIO 17), its mains screws on the lab's protected test lead.",
+ (4, "Meter addresses (with the supervisor)", ["One PZEM at a time on the ESP32-S3 (PZEM 5V pin → 3V3, GND → G, PZEM TX → GPIO 40, PZEM RX → GPIO 41), its mains screws on the lab's protected test lead.",
      "Upload the address sketch from the build-day page (Prep) with NEW_ADDR = 0x01, check the serial monitor, label the meter M1. Repeat 0x02 → M2, 0x03 → M3."], False),
  (5, "Mount everything", ["Follow the board layout on the build-day page: low-voltage zone top left, rails, strips with link bars, standoffs, red box.",
      "Label every part (K1, M1, X2 …) before the first wire."], False),

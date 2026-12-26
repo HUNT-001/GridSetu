@@ -1,4 +1,4 @@
-// GridSetu bench edge device - ESP32 DevKit (WROOM-32)
+// GridSetu bench edge device - ESP32-S3 DevKitC-1 (Arduino board: "ESP32S3 Dev Module")
 // MEASURED, BENCH SCALE 1:1000. 1 bench second = 1 simulated minute (60x time compression).
 //
 // What this firmware does
@@ -36,10 +36,14 @@
 #include "secrets.h"  // WIFI_SSID, WIFI_PASS, MQTT_HOST, MQTT_PORT, KEY_EDGE_CTL_HEX, KEY_HARNESS_HEX
 
 // ---------------- pins (match the wiring list on the hardware page) ----------------
-static const uint8_t RELAY_PIN[8] = {18, 19, 23, 32, 33, 25, 26, 27};  // R1..R8 = IN1..IN8 (wiring step A2)
-static const uint8_t BTN_PIN[3] = {22, 21, 4};                          // B1..B3, internal pull-ups, press = GND
+static const uint8_t RELAY_PIN[8] = {4, 5, 6, 7, 15, 16, 17, 18};      // R1..R8 = IN1..IN8 (module 1, wires C02-C09)
+static const uint8_t BTN_PIN[3] = {1, 2, 42};                          // B1..B3, internal pull-ups, press = GND
+#ifdef RGB_BUILTIN
+static const uint8_t LED_PIN = RGB_BUILTIN;   // the DevKitC-1's RGB LED (digitalWrite drives it white/off)
+#else
 static const uint8_t LED_PIN = 2;
-static const uint8_t PZEM_RX = 16, PZEM_TX = 17;                        // UART2
+#endif
+static const uint8_t PZEM_RX = 40, PZEM_TX = 41;                        // UART2 (any GPIO on the S3)
 
 enum { R1 = 0, R2, R3, R4, R5, R6, R7, R8 };
 

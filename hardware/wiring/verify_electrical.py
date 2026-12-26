@@ -221,11 +221,11 @@ if not relay_controls(batt, "S1 (UPS input)"):
 pins = [int(x) for x in re.search(r"RELAY_PIN\[8\]\s*=\s*\{([^}]*)\}", INO).group(1).split(",")]
 gpio_of = {f"K1.IN{i+1}": p for i, p in enumerate(pins)}
 for w in WK:
-    if w["a"] in gpio_of and w["b"] != f"U1.D{gpio_of[w['a']]}":
+    if w["a"] in gpio_of and w["b"] != f"U1.G{gpio_of[w['a']]}":
         fail(f"{w['id']}: {w['a']} goes to {w['b']}, firmware drives it from GPIO {gpio_of[w['a']]}")
 btn = [int(x) for x in re.search(r"BTN_PIN\[3\]\s*=\s*\{([^}]*)\}", INO).group(1).split(",")]
 for i, p in enumerate(btn):
-    if not any(w["a"] == f"U1.D{p}" and w["b"] == f"B{i+1}.1" for w in WK):
+    if not any(w["a"] == f"U1.G{p}" and w["b"] == f"B{i+1}.1" for w in WK):
         fail(f"button B{i+1} not on GPIO {p}")
 for m, a in (("m1", "0x01"), ("m2", "0x02"), ("m3", "0x03")):
     if not re.search(rf"PZEM004Tv30 {m}\(Serial2, PZEM_RX, PZEM_TX, {a}\)", INO):

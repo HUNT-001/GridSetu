@@ -75,8 +75,8 @@ S.reg("G1", "M", 660, 1540, "u", "adapter G1, 0 V lead"); S.reg("G1", "P", 730, 
 S.tx(660, 1534, "0V", "middle", 9); S.tx(730, 1534, "+5V", "middle", 9)
 S.svg.append('<path d="M120 1360 V1600 H560" stroke="#3b4148" stroke-width="7" fill="none" stroke-dasharray="1 0"/>')
 S.tx(130, 1594, "G1 mains plug → S4", "start", 10.5, c="#5b636b")
-GPIO = S.esp32("U1", 1020, 1470)
-S.button("B1", 1330, 1505, "#2f8a3a", 22); S.button("B2", 1330, 1565, "#d4a017", 21); S.button("B3", 1330, 1685, "#1f5fbf", 4)
+GPIO = S.esp32("U1", 1020, 1440)
+S.button("B1", 1330, 1490, "#2f8a3a", 1); S.button("B2", 1330, 1565, "#d4a017", 2); S.button("B3", 1330, 1685, "#1f5fbf", 42)
 
 # X5 meter-bus board (perfboard): terminals on top, its own traces drawn inside
 X5T = {"EGND": 1150, "E3V3": 1255, "ERX": 1280, "ETX": 1305, "BGND": 1430}
@@ -185,20 +185,18 @@ straight("K1.JDGND", "G1.M", "G"); straight("K1.JDVCC", "G1.P", "V5")
 hdr = {p: S.T[f"K1.{p}"][1] for p in ["GND", "IN1", "IN2", "IN3", "IN4", "IN5", "IN6", "IN7", "IN8", "VCC"]}
 esp = lambda p: S.T[f"U1.{p}"][1]
 straight("K1.GND", "U1.GND2", "G", [(980, hdr["GND"]), (980, 1420), (1240, 1420), (1240, esp("GND2"))])
-straight("K1.IN1", "U1.D18", "S", [(965, hdr["IN1"]), (965, 1430), (1225, 1430), (1225, esp("D18"))])
-straight("K1.IN2", "U1.D19", "S", [(950, hdr["IN2"]), (950, 1440), (1210, 1440), (1210, esp("D19"))])
-straight("K1.IN3", "U1.D23", "S", [(935, hdr["IN3"]), (935, 1450), (1195, 1450), (1195, esp("D23"))])
-for inn, pin, cx in (("IN4", "D32", 920), ("IN5", "D33", 905), ("IN6", "D25", 890), ("IN7", "D26", 875), ("IN8", "D27", 860)):
+for inn, pin, cx in (("IN1", "G4", 965), ("IN2", "G5", 950), ("IN3", "G6", 935), ("IN4", "G7", 920), ("IN5", "G15", 905),
+                     ("IN6", "G16", 890), ("IN7", "G17", 875), ("IN8", "G18", 860)):
     straight(f"K1.{inn}", f"U1.{pin}", "S", [(cx, hdr[inn]), (cx, esp(pin))])
 straight("K1.VCC", "U1.VIN", "V5", [(845, hdr["VCC"]), (845, esp("VIN"))])
 # buttons (internal pull-ups) and their GND chain
-straight("U1.D22", "B1.1", "S"); straight("U1.D21", "B2.1", "S"); straight("U1.D4", "B3.1", "S")
-straight("B1.2", "B2.2", "G", [(1420, 1525), (1420, 1585)])
+straight("U1.G1", "B1.1", "S", [(1300, esp("G1")), (1300, S.T["B1.1"][1])]); straight("U1.G2", "B2.1", "S", [(1290, esp("G2")), (1290, S.T["B2.1"][1])]); straight("U1.G42", "B3.1", "S", [(1320, esp("G42")), (1320, S.T["B3.1"][1])])
+straight("B1.2", "B2.2", "G", [(1420, 1510), (1420, 1585)])
 straight("B2.2", "B3.2", "G", [(1420, 1585), (1420, 1705)])
 straight("B3.2", "X5.BGND", "G", [(1430, 1705)])
 # ESP32 -> meter-bus board
 straight("U1.GND", "X5.EGND", "G", [(1004, esp("GND")), (1004, 1873), (1150, 1873)])
-straight("U1.3V3", "X5.E3V3", "V3", [(1255, esp("3V3"))])
+straight("U1.3V3", "X5.E3V3", "V3", [(1008, esp("3V3")), (1008, 1430), (1255, 1430)])
 straight("U1.RX2", "X5.ERX", "S", [(1280, esp("RX2"))])
 straight("U1.TX2", "X5.ETX", "S", [(1305, esp("TX2"))])
 
@@ -251,9 +249,9 @@ for w in WIRES:
 
 # build order: the manual's modules, in the order the wires are fitted
 MODULES = [
- ("1", "ESP32 to relay board", [("K1.GND","U1.GND2"),("K1.IN1","U1.D18"),("K1.IN2","U1.D19"),("K1.IN3","U1.D23"),("K1.IN4","U1.D32"),("K1.IN5","U1.D33"),
-        ("K1.IN6","U1.D25"),("K1.IN7","U1.D26"),("K1.IN8","U1.D27"),("K1.VCC","U1.VIN"),("K1.JDGND","G1.M"),("K1.JDVCC","G1.P")]),
- ("2", "Override buttons", [("U1.D22","B1.1"),("U1.D21","B2.1"),("U1.D4","B3.1"),("B1.2","B2.2"),("B2.2","B3.2"),("B3.2","X5.BGND")]),
+ ("1", "ESP32-S3 to relay board", [("K1.GND","U1.GND2"),("K1.IN1","U1.G4"),("K1.IN2","U1.G5"),("K1.IN3","U1.G6"),("K1.IN4","U1.G7"),("K1.IN5","U1.G15"),
+        ("K1.IN6","U1.G16"),("K1.IN7","U1.G17"),("K1.IN8","U1.G18"),("K1.VCC","U1.VIN"),("K1.JDGND","G1.M"),("K1.JDVCC","G1.P")]),
+ ("2", "Override buttons", [("U1.G1","B1.1"),("U1.G2","B2.1"),("U1.G42","B3.1"),("B1.2","B2.2"),("B2.2","B3.2"),("B3.2","X5.BGND")]),
  ("3", "Meter bus X5", [("U1.GND","X5.EGND"),("U1.3V3","X5.E3V3"),("U1.RX2","X5.ERX"),("U1.TX2","X5.ETX"),
         *[(f"{m}.{p}", f"X5.{m}_{p}") for m in ("M1","M2","M3") for p in ("5V","RX","TX","GND")]]),
  ("4", "Supply and protection", [("CORD.L","X1.Lt"),("CORD.N","X1.Nt"),("CORD.PE","X1.PEt"),("X1.Lb","F1.1"),("X1.Nb","F1.3"),("F1.2","Q1.1"),("F1.4","Q1.3"),
@@ -383,7 +381,7 @@ EXPECTED = {
     "UART RX line": {"U1.RX2", "X5.ERX", "X5.RAIL_RX", "X5.RP.a", "X5.D1.A", "X5.D2.A", "X5.D3.A"},
     "UART TX line": {"U1.TX2", "X5.ETX", "X5.RAIL_TX", *{f"X5.{m}_RX" for m in ("M1", "M2", "M3")}, *{f"{m}.RX" for m in ("M1", "M2", "M3")}},
     **{f"{m} TX → D{m[1]}": {f"{m}.TX", f"X5.{m}_TX", f"X5.D{m[1]}.K"} for m in ("M1", "M2", "M3")},
-    "B1": {"U1.D22", "B1.1"}, "B2": {"U1.D21", "B2.1"}, "B3": {"U1.D4", "B3.1"},
+    "B1": {"U1.G1", "B1.1"}, "B2": {"U1.G2", "B2.1"}, "B3": {"U1.G42", "B3.1"},
 }
 # relay inputs from firmware
 ino = (Path(__file__).resolve().parents[1] / "firmware" / "gridsetu_edge" / "gridsetu_edge.ino").read_text()
@@ -393,13 +391,13 @@ gp2pin = {v: k for k, v in GPIO.items()}
 for i, g in enumerate(rp):
     EXPECTED[f"IN{i+1} (GPIO {g})"] = {f"K1.IN{i+1}", f"U1.{gp2pin[g]}"}
 fw = {"RELAY_PIN": rp, "BTN_PIN": bp,
-      "buttons_match": [f"U1.{gp2pin[g]}" for g in bp] == ["U1.D22", "U1.D21", "U1.D4"]}
+      "buttons_match": [f"U1.{gp2pin[g]}" for g in bp] == ["U1.G1", "U1.G2", "U1.G42"]}
 if not fw["buttons_match"]:
     errors.append("button pins in the drawing differ from BTN_PIN in the firmware")
 for m, a in (("m1", "0x01"), ("m2", "0x02"), ("m3", "0x03")):
     if not re.search(rf"PZEM004Tv30 {m}\(Serial2, PZEM_RX, PZEM_TX, {a}\)", ino):
         errors.append(f"firmware address of {m} is not {a}")
-if not re.search(r"PZEM_RX = 16, PZEM_TX = 17", ino):
+if not re.search(r"PZEM_RX = 40, PZEM_TX = 41", ino):
     errors.append("firmware UART pins are not RX2=16, TX2=17")
 exp_sets = {k: frozenset(v) for k, v in EXPECTED.items()}
 der_sets = {frozenset(n) for n in derived}

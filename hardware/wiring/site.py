@@ -33,7 +33,7 @@ FIX = {
        ("Pressing never reads 0 Ω to X5 GND", "C16, C17 or C18 is missing, or X5's BGND terminal is not joined to its GND trace. Check the trace on the X5 drawing.")],
  "3": [("RX trace does not read 3.3 V", "RP (4.7 kΩ) is missing or on the wrong trace, or C20 (3V3) is not landed. RX trace to 3V3 trace must read 4.7 kΩ with USB off."),
        ("Later: one meter never answers", "Its diode is backwards (band must face the PZEM TX), its TX and RX are swapped, or its address was not set. Two meters with the same address both look broken."),
-       ("Later: no meter answers", "C21 and C22 swapped at the ESP32 (RX2 = GPIO 16, TX2 = GPIO 17), or the meters have no mains on their screws yet.")],
+       ("Later: no meter answers", "C21 and C22 swapped at the ESP32 (RX2 = GPIO 40, TX2 = GPIO 41), or the meters have no mains on their screws yet.")],
  "4": [("Later: relays stay off after you release the E-stop", "That is correct: the supply-loss interlock latched them off. Start a run or the calibration to re-arm. Same after F1 or Q1 trips."),
        ("Open where it should read under 1 Ω", "F1 or Q1 is off, the E-stop is pressed, or a ferrule is clamped on insulation. Tug each wire; re-strip to 8 mm."),
        ("Later: Q1 trips the moment you switch on", "An N wire touches PE, or an N from the UPS side (X4) is joined to the feeder side. Re-do dead check 4.")],
@@ -116,10 +116,10 @@ VIDEO = ["Panel walk-around, plug out: label every part, show the red UPS box.",
          "Grid loss: R1+R2 open, scope shows TP2 carried and TP1/TP3 dead."]
 
 PZEM_SKETCH = """// Set ONE PZEM's address. Only this meter on the ESP32; its mains screws on the lab test lead.
-// Wiring: PZEM 5V->3V3, GND->GND, PZEM TX->GPIO16, PZEM RX->GPIO17 (no diode needed for one meter).
+// Wiring (ESP32-S3): PZEM 5V->3V3, GND->G, PZEM TX->GPIO 40, PZEM RX->GPIO 41 (no diode needed for one meter).
 #include <PZEM004Tv30.h>
 #define NEW_ADDR 0x01   // 0x01 for M1, 0x02 for M2, 0x03 for M3
-PZEM004Tv30 pzem(Serial2, 16, 17);   // talks to any single meter (general address)
+PZEM004Tv30 pzem(Serial2, 40, 41);   // RX pin, TX pin; talks to any single meter (general address)
 void setup() {
   Serial.begin(115200);
   delay(1500);
@@ -135,8 +135,8 @@ FW = [("Arduino IDE 2: File → Preferences → Additional boards URL", "https:/
       ("Boards Manager: install", "esp32 by Espressif Systems"),
       ("Library Manager: install", "PubSubClient (Nick O'Leary) · ArduinoJson 7.x (Benoit Blanchon) · PZEM004Tv30 (Jakub Mandula)"),
       ("Sketch folder", "hardware/firmware/gridsetu_edge/ — copy secrets.example.h to secrets.h in the same folder and fill it in"),
-      ("Board / speed", "ESP32 Dev Module · Upload speed 921600 (drop to 115200 if it fails)"),
-      ("If upload says \"Failed to connect\"", "Hold the BOOT button until \"Connecting…\" moves on. No port at all: install the CP210x or CH340 USB driver."),
+      ("Board / port", "ESP32S3 Dev Module · plug into the socket marked UART (or COM). Using the one marked USB instead? Set Tools → USB CDC On Boot: Enabled, or the serial monitor stays blank."),
+      ("If upload says \"Failed to connect\"", "Hold the BOOT button until \"Connecting…\" moves on. No port at all: install the CH343 / CP210x USB driver, or try the other USB socket and another cable."),
       ("Check", "Serial monitor at 115200 prints: GridSetu edge ready")]
 
 PARTS = M.parts if hasattr(M, "parts") else []
@@ -240,11 +240,11 @@ o(X.layout_html(cb)); o(X.parts_id_html()); o(X.wire_html()); o(X.meter_html())
 def other(i):
     w = next(w for w in WK if w["id"] == i)
     return w["to"] if w["a"].startswith("U1.") else w["from"]
-o('<section class="band alt" id="pins"><div class="wrap"><h2>ESP32 pin map</h2><p>Board seen from the component side, USB at the bottom. Orange pins get a wire; leave all others empty. <b>Go by the names printed on your board</b>: some boards lay the pins out differently.</p>')
+o('<section class="band alt" id="pins"><div class="wrap"><h2>ESP32 pin map</h2><p>ESP32-S3 DevKitC-1 seen from the component side, USB sockets at the bottom. Orange pins get a wire; leave all others empty. <b>Go by the names printed on your board</b>: some boards lay the pins out differently.</p>')
 o('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start">')
 o(f'<div class="fig">{M.pin_fig.svg()}</div>')
 o('<table class="stack"><thead><tr><th>Pin</th><th>Wire</th><th>Goes to</th></tr></thead><tbody>')
-o("".join(f'<tr><td><b>{"GND (right row)" if p=="GND2" else ("GND (left row)" if p=="GND" else E(p))}</b></td><td><b>{i}</b></td><td>{E(other(i))}</td></tr>'
+o("".join(f'<tr><td><b>{E(M.pin_label(p))}</b></td><td><b>{i}</b></td><td>{E(other(i))}</td></tr>'
           for p, i in sorted(M.pin_use.items(), key=lambda kv: kv[1])))
 o('</tbody></table></div></div></section>')
 

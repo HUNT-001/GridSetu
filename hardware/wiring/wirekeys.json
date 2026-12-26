@@ -7,7 +7,7 @@
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin GND",
-"to": "ESP32 U1, pin GND (right row)",
+"to": "ESP32-S3 U1, pin G (right row, top)",
 "pts": [
 [
 812.0,
@@ -27,23 +27,23 @@
 ],
 [
 1240.0,
-1765.0
+1470.0
 ],
 [
 1170.0,
-1765.0
+1470.0
 ]
 ]
 },
 {
 "id": "C02",
 "a": "K1.IN1",
-"b": "U1.D18",
+"b": "U1.G4",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN1",
-"to": "ESP32 U1, pin D18 (GPIO 18)",
+"to": "ESP32-S3 U1, pin 4 (GPIO 4)",
 "pts": [
 [
 812.0,
@@ -55,31 +55,23 @@
 ],
 [
 965.0,
-1430.0
+1515.0
 ],
 [
-1225.0,
-1430.0
-],
-[
-1225.0,
-1625.0
-],
-[
-1170.0,
-1625.0
+1020.0,
+1515.0
 ]
 ]
 },
 {
 "id": "C03",
 "a": "K1.IN2",
-"b": "U1.D19",
+"b": "U1.G5",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN2",
-"to": "ESP32 U1, pin D19 (GPIO 19)",
+"to": "ESP32-S3 U1, pin 5 (GPIO 5)",
 "pts": [
 [
 812.0,
@@ -91,31 +83,23 @@
 ],
 [
 950.0,
-1440.0
+1530.0
 ],
 [
-1210.0,
-1440.0
-],
-[
-1210.0,
-1605.0
-],
-[
-1170.0,
-1605.0
+1020.0,
+1530.0
 ]
 ]
 },
 {
 "id": "C04",
 "a": "K1.IN3",
-"b": "U1.D23",
+"b": "U1.G6",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN3",
-"to": "ESP32 U1, pin D23 (GPIO 23)",
+"to": "ESP32-S3 U1, pin 6 (GPIO 6)",
 "pts": [
 [
 812.0,
@@ -127,31 +111,23 @@
 ],
 [
 935.0,
-1450.0
+1545.0
 ],
 [
-1195.0,
-1450.0
-],
-[
-1195.0,
-1505.0
-],
-[
-1170.0,
-1505.0
+1020.0,
+1545.0
 ]
 ]
 },
 {
 "id": "C05",
 "a": "K1.IN4",
-"b": "U1.D32",
+"b": "U1.G7",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN4",
-"to": "ESP32 U1, pin D32 (GPIO 32)",
+"to": "ESP32-S3 U1, pin 7 (GPIO 7)",
 "pts": [
 [
 812.0,
@@ -163,23 +139,23 @@
 ],
 [
 920.0,
-1605.0
+1560.0
 ],
 [
 1020.0,
-1605.0
+1560.0
 ]
 ]
 },
 {
 "id": "C06",
 "a": "K1.IN5",
-"b": "U1.D33",
+"b": "U1.G15",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN5",
-"to": "ESP32 U1, pin D33 (GPIO 33)",
+"to": "ESP32-S3 U1, pin 15 (GPIO 15)",
 "pts": [
 [
 812.0,
@@ -191,23 +167,23 @@
 ],
 [
 905.0,
-1625.0
+1575.0
 ],
 [
 1020.0,
-1625.0
+1575.0
 ]
 ]
 },
 {
 "id": "C07",
 "a": "K1.IN6",
-"b": "U1.D25",
+"b": "U1.G16",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN6",
-"to": "ESP32 U1, pin D25 (GPIO 25)",
+"to": "ESP32-S3 U1, pin 16 (GPIO 16)",
 "pts": [
 [
 812.0,
@@ -219,23 +195,23 @@
 ],
 [
 890.0,
-1645.0
+1590.0
 ],
 [
 1020.0,
-1645.0
+1590.0
 ]
 ]
 },
 {
 "id": "C08",
 "a": "K1.IN7",
-"b": "U1.D26",
+"b": "U1.G17",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN7",
-"to": "ESP32 U1, pin D26 (GPIO 26)",
+"to": "ESP32-S3 U1, pin 17 (GPIO 17)",
 "pts": [
 [
 812.0,
@@ -247,23 +223,23 @@
 ],
 [
 875.0,
-1665.0
+1605.0
 ],
 [
 1020.0,
-1665.0
+1605.0
 ]
 ]
 },
 {
 "id": "C09",
 "a": "K1.IN8",
-"b": "U1.D27",
+"b": "U1.G18",
 "kind": "S",
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin IN8",
-"to": "ESP32 U1, pin D27 (GPIO 27)",
+"to": "ESP32-S3 U1, pin 18 (GPIO 18)",
 "pts": [
 [
 812.0,
@@ -275,11 +251,11 @@
 ],
 [
 860.0,
-1685.0
+1620.0
 ],
 [
 1020.0,
-1685.0
+1620.0
 ]
 ]
 },
@@ -291,7 +267,7 @@
 "cond": null,
 "module": "1",
 "from": "relay board K1, input header pin VCC",
-"to": "ESP32 U1, pin VIN",
+"to": "ESP32-S3 U1, pin 5V (5 V)",
 "pts": [
 [
 812.0,
@@ -303,11 +279,11 @@
 ],
 [
 845.0,
-1785.0
+1770.0
 ],
 [
 1020.0,
-1785.0
+1770.0
 ]
 ]
 },
@@ -353,36 +329,52 @@
 },
 {
 "id": "C13",
-"a": "U1.D22",
+"a": "U1.G1",
 "b": "B1.1",
 "kind": "S",
 "cond": null,
 "module": "2",
-"from": "ESP32 U1, pin D22 (GPIO 22)",
+"from": "ESP32-S3 U1, pin 1 (GPIO 1)",
 "to": "button B1, terminal 1",
 "pts": [
 [
 1170.0,
-1525.0
+1515.0
+],
+[
+1300.0,
+1515.0
+],
+[
+1300.0,
+1510.0
 ],
 [
 1330.0,
-1525.0
+1510.0
 ]
 ]
 },
 {
 "id": "C14",
-"a": "U1.D21",
+"a": "U1.G2",
 "b": "B2.1",
 "kind": "S",
 "cond": null,
 "module": "2",
-"from": "ESP32 U1, pin D21 (GPIO 21)",
+"from": "ESP32-S3 U1, pin 2 (GPIO 2)",
 "to": "button B2, terminal 1",
 "pts": [
 [
 1170.0,
+1530.0
+],
+[
+1290.0,
+1530.0
+],
+[
+1290.0,
 1585.0
 ],
 [
@@ -393,16 +385,24 @@
 },
 {
 "id": "C15",
-"a": "U1.D4",
+"a": "U1.G42",
 "b": "B3.1",
 "kind": "S",
 "cond": null,
 "module": "2",
-"from": "ESP32 U1, pin D4 (GPIO 4)",
+"from": "ESP32-S3 U1, pin 42 (GPIO 42)",
 "to": "button B3, terminal 1",
 "pts": [
 [
 1170.0,
+1545.0
+],
+[
+1320.0,
+1545.0
+],
+[
+1320.0,
 1705.0
 ],
 [
@@ -423,11 +423,11 @@
 "pts": [
 [
 1404.0,
-1525.0
+1510.0
 ],
 [
 1420.0,
-1525.0
+1510.0
 ],
 [
 1420.0,
@@ -498,16 +498,16 @@
 "kind": "G",
 "cond": null,
 "module": "3",
-"from": "ESP32 U1, pin GND (left row)",
+"from": "ESP32-S3 U1, pin G (left row, bottom)",
 "to": "meter-bus board X5, terminal GND",
 "pts": [
 [
 1020.0,
-1765.0
+1785.0
 ],
 [
 1004.0,
-1765.0
+1785.0
 ],
 [
 1004.0,
@@ -530,16 +530,24 @@
 "kind": "V3",
 "cond": null,
 "module": "3",
-"from": "ESP32 U1, pin 3V3",
+"from": "ESP32-S3 U1, pin 3V3",
 "to": "meter-bus board X5, terminal 3V3",
 "pts": [
 [
-1170.0,
-1785.0
+1020.0,
+1470.0
+],
+[
+1008.0,
+1470.0
+],
+[
+1008.0,
+1430.0
 ],
 [
 1255.0,
-1785.0
+1430.0
 ],
 [
 1255.0,
@@ -554,16 +562,16 @@
 "kind": "S",
 "cond": null,
 "module": "3",
-"from": "ESP32 U1, pin RX2 (GPIO 16)",
+"from": "ESP32-S3 U1, pin 40 (GPIO 40)",
 "to": "meter-bus board X5, terminal RX2",
 "pts": [
 [
 1170.0,
-1685.0
+1575.0
 ],
 [
 1280.0,
-1685.0
+1575.0
 ],
 [
 1280.0,
@@ -578,16 +586,16 @@
 "kind": "S",
 "cond": null,
 "module": "3",
-"from": "ESP32 U1, pin TX2 (GPIO 17)",
+"from": "ESP32-S3 U1, pin 41 (GPIO 41)",
 "to": "meter-bus board X5, terminal TX2",
 "pts": [
 [
 1170.0,
-1665.0
+1560.0
 ],
 [
 1305.0,
-1665.0
+1560.0
 ],
 [
 1305.0,

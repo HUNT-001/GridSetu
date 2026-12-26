@@ -2,70 +2,70 @@
  {
   "id": "C01",
   "from": "relay board K1, input header pin GND",
-  "to": "ESP32 U1, pin GND (right row)",
+  "to": "ESP32-S3 U1, pin G (right row, top)",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
   "id": "C02",
   "from": "relay board K1, input header pin IN1",
-  "to": "ESP32 U1, pin D18 (GPIO 18)",
+  "to": "ESP32-S3 U1, pin 4 (GPIO 4)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C03",
   "from": "relay board K1, input header pin IN2",
-  "to": "ESP32 U1, pin D19 (GPIO 19)",
+  "to": "ESP32-S3 U1, pin 5 (GPIO 5)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C04",
   "from": "relay board K1, input header pin IN3",
-  "to": "ESP32 U1, pin D23 (GPIO 23)",
+  "to": "ESP32-S3 U1, pin 6 (GPIO 6)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C05",
   "from": "relay board K1, input header pin IN4",
-  "to": "ESP32 U1, pin D32 (GPIO 32)",
+  "to": "ESP32-S3 U1, pin 7 (GPIO 7)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C06",
   "from": "relay board K1, input header pin IN5",
-  "to": "ESP32 U1, pin D33 (GPIO 33)",
+  "to": "ESP32-S3 U1, pin 15 (GPIO 15)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C07",
   "from": "relay board K1, input header pin IN6",
-  "to": "ESP32 U1, pin D25 (GPIO 25)",
+  "to": "ESP32-S3 U1, pin 16 (GPIO 16)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C08",
   "from": "relay board K1, input header pin IN7",
-  "to": "ESP32 U1, pin D26 (GPIO 26)",
+  "to": "ESP32-S3 U1, pin 17 (GPIO 17)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C09",
   "from": "relay board K1, input header pin IN8",
-  "to": "ESP32 U1, pin D27 (GPIO 27)",
+  "to": "ESP32-S3 U1, pin 18 (GPIO 18)",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C10",
   "from": "relay board K1, input header pin VCC",
-  "to": "ESP32 U1, pin VIN",
+  "to": "ESP32-S3 U1, pin 5V (5 V)",
   "kind": "jumper, red (+5 V)",
   "cond": null
  },
@@ -85,21 +85,21 @@
  },
  {
   "id": "C13",
-  "from": "ESP32 U1, pin D22 (GPIO 22)",
+  "from": "ESP32-S3 U1, pin 1 (GPIO 1)",
   "to": "button B1, terminal 1",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C14",
-  "from": "ESP32 U1, pin D21 (GPIO 21)",
+  "from": "ESP32-S3 U1, pin 2 (GPIO 2)",
   "to": "button B2, terminal 1",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C15",
-  "from": "ESP32 U1, pin D4 (GPIO 4)",
+  "from": "ESP32-S3 U1, pin 42 (GPIO 42)",
   "to": "button B3, terminal 1",
   "kind": "jumper (signal)",
   "cond": null
@@ -127,28 +127,28 @@
  },
  {
   "id": "C19",
-  "from": "ESP32 U1, pin GND (left row)",
+  "from": "ESP32-S3 U1, pin G (left row, bottom)",
   "to": "meter-bus board X5, terminal GND",
   "kind": "jumper, black (GND)",
   "cond": null
  },
  {
   "id": "C20",
-  "from": "ESP32 U1, pin 3V3",
+  "from": "ESP32-S3 U1, pin 3V3",
   "to": "meter-bus board X5, terminal 3V3",
   "kind": "jumper, orange (+3.3 V)",
   "cond": null
  },
  {
   "id": "C21",
-  "from": "ESP32 U1, pin RX2 (GPIO 16)",
+  "from": "ESP32-S3 U1, pin 40 (GPIO 40)",
   "to": "meter-bus board X5, terminal RX2",
   "kind": "jumper (signal)",
   "cond": null
  },
  {
   "id": "C22",
-  "from": "ESP32 U1, pin TX2 (GPIO 17)",
+  "from": "ESP32-S3 U1, pin 41 (GPIO 41)",
   "to": "meter-bus board X5, terminal TX2",
   "kind": "jumper (signal)",
   "cond": null

@@ -6,24 +6,24 @@
     "U": 7,
     "C": 34
   },
-  "terminals_drawn": 252,
+  "terminals_drawn": 266,
   "nets_checked": 42,
   "nets_matching": 42,
   "firmware": {
     "RELAY_PIN": [
-      18,
-      19,
-      23,
-      32,
-      33,
-      25,
-      26,
-      27
+      4,
+      5,
+      6,
+      7,
+      15,
+      16,
+      17,
+      18
     ],
     "BTN_PIN": [
-      22,
-      21,
-      4
+      1,
+      2,
+      42
     ],
     "buttons_match": true
   },

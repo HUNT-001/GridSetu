@@ -32,12 +32,12 @@
  {
   "fault": "relay IN3 on wrong GPIO",
   "caught": true,
-  "report": "C04: K1.IN3 goes to U1.D27, firmware drives it from GPIO 23"
+  "report": "C04: K1.IN3 goes to U1.D27, firmware drives it from GPIO 6"
  },
  {
   "fault": "PZEM 3V3 jumper to mains bus",
   "caught": true,
-  "report": "low-voltage terminal X5.M1_5V is on a mains net"
+  "report": "low-voltage terminal M3.5V is on a mains net"
  },
  {
   "fault": "E-stop bypassed",

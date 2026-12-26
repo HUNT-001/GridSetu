@@ -150,12 +150,12 @@ def table(mod):
 # ======================= FIGURES =======================
 def fig1():
     f = Fig("1", 600)
-    esp = f.block(40, 60, 210, "ESP32 U1 (DevKit V1, 30 pins)", ["GND (right row)", "D18 = GPIO 18", "D19 = GPIO 19", "D23 = GPIO 23",
-                  "D32 = GPIO 32", "D33 = GPIO 33", "D25 = GPIO 25", "D26 = GPIO 26", "D27 = GPIO 27", "VIN (5 V from USB)"], "r")
+    esp = f.block(40, 60, 210, "ESP32-S3 U1 (DevKitC-1, 44 pins)", ["G (right row, top)", "4 = GPIO 4", "5 = GPIO 5", "6 = GPIO 6",
+                  "7 = GPIO 7", "15 = GPIO 15", "16 = GPIO 16", "17 = GPIO 17", "18 = GPIO 18", "5V (from USB)"], "r")
     k1 = f.block(510, 60, 210, "Relay board K1 · 10-pin input header", ["GND", "IN1  (relay R1)", "IN2  (relay R2)", "IN3  (relay R3)",
                  "IN4  (relay R4)", "IN5  (relay R5)", "IN6  (relay R6)", "IN7  (relay R7)", "IN8  (relay R8)", "VCC"], "l")
-    pairs = [("K1.GND", "U1.GND2"), ("K1.IN1", "U1.D18"), ("K1.IN2", "U1.D19"), ("K1.IN3", "U1.D23"), ("K1.IN4", "U1.D32"),
-             ("K1.IN5", "U1.D33"), ("K1.IN6", "U1.D25"), ("K1.IN7", "U1.D26"), ("K1.IN8", "U1.D27"), ("K1.VCC", "U1.VIN")]
+    pairs = [("K1.GND", "U1.GND2"), ("K1.IN1", "U1.G4"), ("K1.IN2", "U1.G5"), ("K1.IN3", "U1.G6"), ("K1.IN4", "U1.G7"),
+             ("K1.IN5", "U1.G15"), ("K1.IN6", "U1.G16"), ("K1.IN7", "U1.G17"), ("K1.IN8", "U1.G18"), ("K1.VCC", "U1.VIN")]
     for i, (a, b) in enumerate(pairs):
         f.wire(a, b, [k1[i], esp[i]], tag_at=(380, k1[i][1]))
     g1 = f.block(40, 440, 210, "G1 · 5 V 1 A adapter (DC leads)", ["+5 V", "0 V"], "r", pitch=44)
@@ -167,44 +167,50 @@ def fig1():
     return f
 
 
+def pin_label(p):
+    return {"GND2": "G (right row, top)", "GND": "G (left row, bottom)", "VIN": "5V", "3V3": "3V3", "RX2": "40 (GPIO 40, RX2)", "TX2": "41 (GPIO 41, TX2)"}.get(
+        p, f"{p[1:]} (GPIO {p[1:]})" if p[:1] == "G" and p[1:].isdigit() else p)
+
+
 def fig_pinmap():
-    f = Fig("pinmap", 560)
-    L = ["EN", "VP", "VN", "D34", "D35", "D32", "D33", "D25", "D26", "D27", "D14", "D12", "D13", "GND", "VIN"]
-    R = ["D23", "D22", "TX0", "RX0", "D21", "D19", "D18", "D5", "TX2", "RX2", "D4", "D2", "D15", "GND", "3V3"]
+    f = Fig("pinmap", 700)
+    L = ["3V3", "3V3B", "RST", "G4", "G5", "G6", "G7", "G15", "G16", "G17", "G18", "G8", "G3", "G46", "G9", "G10",
+         "G11", "G12", "G13", "G14", "VIN", "GND"]
+    R = ["GND2", "TX", "RX", "G1", "G2", "G42", "TX2", "RX2", "G39", "G38", "G37", "G36", "G35", "G0", "G45",
+         "G48", "G47", "G21", "G20", "G19", "GNDB", "GNDC"]
+    printed = lambda p: {"VIN": "5V", "GND": "G", "GND2": "G", "GNDB": "G", "GNDC": "G", "3V3B": "3V3", "TX2": "41", "RX2": "40"}.get(p, p[1:] if p[:1] == "G" and p[1:].isdigit() else p)
     use = {}
     for w in WK:
         for k in (w["a"], w["b"]):
             if k.startswith("U1."):
                 use[k[3:]] = w["id"]
-    x0, y0 = 300, 40
-    f.r(x0, y0, 160, 470, "#1d2126", "#1d2126", 10)
-    f.r(x0 + 40, y0 + 10, 80, 70, "#aab0b6", "#aab0b6", 4); f.t(x0 + 80, y0 + 52, "ESP32", 14, True, "middle")
-    f.r(x0 + 60, y0 + 456, 40, 22, "#8e959c", "#8e959c", 4); f.t(x0 + 80, y0 + 500, "USB", 11, anchor="middle")
-    for i, p in enumerate(L):
-        y = y0 + 110 + i * 24
-        key = p
-        on = key in use
-        f.el.append(f'<rect x="{x0-6}" y="{y-6}" width="12" height="12" rx="2" fill="{"#e8890c" if on else "#d9b44a"}" stroke="#8a6d1c"/>')
-        f.t(x0 + 14, y + 4, p, 11, col="#fff")
-        if on:
-            f.line([(x0 - 8, y), (x0 - 60, y)], "#e8890c", 2)
-            f.t(x0 - 66, y + 4, f"{use[key]}", 12, True, "end")
-    for i, p in enumerate(R):
-        y = y0 + 110 + i * 24
-        key = "GND2" if p == "GND" else p
-        on = key in use
-        f.el.append(f'<rect x="{x0+154}" y="{y-6}" width="12" height="12" rx="2" fill="{"#e8890c" if on else "#d9b44a"}" stroke="#8a6d1c"/>')
-        f.t(x0 + 146, y + 4, p, 11, anchor="end", col="#fff")
-        if on:
-            f.line([(x0 + 168, y), (x0 + 220, y)], "#e8890c", 2)
-            f.t(x0 + 226, y + 4, f"{use[key]}", 12, True)
-    f.t(40, 24, "Board seen from the component side, USB at the bottom. Orange = used.", 12, col="#5b636b")
+    x0, y0, pitch = 300, 40, 26
+    f.r(x0, y0, 160, 110 + 22 * pitch + 30, "#1d2126", "#1d2126", 10)
+    f.r(x0 + 40, y0 + 10, 80, 70, "#aab0b6", "#aab0b6", 4); f.t(x0 + 80, y0 + 52, "ESP32-S3", 14, True, "middle")
+    yb = y0 + 110 + 22 * pitch + 20
+    f.r(x0 + 20, yb - 10, 36, 20, "#8e959c", "#8e959c", 4); f.t(x0 + 38, yb + 24, "UART", 10, anchor="middle")
+    f.r(x0 + 104, yb - 10, 36, 20, "#8e959c", "#8e959c", 4); f.t(x0 + 122, yb + 24, "USB", 10, anchor="middle")
+    for side, pins in (("l", L), ("r", R)):
+        for i, p in enumerate(pins):
+            y = y0 + 100 + i * pitch
+            on = p in use
+            px = x0 - 6 if side == "l" else x0 + 154
+            f.el.append(f'<rect x="{px}" y="{y-6}" width="12" height="12" rx="2" fill="{"#e8890c" if on else "#d9b44a"}" stroke="#8a6d1c"/>')
+            if side == "l":
+                f.t(x0 + 14, y + 4, printed(p), 11, col="#fff")
+                if on:
+                    f.line([(x0 - 8, y), (x0 - 60, y)], "#e8890c", 2); f.t(x0 - 66, y + 4, use[p], 12, True, "end")
+            else:
+                f.t(x0 + 146, y + 4, printed(p), 11, anchor="end", col="#fff")
+                if on:
+                    f.line([(x0 + 168, y), (x0 + 220, y)], "#e8890c", 2); f.t(x0 + 226, y + 4, use[p], 12, True)
+    f.t(40, 24, "ESP32-S3-DevKitC-1 from the component side, USB sockets at the bottom. Orange = used. Go by the printed numbers.", 12, col="#5b636b")
     return f, use
 
 
 def fig2():
     f = Fig("2", 360)
-    esp = f.block(40, 60, 200, "ESP32 U1", ["D22 = GPIO 22", "D21 = GPIO 21", "D4  = GPIO 4"], "r", pitch=80)
+    esp = f.block(40, 60, 200, "ESP32-S3 U1", ["1 = GPIO 1", "2 = GPIO 2", "42 = GPIO 42"], "r", pitch=80)
     pts = {}
     for i, b in enumerate(["B1", "B2", "B3"]):
         y = esp[i][1]
@@ -213,9 +219,9 @@ def fig2():
         f.screw(440, y, "1", "l"); f.screw(560, y, "2", "r")
         f.t(500, y - 30, f"{b} · push button (normally open)", 12, True, "middle")
         pts[b] = ((440, y), (560, y))
-    f.wire("U1.D22", "B1.1", [esp[0], pts["B1"][0]], tag_at=(340, esp[0][1]))
-    f.wire("U1.D21", "B2.1", [esp[1], pts["B2"][0]], tag_at=(340, esp[1][1]))
-    f.wire("U1.D4", "B3.1", [esp[2], pts["B3"][0]], tag_at=(340, esp[2][1]))
+    f.wire("U1.G1", "B1.1", [esp[0], pts["B1"][0]], tag_at=(340, esp[0][1]))
+    f.wire("U1.G2", "B2.1", [esp[1], pts["B2"][0]], tag_at=(340, esp[1][1]))
+    f.wire("U1.G42", "B3.1", [esp[2], pts["B3"][0]], tag_at=(340, esp[2][1]))
     f.wire("B1.2", "B2.2", [pts["B1"][1], (620, pts["B1"][1][1]), (620, pts["B2"][1][1]), pts["B2"][1]], tag_at=(620, (pts["B1"][1][1] + pts["B2"][1][1]) / 2))
     f.wire("B2.2", "B3.2", [pts["B2"][1], (630, pts["B2"][1][1]), (630, pts["B3"][1][1]), pts["B3"][1]], tag_at=(630, (pts["B2"][1][1] + pts["B3"][1][1]) / 2))
     f.r(560, 318, 190, 34, "#e7efe9", "#6b8f74"); f.screw(612, 335); f.t(624, 339, "X5 terminal GND (buttons)", 10.5)
@@ -239,7 +245,7 @@ def fig3():
         f.screw(xl if i < 5 else xr, y)
         f.t(380, y + 4, lab, 10.5, anchor="middle")
         x5.append(((xl, y) if i < 5 else (xr, y)))
-    esp = f.block(40, 50, 170, "ESP32 U1", ["GND (left row)", "3V3", "RX2 = GPIO 16", "TX2 = GPIO 17"], "r", pitch=pitch)
+    esp = f.block(40, 50, 170, "ESP32-S3 U1", ["G (left row, bottom)", "3V3", "40 = RX2 (GPIO 40)", "41 = TX2 (GPIO 41)"], "r", pitch=pitch)
     for i, (a, b) in enumerate([("U1.GND", "X5.EGND"), ("U1.3V3", "X5.E3V3"), ("U1.RX2", "X5.ERX"), ("U1.TX2", "X5.ETX")]):
         f.wire(a, b, [esp[i], x5[i]], tag_at=(255, esp[i][1]))
     f.t(282, x5[4][1] + 4, "C18 (buttons GND, module 2) →", 10.5, anchor="end", col="#5b636b")
@@ -484,7 +490,7 @@ bad = [k for k, v in want.items() if v not in got]
 extra = [n for n in got if n not in set(want.values())]
 if bad: errors.append(f"nets not rebuilt: {bad}")
 if extra: errors.append(f"extra nets: {[sorted(n) for n in extra]}")
-fw_relays = [pin_use.get(p) for p in ["D18", "D19", "D23", "D32", "D33", "D25", "D26", "D27"]]
+fw_relays = [pin_use.get(p) for p in ["G4", "G5", "G6", "G7", "G15", "G16", "G17", "G18"]]
 summary = {"wires_in_manual": len(DRAWN), "wires_total": len(WK), "nets_rebuilt": len(want) - len(bad), "nets_total": len(want), "errors": errors}
 print(json.dumps(summary, indent=1))
 if errors:
@@ -493,7 +499,7 @@ if errors:
 MODS = [
  ("1", "ESP32 to relay board", "Day 2 · low voltage, ESP32 on laptop USB, no mains anywhere",
   ["Pull the jumper cap off the relay board's 3-pin power header (the one joining VCC and JD-VCC).",
-   "Female–female Dupont jumpers. Black for GND, red for VIN → VCC and for +5 V, any colour for IN1–IN8.",
+   "Female–female Dupont jumpers. Black for GND, red for 5V → VCC and for +5 V, any colour for IN1–IN8.",
    "Go by the pin names printed on your ESP32, not by position: some boards are laid out differently."],
   ["Flash gridsetu_edge.ino (Wi-Fi can be blank for now). After boot, input LEDs 1–6 light, 7 and 8 stay dark.",
    "Plug G1 into any lab socket: relays R1–R6 click on. Unplug G1: they click off. Unplug the USB: they click off.",
@@ -502,14 +508,14 @@ MODS = [
   ["Build the X5 perfboard first (drawing below the table): C18 lands on it, and the buttons only reach ESP32 GND through X5 once C19 is fitted in module 3.",
    "Normally-open push buttons. With a meter, find the two terminals that read 0 Ω only while pressed.",
    "Wire C16 and C17 share terminal 2 of B2 and B3 (two wires under one screw or one solder joint)."],
-  ["USB off. Meter on Ω: D22 pin to X5 GND terminal reads 0 Ω only while B1 is pressed, open when released. Same for D21 with B2 and D4 with B3.",
-   "USB on: D22, D21, D4 read 3.3 V to ESP32 GND (internal pull-ups). The press-to-0 V test comes after module 3, when C19 joins X5 to ESP32 GND."]),
+  ["USB off. Meter on Ω: pin 1 to X5 GND terminal reads 0 Ω only while B1 is pressed, open when released. Same for pin 2 with B2 and pin 42 with B3.",
+   "USB on: pins 1, 2, 42 read 3.3 V to ESP32 GND (internal pull-ups). The press-to-0 V test comes after module 3, when C19 joins X5 to ESP32 GND."]),
  ("3", "Meter bus X5 (three PZEMs on one serial port)", "Day 2 · low voltage",
   ["The X5 perfboard is already built (module 2).",
    "Before this module, set the PZEM addresses one meter at a time: M1 = 0x01, M2 = 0x02, M3 = 0x03 (library example 'PZEMChangeAddress'). A PZEM only answers with 230 V on its mains screws: do it on the lab's protected test lead with the supervisor.",
    "Label each module M1, M2, M3 with tape."],
   ["USB on: X5 RX trace reads 3.3 V to GND (pull-up working).",
-   "USB on: pressing B1, B2, B3 pulls D22, D21, D4 to 0 V, and the serial monitor shows a button event for each.",
+   "USB on: pressing B1, B2, B3 pulls pins 1, 2, 42 to 0 V, and the serial monitor shows a button event for each.",
    "Each diode before fitting: diode test 0.2–0.4 V one way, open the other way.",
    "The meters stay silent until they have mains (module 5 onwards). That is normal."]),
  ("4", "Supply and protection", "Day 3 · mains wiring: supply plug OUT of the wall from here to the dead checks",
@@ -597,7 +603,7 @@ pages.append(page(f"""
 <p class="small">Checked by computer: the {len(WK)} wires in this manual rebuild exactly the {len(want)} intended connections of the bench, and the ESP32 pins match the firmware (gridsetu_edge.ino). Page 14 lists the checks.</p>
 """))
 # ---- page 2: parts
-parts = [("U1", "ESP32 DevKit V1, 30 pins (WROOM-32) + USB cable", 1), ("K1", "8-channel relay board, 5 V coils, optocoupled, with JD-VCC jumper, 10 A 250 V AC contacts", 1),
+parts = [("U1", "ESP32-S3 DevKitC-1, 44 pins (N8R8 or N16R8) + USB data cable", 1), ("K1", "8-channel relay board, 5 V coils, optocoupled, with JD-VCC jumper, 10 A 250 V AC contacts", 1),
          ("M1, M2, M3", "PZEM-004T v3.0, 10 A version (built-in shunt)", 3), ("G1", "5 V 1 A adapter with bare DC leads (relay coil supply)", 1),
          ("F1", "MCB 2-pole 6 A (C curve)", 1), ("Q1", "RCCB 2-pole 30 mA", 1), ("S0", "Emergency stop, mushroom head, latching (twist to release), 1 NC contact, in a plastic box", 1),
          ("X1", "DIN terminal blocks: 3 positions (L, N, PE)", 1), ("X0", "DIN terminal blocks: 6 positions + 2 link bars (L1–L3, N1–N3)", 1),
@@ -628,7 +634,7 @@ pages.append(page(f"""
 <span class="tag lv">Low voltage</span><h2>ESP32 pin map: which pin gets which wire</h2>
 <p class="sub">Every used pin, with the wire number that lands on it. All other pins stay empty.</p>
 {pin_fig.svg()}
-<table><tr><th>Pin</th><th>Wire</th><th>Goes to</th></tr>{''.join(f'<tr><td class="id">{"GND (right row)" if p=="GND2" else ("GND (left row)" if p=="GND" else p)}</td><td class="id">{i}</td><td>{E(other(i))}</td></tr>' for p, i in sorted(pin_use.items(), key=lambda kv: kv[1]))}</table>
+<table><tr><th>Pin</th><th>Wire</th><th>Goes to</th></tr>{''.join(f'<tr><td class="id">{pin_label(p)}</td><td class="id">{i}</td><td>{E(other(i))}</td></tr>' for p, i in sorted(pin_use.items(), key=lambda kv: kv[1]))}</table>
 """))
 # ---- page 4: check B6
 pages.append(page("""
@@ -694,7 +700,7 @@ pages.append(page(f"""
 <li>Every wire in this manual ({len(DRAWN)} of {len(WK)}) is drawn exactly once, on the page of its module, with the same number as in its table.</li>
 <li>Joining all {len(WK)} wires plus the parts' internal links (terminal-strip link bars, the X5 traces) rebuilds exactly the {len(want)} intended connections of the bench, and nothing else.</li>
 <li>No connection joins L to N. The UPS output (X4, M2, L8) shares no connection with the feeder side.</li>
-<li>Relay inputs IN1–IN8 land on GPIO 18, 19, 23, 32, 33, 25, 26, 27; buttons on GPIO 22, 21, 4; meters 0x01, 0x02, 0x03 on RX2 = GPIO 16 and TX2 = GPIO 17. The same as in gridsetu_edge.ino.</li>
+<li>Relay inputs IN1–IN8 land on GPIO 4, 5, 6, 7, 15, 16, 17, 18; buttons on GPIO 1, 2, 42; meters 0x01, 0x02, 0x03 on RX2 = GPIO 40 and TX2 = GPIO 41. The same as in gridsetu_edge.ino.</li>
 <li>The full one-sheet drawing (hardware/wiring/wiring_sheet_A3.pdf) uses the same wire numbers.</li></ul>
 <h3>What the computer cannot check: you do these in the lab</h3>
 <ul><li>That your parts match the parts list (especially: PZEM 10 A version, relay board with JD-VCC, lamps not LED).</li>
