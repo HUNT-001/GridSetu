@@ -19,7 +19,7 @@
 // JD-VCC = adapter G1 (jumper removed). PZEM TTL from 3.3 V, each TX via a Schottky diode, 4.7k pull-up on RX2.
 //
 // Libraries (Arduino Library Manager): PubSubClient 2.8 (Nick O'Leary), ArduinoJson 7.x
-// (Benoit Blanchon), PZEM004Tv30 1.1.x (Jakub Mandula). Board: "ESP32 Dev Module", core 2.x or 3.x.
+// (Benoit Blanchon), PZEM004Tv30 1.1.x (Jakub Mandula). Board: "ESP32S3 Dev Module", core 2.x or 3.x.
 // Copy secrets.example.h to secrets.h and fill it in. secrets.h is never committed.
 
 #include <Arduino.h>
