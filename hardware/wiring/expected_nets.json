@@ -139,13 +139,12 @@
 "K1.R6.NO",
 "S3.L"
 ],
-"R3 \u2192 UPS input": [
+"R3 \u2192 S1 (battery stand-in)": [
 "K1.R3.NO",
 "S1.L"
 ],
 "earth": [
 "CORD.PE",
-"DIN.E",
 "P2.PE",
 "PE.1",
 "PE.2",
@@ -158,13 +157,12 @@
 "S1.PE",
 "S3.PE",
 "S4.PE",
-"SHELF.E",
 "X1.PEb",
 "X1.PEt",
 "X4.PEb",
 "X4.PEt"
 ],
-"UPS out L (X4)": [
+"lab UPS L (X4)": [
 "L8.L",
 "M2.VL",
 "P2.L",
@@ -173,7 +171,7 @@
 "X4.L2b",
 "X4.L2t"
 ],
-"UPS out N (X4)": [
+"lab UPS N (X4)": [
 "L8.N",
 "M2.VN",
 "P2.N",

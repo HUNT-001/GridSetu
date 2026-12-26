@@ -25,7 +25,8 @@ HB_PERIOD_S = 1.0
 HB_TIMEOUT_S = 5.0
 OVERRIDE_S = 60.0
 
-# Virtual battery (SIM battery block scaled 1:1000). The UPS's real battery only carries L8;
+# Virtual battery (SIM battery block scaled 1:1000). L8 runs from the lab UPS socket all the time; the
+# grid side of the critical load is the S1 stand-in lamp behind R3 (R3 open = the battery carries it);
 # its state of charge on the dashboard is this virtual one, labelled VIRTUAL.
 BATT_WH = 200.0               # SIM energy_kwh 200
 SOC_MIN = 0.10                # SIM soc_min
@@ -41,7 +42,7 @@ LAMPS_W = {"L1": 100.0, "L2": 60.0, "L3": 40.0, "L4": 25.0,
 GROUPS = ["G1", "G2", "G3"]                    # Tier-3 household groups
 GROUP_LAMP = {"G1": "L5", "G2": "L6", "G3": "L7"}
 GROUP_RELAY = {"G1": "R4", "G2": "R5", "G3": "R6"}   # G3 uses smart plug P1 when one is configured
-BATTERY_RELAY = "R3"          # open R3 -> L8 runs from the UPS battery
+BATTERY_RELAY = "R3"          # open R3 -> the S1 lamp leaves the feeder: the virtual battery carries the critical load
 PROFILE_RELAYS = {"L3": "R7", "L4": "R8"}
 
 # Evening profile (bench seconds). L3 and L4 make the peak; everything else is on all evening.
@@ -93,3 +94,4 @@ def load_keys(allow_test_keys: bool = False) -> dict[str, bytes]:
 class Calibration:
     lamps_w: dict = field(default_factory=lambda: dict(LAMPS_W))
     ups_idle_w: float = 8.0       # BENCH estimate until measured: UPS draw with no load on its output
+    s1_w: float | None = None     # MEASURED rise on M1 when R3 closes (the S1 stand-in lamp); None = use L8 + ups_idle_w

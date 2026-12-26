@@ -89,7 +89,7 @@ def layout_svg():
     b += r(312, 382, 220, 40, "#fff", "#555") + t(422, 399, "X2 feeder bus", 12, True, "middle") + t(422, 414, "L1–L8 · N1–N11", 9.5, False, "middle")
     b += r(542, 382, 110, 40, "#fff", "#555") + t(597, 399, "X3", 12, True, "middle") + t(597, 414, "Tier-3 bus", 9.5, False, "middle")
     # red box
-    b += r(680, 270, 190, 230, "#fde8e8", "#c62828", 8, 3) + t(775, 292, "RED BOX · UPS side", 12, True, "middle", "#c62828")
+    b += r(680, 270, 190, 230, "#fde8e8", "#c62828", 8, 3) + t(775, 292, "RED BOX · lab UPS side", 12, True, "middle", "#c62828")
     b += t(775, 308, "separate source: live when", 10, False, "middle", "#c62828") + t(775, 321, "the panel is OFF", 10, True, "middle", "#c62828")
     b += r(700, 334, 70, 40, "#fff", "#c62828") + t(735, 359, "X4", 12, True, "middle")
     b += r(780, 334, 75, 60, "#0f3d91", rx=6) + t(817, 362, "M2", 12, True, "middle", "#fff") + t(817, 378, "PZEM", 10, False, "middle", "#dbe4ff")
@@ -101,15 +101,15 @@ def layout_svg():
         b += f'<circle cx="{x}" cy="540" r="24" fill="#fff8d6" stroke="#8a6d00" stroke-width="2"/>' + t(x, 545, f"L{i+1}", 12, True, "middle")
     b += t(300, 586, "Lamp row: L1, L2 always on · L3, L4 switched (R7, R8) · L5, L6, L7 household groups", 10.5, False, "middle")
     # sockets + PE
-    for i, (lab, sub) in enumerate([("S1", "UPS input"), ("S3", "group 3"), ("S4", "aux: G1")]):
+    for i, (lab, sub) in enumerate([("S1", "40 W stand-in"), ("S3", "group 3: L7"), ("S4", "aux: G1")]):
         x = 620 + i * 85
         b += r(x, 515, 70, 56, "#fff", "#555") + t(x + 35, 540, lab, 12, True, "middle") + t(x + 35, 556, sub, 9.5, False, "middle")
     b += r(30, 360, 250, 34, "#e6f4e6", "#3d9a46", 4, 2) + t(155, 382, "PE earth bar (8 screws)", 11, True, "middle", "#1f6b2a")
-    b += r(30, 405, 250, 90, "#fff", "#555", 6, 1.5, "5 4") + t(155, 430, "UPS stands on the bench", 11, True, "middle")
-    b += t(155, 448, "beside the board: input from S1,", 10, False, "middle") + t(155, 463, "output via plug P2 into X4", 10, False, "middle")
+    b += r(30, 405, 250, 90, "#fff", "#555", 6, 1.5, "5 4") + t(155, 430, "Lab UPS socket (on the wall)", 11, True, "middle")
+    b += t(155, 448, "plug P2 goes in there; its cord", 10, False, "middle") + t(155, 463, "lands on X4 in the red box", 10, False, "middle")
     b += t(155, 478, "(red sleeves on that cord)", 10, False, "middle")
     b += t(450, 618, "* S0 can sit in its own small box at the top edge. Fit the acrylic cover over everything right of the dashed blue zone.", 10.5, False, "middle", "#555")
-    return svg(W, H, b, "Suggested panel layout: low-voltage zone top left, relay board and DIN rails in the middle, red UPS box right, lamps along the bottom")
+    return svg(W, H, b, "Suggested panel layout: low-voltage zone top left, relay board and DIN rails in the middle, red lab-UPS box right, lamps along the bottom")
 
 
 MOUNT = [
@@ -295,7 +295,7 @@ GLOSS = [
  ("Link bar", "A metal comb that joins several DIN terminal positions into one bus."),
  ("Ferrule", "A metal sleeve crimped on a stranded wire end so every strand is clamped."),
  ("Feeder bus (X2)", "The bench's stand-in for the LV feeder after the breaker. TP1 is measured here."),
- ("Red box", "X4, M2 and L8: the critical load fed by the UPS. A separate source, live even with the panel off."),
+ ("Red box", "X4, M2 and L8: the critical load fed from the lab UPS socket. A separate source, live even with the panel off."),
  ("Safe state", "What the ESP32 does at start-up and if it stops hearing the controller for 5 s: feeder closed (R1, R2), all household groups on, critical load on the grid (R3), L3 and L4 off, RGB LED blinking."),
  ("Signed command", "Every command carries an HMAC-SHA256 signature, a timestamp, a sequence number and a nonce. The ESP32 rejects anything that does not check out."),
  ("Tier 3", "The household groups that can be paused fairly in rotation (L5, L6, L7)."),
@@ -319,7 +319,7 @@ CSS = """.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%
 # ---------------- safety ----------------
 ISOLATE = [
  "Pull the panel supply plug (CORD) out of the lab socket. Keep it in sight.",
- "Switch the UPS OFF and pull P2 out of the UPS outlet. The UPS side (X4, M2, L8) is a SECOND SUPPLY: the E-stop, F1 and Q1 do not switch it off.",
+ "Switch the lab UPS socket OFF and pull P2 out of it. The lab UPS side (X4, M2, L8) is a SECOND SUPPLY: the E-stop, F1 and Q1 do not switch it off.",
  "Prove it dead: two-pole voltage tester (or meter on AC V) on X0 L–N, X2 L–N and X4 L–N. Test the tester on a known live socket first.",
  "Only now touch a screw. Never trust relays, the E-stop or the ESP32 to make anything safe to touch.",
 ]
@@ -330,7 +330,7 @@ RULES = [
  ("Relays are not isolation", "R1 and R2 are two separate relays: one welded contact keeps a pole live. The 6 A MCB is the real overcurrent protection; the 300 W trip is a demonstration."),
  ("Safe state is not touch-safe", "The ESP32's safe state keeps homes supplied (R1–R6 on). It is safe for the grid story, not for hands."),
  ("Hot lamps", "Incandescent lamps reach over 150 °C. Nothing flammable near them; let them cool before changing."),
- ("Never unattended", "Plug out the panel and switch the UPS off whenever nobody is at the bench."),
+ ("Never unattended", "Plug out the panel and switch the lab UPS socket off whenever nobody is at the bench."),
 ]
 
 
@@ -342,7 +342,7 @@ def safety_html(cb):
             '<div><h3 style="margin-top:0">What the E-stop does, and does not</h3><ul>'
             '<li><b>Does:</b> breaks L to X0 and everything after it, drops G1, so every relay opens.</li>'
             '<li><b>Then:</b> the ESP32 sees M1 go silent and latches every relay OFF. Releasing the E-stop (or resetting F1/Q1) does not bring anything back on. Starting a run or the calibration re-arms it.</li>'
-            '<li><b>Does not:</b> switch off the UPS side (L8 stays lit, by design: it is the critical load).</li>'
+            '<li><b>Does not:</b> switch off the lab UPS side (L8 stays lit, by design: it is the critical load).</li>'
             '<li><b>Does not:</b> break N. So the lab socket must be wired correctly: the socket tester checks it at power-on.</li></ul></div></div>'
             '<div class="rules2">' + "".join(f'<div><b>{E(a)}</b><span>{E(b)}</span></div>' for a, b in RULES) + '</div>'
             '</div></section>')
@@ -351,7 +351,7 @@ def safety_html(cb):
 # ---------------- whole bench sheet ----------------
 def sheet_html(svgtext):
     return ('<section class="band" id="sheet"><div class="wrap"><h2>The whole bench on one sheet</h2>'
-            '<p>All 91 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
+            '<p>All 89 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
             '<div class="zbar"><button data-z="1">Fit</button><button data-z="2">2×</button><button data-z="3">3×</button><button data-z="4">4×</button></div>'
             f'<div class="zoom" id="zoom"><div id="zin">{svgtext}</div></div></div></section>')
 
@@ -360,8 +360,8 @@ def sheet_html(svgtext):
 REVIEW = [
  ("Critical", "Releasing the E-stop (or resetting F1/Q1) would restart the loads by itself, because the ESP32 kept driving the relays.",
   "Fixed in firmware: supply-loss interlock latches every relay off when M1 goes silent with R1+R2 closed; only a deliberate run start re-arms. Pass 3 checks it, fault injection proves the check works, power-on step 4 tests it on the bench."),
- ("Critical", "The UPS side (X4, M2, L8) stays live after the E-stop, F1 or Q1.",
-  "By design (the critical load must survive a feeder loss). Handled by the isolation procedure (UPS off and P2 out), SECOND SUPPLY labels on X4 and L8, the red box, and module 8 notes."),
+ ("Critical", "The lab UPS side (X4, M2, L8) stays live after the E-stop, F1 or Q1.",
+  "By design (the critical load must survive a feeder loss). Handled by the isolation procedure (lab UPS socket off and P2 out), SECOND SUPPLY labels on X4 and L8, the red box, and module 8 notes."),
  ("Warning", "The E-stop breaks L only; a lab socket with L and N swapped would leave N-side parts live.",
   "Socket tester added to the parts list and made power-on step 1. F1 and Q1 are 2-pole. Isolation is always by pulling the plug, never the E-stop."),
  ("Warning", "R1 and R2 are separate relays; the 300 W trip recloses after 60 s and needs M1.",
@@ -369,8 +369,8 @@ REVIEW = [
  ("Warning", "The firmware safe state keeps loads on.", "Stated as a rule: safe for the grid story, not for hands."),
  ("Warning", "Relay board fed 5 V with 3.3 V GPIO; coil and logic grounds tied; relay screws next to the header.",
   "Module 1 test checks every channel off and on. G1 must be a proper isolated 5 V adapter. Acrylic cover over the relay screws."),
- ("Warning", "Lamp L7 needs a plug and cord; the UPS outlet may be IEC C13.",
-  "Added to the parts list (plug-in L7 lamp, P2 matched to the UPS outlet) and to modules 7 and 8."),
+ ("Warning", "Lamp L7 needs a plug and cord; P2 must fit the lab UPS socket.",
+  "Added to the parts list (plug-in L7 lamp into S3, P2 with an Indian 6 A plug) and to modules 7 and 8."),
  ("Warning", "Lamp holders or the E-stop box could be metal with no earth.", "Parts list now says plastic or Bakelite; dead check 7 earths any metal part to spare screw PE.8."),
  ("Note", "Nets, colours, screw counts, firmware pins, relay roles: all match.", "Confirmed by passes 1–3."),
 ]
@@ -380,9 +380,9 @@ def validation_html(summary, ve, vm):
     caught = sum(1 for m in vm if m["caught"])
     passes = [
      ("Pass 1 · Connections", f"All {summary['wires_total']} wires drawn once, in their own module, and together they rebuild exactly the {summary['nets_total']} intended connections and nothing else.", True),
-     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the UPS output never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and S1 dead on both poles; every grid load's current passes through M1's ring, the groups' through M3's, the critical lamp's through M2's.", ve["pass"]),
+     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the lab UPS supply never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and S1 dead on both poles; every grid load's current passes through M1's ring, the groups' through M3's, the critical lamp's through M2's.", ve["pass"]),
      ("Pass 3 · Rules and firmware", "Wire colour matches its net; at most two conductors per screw; no jumper on a mains terminal; every earth point reaches the plug earth; relay roles match the controller's config; relay pins, buttons, meter addresses, active-low drive, safe boot, two-pole trip, watchdog and the new supply-loss interlock match the firmware.", ve["pass"]),
-     ("Proof the checks work", f"{len(vm)} deliberate mistakes injected one at a time (an L–N short, a UPS back-feed, a lamp bypassing its meter, a missing earth, a wrong GPIO, the interlock removed …): {caught} of {len(vm)} caught.", caught == len(vm)),
+     ("Proof the checks work", f"{len(vm)} deliberate mistakes injected one at a time (an L–N short, a lab-UPS back-feed, a lamp bypassing its meter, a missing earth, a wrong GPIO, the interlock removed …): {caught} of {len(vm)} caught.", caught == len(vm)),
      ("Independent review", "A separate reviewer with no part in the design checked the wiring and firmware from scratch. Its findings and what was done about each are below.", True),
     ]
     out = ['<section class="band alt" id="valid"><div class="wrap"><h2>Validated three times, then attacked</h2><div class="vgrid">']
@@ -406,7 +406,7 @@ def stats_html(summary, ve, vm):
 
 
 GLOSS.append(("Supply-loss interlock", "If M1 goes silent while R1+R2 are closed (E-stop, MCB, RCCB or G1 lost), the ESP32 latches every relay off until a run or the calibration starts. So nothing restarts by itself."))
-GLOSS.append(("Second supply", "The UPS output: X4, M2 and L8. Live even when the panel plug is out. Switch the UPS off and pull P2 to isolate it."))
+GLOSS.append(("Second supply", "The lab UPS supply: X4, M2 and L8. Live even when the panel plug is out. Switch the lab UPS socket off and pull P2 to isolate it."))
 
 CSS += """
 .danger{background:#7f1d1d;color:#fff}.danger h2,.danger h3{color:#fff}.danger a{color:#ffd1cc}.iso li{margin-bottom:8px}

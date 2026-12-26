@@ -5,7 +5,7 @@ Every 15-second interval (one simulated 15 minutes) the plan is rebuilt:
   need   = demand - target (0.97 x 300 W, or lower while a DISCOM call is being served)
   * need fits in one household group -> pause one group, chosen by the simulator's own
     FairnessLedger (least-paused first, never the same group two intervals running)
-  * need is larger -> the battery carries the critical load (R3 opens, L8 runs from the UPS) as long
+  * need is larger -> the battery carries the critical load (R3 opens and the S1 stand-in lamp leaves the feeder) as long
     as the VIRTUAL state of charge stays above the 2-hour critical reserve; groups cover the rest
 Between intervals the controller only ADDS relief when the measured power rises (escalation):
 battery first, then the least-paused rested group. It never releases mid-interval.
@@ -40,6 +40,8 @@ class BenchPolicy:
 
     @property
     def battery_relief_w(self) -> float:
+        if self.cal.s1_w is not None:          # measured S1 step, the relief M1 really sees
+            return self.cal.s1_w
         return self.cal.lamps_w["L8"] + self.cal.ups_idle_w
 
     @property

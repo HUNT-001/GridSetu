@@ -3,7 +3,7 @@ that module's wires, the wire table, and the test to pass before the next module
 
 Every wire in every diagram is drawn from wirekeys.json (written by gen.py from the validated
 netlist). The script checks that each module's diagram draws exactly that module's wires, that
-all 91 wires are drawn once, and that the union of the modules rebuilds the 39 intended nets.
+all 89 wires are drawn once, and that the union of the modules rebuilds the 39 intended nets.
 """
 import json, html, sys
 from pathlib import Path
@@ -415,7 +415,7 @@ def fig7():
     f.screw(690, 400); f.t(680, 396, "L", 10, anchor="end"); f.screw(725, 460); f.t(735, 476, "N", 10)
     f.wire("X3.L5b", "K1.R6.COM", [X3["L5"], c6], tag_at=(676, 272)); f.wire("K1.R6.NO", "S3.L", [n6, (700, 375), (690, 375), (690, 400)], tag_at=(676, 368))
     f.wire("S3.N", "X2.N10b", [(725, 460), Nb["N10"]], tag_at=(725, 510))
-    f.note(30, 630, ["Group 3 = socket S3: plug the smart plug P1 into S3 and lamp L7 (25 W) into P1.", "R6 stays closed while the plug does the pausing."], 11)
+    f.note(30, 630, ["Group 3 = socket S3, switched by R6: plug lamp L7 (25 W) straight into S3.", "Or leave S3 out and wire the L7 holder on W38 and W39 in its place."], 11)
     return f
 
 
@@ -423,15 +423,15 @@ def fig8():
     f = Fig("8", 680)
     Lb = f.bar(20, 115, 100, "X2 L bar", "#8a4b17", {"L8": (105, "L8 low")}, below=False, name_at=(20, 80))
     Nb = f.bar(20, 115, 190, "X2 N bar", "#1f5fbf", {"N11": (105, "N11 low")}, below=False, name_at=(20, 222))
-    c3, n3 = f.switch(200, 100, "R3 (UPS input)", length=90)
+    c3, n3 = f.switch(200, 100, "R3 (battery)", length=90)
     f.wire("X2.L8b", "K1.R3.COM", [Lb["L8"], c3], tag_at=(152, 100))
-    f.r(380, 80, 110, 140, "#f4f4f2", "#8a9097"); f.t(435, 66, "S1 · UPS-input socket", 12.5, True, "middle")
+    f.r(380, 80, 110, 140, "#f4f4f2", "#8a9097"); f.t(435, 66, "S1 · battery stand-in", 12.5, True, "middle")
     f.screw(380, 100); f.t(392, 104, "L", 10.5); f.screw(380, 190); f.t(392, 194, "N", 10.5); f.screw(435, 220); f.t(435, 240, "PE → module 9", 10, anchor="middle", col="#5b636b")
     f.wire("K1.R3.NO", "S1.L", [n3, (380, 100)], tag_at=(335, 100)); f.wire("S1.N", "X2.N11b", [(380, 190), Nb["N11"]], tag_at=(245, 190))
-    f.r(570, 80, 160, 100, "#2a2d31", "#2a2d31", 8); f.t(650, 126, "UPS 600 VA", 13, True, "middle", "#fff"); f.t(650, 146, "line-interactive", 10.5, anchor="middle", col="#c9cdd2")
-    f.line([(490, 130), (570, 130)], "#3b4148", 7); f.t(530, 120, "input plug", 10, anchor="middle", col="#5b636b")
-    f.line([(650, 180), (650, 290), (60, 290), (60, 340)], "#3b4148", 9); f.t(640, 240, "UPS outlet → plug P2, 3-core cord", 10.5, anchor="end", col="#5b636b")
-    f.r(20, 310, 720, 350, "#fdf3f2", "#b42318", 8, 1.6, "8 6"); f.t(36, 334, "UPS OUTPUT: separate source, live when the panel is off. Red sleeves. Never join to X2.", 11.5, True, col="#b42318")
+    f.r(570, 80, 160, 100, "#fdf3f2", "#b42318", 8, 1.6); f.t(650, 126, "Lab UPS socket", 13, True, "middle", "#b42318"); f.t(650, 146, "on the wall, with its switch", 10.5, anchor="middle", col="#b42318")
+    f.t(435, 262, "40 W lamp plugged in (= L8)", 10, anchor="middle", col="#5b636b")
+    f.line([(650, 180), (650, 290), (60, 290), (60, 340)], "#3b4148", 9); f.t(662, 230, "P2 cord,", 10.5, col="#5b636b"); f.t(662, 246, "3-core", 10.5, col="#5b636b")
+    f.r(20, 310, 720, 350, "#fdf3f2", "#b42318", 8, 1.6, "8 6"); f.t(36, 334, "LAB UPS SUPPLY: separate source, live when the panel is off. Red sleeves. Never join to X2.", 11.5, True, col="#b42318")
     f.r(90, 360, 150, 220, "#cfd3d8", "#8a9097"); f.t(165, 600, "X4 · critical terminal", 12, True, "middle")
     for y, l in ((390, "L1"), (420, "L2"), (480, "N2"), (510, "N1"), (550, "PE")):
         f.t(165, y + 4, l, 10.5, True, "middle")
@@ -454,7 +454,7 @@ def fig8():
 def fig9():
     f = Fig("9", 300)
     items = [("X1.PEb", "X1 PE, lower screw"), ("S1.PE", "S1 socket earth"), ("S3.PE", "S3 socket earth"), ("S4.PE", "S4 socket earth"),
-             ("X4.PEt", "X4 PE, upper screw"), ("DIN.E", "DIN rail clamp"), ("SHELF.E", "Lamp shelf screw")]
+             ("X4.PEt", "X4 PE, upper screw")]
     f.el.append('<rect x="40" y="230" width="680" height="22" rx="4" fill="#3d9a46"/>')
     f.t(40, 280, "PE · earth bar (8 screws)", 12.5, True)
     for i, (k, lab) in enumerate(items):
@@ -541,17 +541,17 @@ MODS = [
   ["L1 and L2 holder L screws to X2 L: under 1 Ω. L3 and L4: open until R7/R8 COM–NO is shorted with a test lead."]),
  ("7", "Household groups (Tier 3): meter M3, X3, R4–R6, L5, L6, S3", "Day 4 · mains wiring",
   ["Check B6 on M3 first. W28 is one brown wire from X2 L7 to X3 L1, threaded once through M3's CT ring.", "X3 carries only L. The neutrals of L5, L6 and S3 go straight back to the X2 N bar.",
-   "L7 is the plug-in lamp: it plugs into the smart plug P1 in S3, or straight into S3 if you use R6 instead."],
+   "L7 is the plug-in lamp: it plugs straight into S3, and R6 switches it. No smart plug. If you skip S3, wire the L7 holder on W38 (L) and W39 (N); a plastic holder needs no E05."],
   ["X3 L to X2 L: under 1 Ω (W28 through the ring).", "With R4 shorted: L5 L to X3 under 1 Ω. Same for R5 → L6 and R6 → S3 L."]),
- ("8", "UPS and the critical load L8", "Day 5 · mains wiring",
-  ["Check B6 on M2 first. U03 is one brown wire (red sleeve) from X4 L1 to L8's L screw, threaded once through M2's CT ring.", "Red sleeve or red tape on both ends of every U wire. Label X4 and L8: SECOND SUPPLY (UPS) – LIVE WHEN THE PANEL IS OFF.",
-   "Look at the UPS outlets first: P2 must be the plug that fits them (Indian 3-pin, or an IEC C14 lead for C13 outlets). The UPS input plug must fit S1.",
-   "The E-stop, F1 and Q1 do NOT switch this side off. To work here: switch the UPS off AND pull P2 out of it."],
-  ["UPS off and unplugged: X4 L to X2 L reads open, X4 N to X2 N reads open (no back-feed path).",
+ ("8", "Lab UPS supply and the critical load L8", "Day 5 · mains wiring",
+  ["Check B6 on M2 first. U03 is one brown wire (red sleeve) from X4 L1 to L8's L screw, threaded once through M2's CT ring.", "Red sleeve or red tape on both ends of every U wire. Label X4 and L8: SECOND SUPPLY (LAB UPS) – LIVE WHEN THE PANEL IS OFF.",
+   "P2 is a 3-core cord with an Indian 6 A 3-pin plug that fits the lab UPS socket. The panel cord goes into a normal (non-UPS) socket. S1 is NOT optional: plug a 40 W lamp (same as L8) into it. It is the grid side of the critical load: R3 open = the virtual battery carries it, and M1 drops by about 40 W. With S1 empty the battery relief would not show on M1.",
+   "The E-stop, F1 and Q1 do NOT switch this side off. To work here: switch the lab UPS socket off AND pull P2 out of it."],
+  ["Lab UPS socket off and P2 out: X4 L to X2 L reads open, X4 N to X2 N reads open (no back-feed path).",
    "R3 shorted: S1 L to X2 L under 1 Ω; S1 N to X2 N under 1 Ω."]),
  ("9", "Earth", "Day 5 · mains wiring",
   ["1.5 mm² green-yellow. One wire per item, each to its own screw on the bar. Never loop earth through a device."],
-  ["Plug earth pin to every socket earth, the DIN rail and the lamp shelf: under 1 Ω each."]),
+  ["Plug earth pin to every socket earth (S1, S3, S4) and to X4 PE: under 1 Ω each.", "Not earthed in this build: the DIN rail and the lamp board. MCB and RCCB are double-insulated, the holders are plastic and the board is wood. Keep the rail ends taped and the wires off the rail."]),
 ]
 
 CSS = """
@@ -603,8 +603,8 @@ pages.append(page(f"""
 <table><tr><th>Number</th><th>What</th><th>Wire</th></tr>
 <tr><td class="id">C01–C34</td><td>Low voltage (ESP32, relay inputs, meters' TTL, buttons)</td><td>Dupont jumpers: black GND, red +5 V, orange +3.3 V, others any colour</td></tr>
 <tr><td class="id" style="color:#8a4b17">W01–W44</td><td>Mains L and N</td><td>1.0 mm² flexible: brown = L, blue = N, ferrules both ends</td></tr>
-<tr><td class="id" style="color:#b42318">U01–U07</td><td>UPS output (separate source)</td><td>1.0 mm² brown/blue with a red sleeve at each end</td></tr>
-<tr><td class="id" style="color:#3d9a46">E01–E09</td><td>Earth</td><td>1.5 mm² green-yellow</td></tr></table>
+<tr><td class="id" style="color:#b42318">U01–U06</td><td>Lab UPS supply (separate source)</td><td>1.0 mm² brown/blue with a red sleeve at each end</td></tr>
+<tr><td class="id" style="color:#3d9a46">E01–E07</td><td>Earth</td><td>1.5 mm² green-yellow</td></tr></table>
 <h3>10-day plan</h3>
 <table>{''.join(f'<tr><td style="white-space:nowrap"><b>{d}</b></td><td>{t}</td></tr>' for d, t in plan)}</table>
 <p class="small">Checked by computer: the {len(WK)} wires in this manual rebuild exactly the {len(want)} intended connections of the bench, and the ESP32 pins match the firmware (gridsetu_edge.ino). Page 14 lists the checks.</p>
@@ -613,25 +613,25 @@ pages.append(page(f"""
 parts = [("U1", "ESP32-S3 DevKitC-1, 44 pins (N8R8 or N16R8) + USB data cable", 1), ("K1", "8-channel relay board, 5 V coils, optocoupled, with JD-VCC jumper, 10 A 250 V AC contacts", 1),
          ("M1, M2, M3", "PZEM-004T v3.0, 100 A version with its CT ring (current transformer)", 3), ("G1", "5 V 1 A adapter with bare DC leads (relay coil supply)", 1),
          ("F1", "MCB 2-pole 6 A (C curve)", 1), ("Q1", "RCCB 2-pole 30 mA", 1), ("S0", "Emergency stop, mushroom head, latching (twist to release), 1 NC contact, in a plastic box", 1),
-         ("X1", "DIN terminal blocks: 3 positions (L, N, PE)", 1), ("X0", "DIN terminal blocks: 6 positions + 2 link bars (L1–L3, N1–N3)", 1),
+         ("X1", "DIN terminal blocks: 3 positions (L, N, PE)", 1), ("X0", "6-way barrier strip: screws 1–3 = L1–L3, 4–6 = N1–N3, joined by wire jumpers on the left screws", 1),
          ("X2", "DIN terminal blocks: 19 positions + 2 link bars (L1–L8, N1–N11)", 1), ("X3", "DIN terminal blocks: 5 positions + 1 link bar", 1),
          ("X4", "DIN terminal blocks: 5 positions + 2 link bars (L1–L2, N1–N2) + PE; red label", 1), ("PE", "Earth bar, 8 screws", 1),
          ("S1, S3, S4", "3-pin sockets with screw terminals", 3), ("L1–L6, L8", "Lamp holders with screw terminals, plastic or Bakelite (not metal)", 7),
-         ("L7", "Plug-in lamp: plastic holder on a 1 m 2- or 3-core cord with a 3-pin plug (goes into P1, or straight into S3)", 1),
+         ("L7", "Plug-in lamp: plastic holder on a 1 m 2- or 3-core cord with a 3-pin plug (goes straight into S3). S1 lamp: 40 W, same holder-on-a-cord type, plugged into S1", 1),
          ("Lamps", "Incandescent or halogen (not LED): 100 W ×1, 60 W ×1, 40 W ×2 (L3, L8), 25 W ×4 (L4–L7)", 8),
-         ("UPS", "600 VA line-interactive UPS (borrowed is fine)", 1), ("P1", "Wi-Fi smart plug, Tasmota-capable (optional: R6 does the job without it)", 1),
-         ("P2 + cord", "1 m 3-core 1.0 mm² cord with a plug that fits the UPS OUTLET: Indian 3-pin plug, or an IEC C14 lead if the UPS has C13 outlets (L, N, PE)", 1),
+         
+         ("P2 + cord", "1 m 3-core 1.0 mm² cord with an Indian 6 A 3-pin plug for the lab UPS socket (L, N, PE)", 1),
          ("Supply cord", "1 m 3-core 1.0 mm² cord + 3-pin plug for the lab socket", 1),
          ("Socket tester", "Plug-in 3-lamp socket tester (shows L–N swapped or earth missing)", 1),
          ("B1–B3", "Push buttons, normally open", 3), ("D1–D3", "Schottky diodes 1N5819 (or BAT85)", 3), ("RP", "Resistor 4.7 kΩ ¼ W", 1),
          ("X5", "Small perfboard + 17 screw terminals (or a 17-way pin header)", 1), ("Wire", "1.0 mm² flexible brown 10 m, blue 10 m; 1.5 mm² green-yellow 5 m; red sleeves", 1),
          ("Jumpers", "Dupont female–female, 40 pcs", 1), ("Ferrules", "Bootlace ferrules 1.0 and 1.5 mm², crimper, ferrule number markers", 1),
-         ("Board", "Panel board ~600 × 450 mm, 35 mm DIN rail, acrylic cover for the 230 V side, cable ties", 1)]
+         ("Board", "Panel board ~600 × 450 mm, 35 mm DIN rail about 10 cm (holds F1 and Q1), acrylic cover for the 230 V side, cable ties", 1)]
 pages.append(page(f"""
 <h2>Parts list</h2><p class="sub">Tick when it is on the bench. Tools: multimeter, screwdrivers, wire stripper, ferrule crimper, soldering iron (for X5).</p>
 <table><tr><th>Ref</th><th>Part</th><th>Qty</th><th>✓</th></tr>{''.join(f'<tr><td class="id">{E(r)}</td><td>{E(p)}</td><td>{q}</td><td class="box">☐</td></tr>' for r, p, q in parts)}</table>
 <div class="warn" style="margin-top:10pt"><b>Safety, every session.</b> Supervisor present for any mains work. Plug out of the wall while wiring. Test the RCCB button at the start of each session.
-Isolated or differential scope probes only. The UPS output stays live when the panel is off: switch the UPS off before touching X4, M2 or L8.</div>
+Isolated or differential scope probes only. The lab UPS supply stays live when the panel is off: switch the lab UPS socket off and pull P2 before touching X4, M2 or L8.</div>
 """))
 def other(i):
     w = next(w for w in WK if w['id'] == i)
@@ -675,7 +675,7 @@ for mid, title, when, before, test in MODS:
 # ---- power-on page
 pages.append(page("""
 <span class="tag mains">Day 5–6 · supervisor present</span><h2>Dead checks, then first power-on</h2>
-<h3>Dead checks (plug OUT, F1 and Q1 ON, E-stop released, lamps OUT, UPS off and unplugged)</h3>
+<h3>Dead checks (plug OUT, F1 and Q1 ON, E-stop released, lamps OUT, lab UPS socket off and P2 out)</h3>
 <table><tr><th>#</th><th>Measure</th><th>Expect</th><th>✓</th></tr>
 <tr><td>1</td><td>Plug L–PE and N–PE (insulation tester at 500 V if the lab has one, else highest Ω range)</td><td>above 1 MΩ</td><td class="box">☐</td></tr>
 <tr><td>2</td><td>Plug L–N, relays unpowered</td><td>open</td><td class="box">☐</td></tr>
@@ -687,10 +687,10 @@ pages.append(page("""
 <ol>
 <li>Socket tester in the lab socket you will use: it must show correct wiring. L and N swapped there means the E-stop would break neutral: use another socket.</li>
 <li>Lamps OUT. Plug in. F1 on, Q1 on. Press the RCCB test button: Q1 must trip. Reset it.</li>
-<li>Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (UPS off).</li>
+<li>Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (P2 out).</li>
 <li>Press the E-stop: every relay drops and the feeder goes dead. Release it: the relays must STAY OFF (ESP32 LED steady off, log shows supply_lost). Only starting a run or the calibration re-arms them.</li>
-<li>Plug the UPS into S1, switch it on. M2 now reads its output voltage.</li>
-<li>Fit the lamps one at a time. Run <span style="font-family:monospace">python -m gridsetu.bench.calibrate</span>: every lamp lights only with its own relay, and M1 rises by about its wattage.</li>
+<li>Plug P2 into the lab UPS socket and switch it on. M2 now reads about 230 V.</li>
+<li>Fit the lamps one at a time. Run <span style="font-family:monospace">python -m gridsetu.bench.calibrate</span>: every lamp lights only with its own relay, and M1 rises by about its wattage. The R3 step (the S1 lamp) must add about 40 W: if calibrate warns that S1 is empty, fit that lamp and run it again.</li>
 <li>Scope (isolated probe) on X2 L–N and on L8: clean 50 Hz.</li>
 <li>All lamps on: M1 reading vs the lab wattmeter, within 2 %.</li></ol>
 <h3>Then the runs (Day 7–8)</h3>
@@ -707,7 +707,7 @@ pages.append(page(f"""
 <ul class="ok">
 <li>Every wire in this manual ({len(DRAWN)} of {len(WK)}) is drawn exactly once, on the page of its module, with the same number as in its table.</li>
 <li>Joining all {len(WK)} wires plus the parts' internal links (terminal-strip link bars, the X5 traces) rebuilds exactly the {len(want)} intended connections of the bench, and nothing else.</li>
-<li>No connection joins L to N. The UPS output (X4, M2, L8) shares no connection with the feeder side.</li>
+<li>No connection joins L to N. The lab UPS supply (X4, M2, L8) shares no connection with the feeder side.</li>
 <li>Relay inputs IN1–IN8 land on GPIO 4, 5, 6, 7, 15, 16, 17, 18; buttons on GPIO 1, 2, 42; meters 0x01, 0x02, 0x03 on RX2 = GPIO 40 and TX2 = GPIO 41. The same as in gridsetu_edge.ino.</li>
 <li>The full one-sheet drawing (hardware/wiring/wiring_sheet_A3.pdf) uses the same wire numbers.</li></ul>
 <h3>What the computer cannot check: you do these in the lab</h3>

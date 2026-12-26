@@ -3,7 +3,7 @@
 Pass 2 (electrical behaviour): builds the circuit from wirekeys.json + links.json + a model of every
 switching part, then tries every state of R1-R8, F1, Q1 and the E-stop (2048 states), for both
 outcomes of check B6. In every state it checks: no L-N / L-PE / N-PE short, no path between the grid
-and the UPS output, every load is live exactly when it should be, every grid load is metered by M1
+and the lab UPS supply, every load is live exactly when it should be, every grid load is metered by M1
 (and the groups by M3, L8 by M2), and an open breaker (R1+R2) leaves the feeder dead on both poles.
 
 Pass 3 (rules and cross-source): wire colour/size matches its net, at most 2 conductors per screw,
@@ -41,8 +41,8 @@ class DSU:
 RELAYS = [f"R{i}" for i in range(1, 9)]
 # loads: (name, L terminal, N terminal) - impedances, never shorts
 LOADS = [("L1", "L1.L", "L1.N"), ("L2", "L2.L", "L2.N"), ("L3", "L3.L", "L3.N"), ("L4", "L4.L", "L4.N"),
-         ("L5", "L5.L", "L5.N"), ("L6", "L6.L", "L6.N"), ("S3 (P1 + L7)", "S3.L", "S3.N"),
-         ("S1 (UPS input)", "S1.L", "S1.N"), ("S4 (G1 coil supply)", "S4.L", "S4.N"), ("L8", "L8.L", "L8.N")]
+         ("L5", "L5.L", "L5.N"), ("L6", "L6.L", "L6.N"), ("S3 (L7)", "S3.L", "S3.N"),
+         ("S1 (battery stand-in)", "S1.L", "S1.N"), ("S4 (G1 coil supply)", "S4.L", "S4.N"), ("L8", "L8.L", "L8.N")]
 # PZEM 100 A meters: each measures the current in ONE live wire that passes through its CT ring
 CT_WIRE = {w["ct"]: (w["a"], w["b"]) for w in WK if w.get("ct")}
 assert sorted(CT_WIRE) == ["M1", "M2", "M3"], CT_WIRE
@@ -52,7 +52,7 @@ def expected_live(st):
     up = st["F1"] and st["Q1"] and st["S0"]
     feed = up and st["R1"] and st["R2"]
     e = {"S4 (G1 coil supply)": up, "L1": feed, "L2": feed, "L3": feed and st["R7"], "L4": feed and st["R8"],
-         "L5": feed and st["R4"], "L6": feed and st["R5"], "S3 (P1 + L7)": feed and st["R6"], "S1 (UPS input)": feed and st["R3"]}
+         "L5": feed and st["R4"], "L6": feed and st["R5"], "S3 (L7)": feed and st["R6"], "S1 (battery stand-in)": feed and st["R3"]}
     return e
 
 
@@ -95,10 +95,10 @@ for bits in itertools.product([0, 1], repeat=11):
             ul = d.f(lt) == roots["UPS L"] and d.f(nt) == roots["UPS N"]
             if name == "L8":
                 if not ul or gl:
-                    fail(f"L8 not fed by the UPS only, state {st}")
+                    fail(f"L8 not fed by the lab UPS supply only, state {st}")
                 continue
             if ul:
-                fail(f"{name} fed from the UPS output, state {st}")
+                fail(f"{name} fed from the lab UPS supply, state {st}")
             if gl != exp[name]:
                 fail(f"{name} live={gl}, expected {exp[name]}, state {st}")
             # half-live: one pole connected while the load should be off
@@ -112,8 +112,8 @@ for bits in itertools.product([0, 1], repeat=11):
                     fail(f"{tp} still connected to the grid with R1 and R2 open, state {st}")
         # metering: remove a shunt and the loads it should carry must go dead
         if b6 is False and any(exp.values()):
-            for m, carried in (("M1", ["L1", "L2", "L3", "L4", "L5", "L6", "S3 (P1 + L7)", "S1 (UPS input)"]),
-                               ("M3", ["L5", "L6", "S3 (P1 + L7)"])):
+            for m, carried in (("M1", ["L1", "L2", "L3", "L4", "L5", "L6", "S3 (L7)", "S1 (battery stand-in)"]),
+                               ("M3", ["L5", "L6", "S3 (L7)"])):
                 d2 = build(st, b6, drop_shunt=m)
                 r2L = d2.f("CORD.L")
                 for name, lt, nt in LOADS:
@@ -121,7 +121,7 @@ for bits in itertools.product([0, 1], repeat=11):
                         fail(f"{name} bypasses {m}'s shunt, state {st}")
                     if m == "M1" and name == "S4 (G1 coil supply)" and d2.f(lt) != r2L and exp[name]:
                         fail("G1 supply passes through M1 (it must not be metered)")
-                    if m == "M3" and name in ("L1", "L2", "L3", "L4", "S1 (UPS input)") and exp.get(name) and d2.f(lt) != r2L:
+                    if m == "M3" and name in ("L1", "L2", "L3", "L4", "S1 (battery stand-in)") and exp.get(name) and d2.f(lt) != r2L:
                         fail(f"{name} wrongly passes through M3")
     # end b6
 
@@ -143,7 +143,7 @@ for b6 in (True, False):
 # ---------------- pass 3: rules ----------------
 d = build(st, False)
 grid_L, grid_N, pe, ups_L, ups_N = (d.f(SRC[k]) for k in ("grid L", "grid N", "earth", "UPS L", "UPS N"))
-# mains-side nets: anything reachable from the grid or UPS with every switch closed
+# mains-side nets: anything reachable from the grid or the lab UPS supply with every switch closed
 mains_roots = {grid_L, grid_N, ups_L, ups_N, pe}
 dd = DSU()
 for w in WK: dd.u(w["a"], w["b"])
@@ -188,7 +188,7 @@ for t, n in count.items():
 two = sorted(t for t, n in count.items() if n == 2)
 notes.append("Two conductors under one screw (allowed, use a twin ferrule or two ferrules): " + ", ".join(two))
 
-for t in ["X1.PEt", "S1.PE", "S3.PE", "S4.PE", "X4.PEt", "DIN.E", "SHELF.E", "P2.PE"]:
+for t in ["X1.PEt", "S1.PE", "S3.PE", "S4.PE", "X4.PEt", "P2.PE"]:
     if d.f(t) != pe:
         fail(f"earth point {t} does not reach the supply earth")
 
@@ -197,7 +197,7 @@ roles = dict(re.findall(r'"(G\d)": "(R\d)"', CFG.split("GROUP_RELAY")[1].split("
 lamp = dict(re.findall(r'"(G\d)": "(L\d)"', CFG.split("GROUP_LAMP")[1].split("\n")[0]))
 batt = re.search(r'BATTERY_RELAY = "(R\d)"', CFG).group(1)
 prof = dict(re.findall(r'"(L\d)": "(R\d)"', CFG.split("PROFILE_RELAYS")[1].split("\n")[0]))
-LOAD_OF = {"L5": "L5", "L6": "L6", "L7": "S3 (P1 + L7)", "L3": "L3", "L4": "L4"}
+LOAD_OF = {"L5": "L5", "L6": "L6", "L7": "S3 (L7)", "L3": "L3", "L4": "L4"}
 def relay_controls(r, load_name):
     st0 = {k: True for k in RELAYS + ["F1", "Q1", "S0"]}
     on, off = dict(st0), dict(st0); off[r] = False
@@ -210,8 +210,8 @@ for g, r in roles.items():
 for l, r in prof.items():
     if not relay_controls(r, LOAD_OF[l]):
         fail(f"config.py says {l} is switched by {r}, the wiring disagrees")
-if not relay_controls(batt, "S1 (UPS input)"):
-    fail(f"config.py BATTERY_RELAY {batt} does not switch the UPS input")
+if not relay_controls(batt, "S1 (battery stand-in)"):
+    fail(f"config.py BATTERY_RELAY {batt} does not switch S1")
 
 # firmware: pins, addresses, safe states, trip opens both poles
 pins = [int(x) for x in re.search(r"RELAY_PIN\[8\]\s*=\s*\{([^}]*)\}", INO).group(1).split(",")]
@@ -245,7 +245,7 @@ for pat, msg in [(r"if \(\+\+m1Miss >= 3\) latchSupplyLoss\(\)", "supply-loss in
         fail("firmware: " + msg)
 ok = not fails
 res = {"states_checked": states, "pass": ok, "failures": fails[:50], "n_failures": len(fails), "notes": notes,
-       "checks": ["no L-N, L-PE, N-PE short", "grid and UPS output never joined", "every load live exactly when expected",
+       "checks": ["no L-N, L-PE, N-PE short", "grid and lab UPS supply never joined", "every load live exactly when expected",
                   "breaker relays open leave X2 and S1 dead on both poles", "M1's CT wire carries every grid load, M3's the groups, M2's L8",
                   "meter voltage inputs across their supply", "jumpers never on mains terminals", "wire colour matches its net",
                   "max 2 conductors per screw", "every earth point reaches supply earth", "relay roles match config.py",

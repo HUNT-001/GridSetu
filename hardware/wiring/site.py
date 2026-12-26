@@ -36,14 +36,14 @@ FIX = {
        ("Later: no meter answers", "C21 and C22 swapped at the ESP32 (RX2 = GPIO 40, TX2 = GPIO 41), or the meters have no mains on their screws yet.")],
  "4": [("Later: relays stay off after you release the E-stop", "That is correct: the supply-loss interlock latched them off. Start a run or the calibration to re-arm. Same after F1 or Q1 trips."),
        ("Open where it should read under 1 Ω", "F1 or Q1 is off, the E-stop is pressed, or a ferrule is clamped on insulation. Tug each wire; re-strip to 8 mm."),
-       ("Later: Q1 trips the moment you switch on", "An N wire touches PE, or an N from the UPS side (X4) is joined to the feeder side. Re-do dead check 4.")],
+       ("Later: Q1 trips the moment you switch on", "An N wire touches PE, or an N from the lab UPS side (X4) is joined to the feeder side. Re-do dead check 4.")],
  "5": [("X2 L reads under 1 Ω to X0 L with relays off", "W12/W13 landed on NC instead of NO. On this relay board NO is the screw that reads open to COM with the coil off."),
        ("Later: M1 reads 0 W with lamps on", "W14 is not through M1's ring, or a neutral passes through it too. Only W14, once, through the middle.")],
  "6": [("A lamp holder reads open with its relay shorted", "Holder screws are L and N: the centre contact must be L. Re-check W18–W27 against the table.")],
  "7": [("X3 does not reach X2 L", "W28 (X2 L7 → X3 L1) is missing or loose. It is one wire, threaded through M3's ring."),
        ("A group lamp lights from the wrong relay", "R4/R5/R6 NO wires swapped. Follow W31–W38 by hand.")],
  "8": [("X4 reads under 1 Ω to anything on X2 or X0", "Back-feed path. Do not power. A U wire is landed on the feeder side: every U wire must stay inside the red box (X4, M2, L8)."),
-       ("UPS beeps or refuses to start in the test", "S1 has no supply: R3 coil off, or W41/W42 not landed.")],
+       ("M2 reads nothing with P2 plugged in", "Lab UPS socket switch off, P2 not fully in, or U01/U02 loose at X4.")],
  "9": [("A socket earth reads open to the plug earth", "Its E wire is on the wrong screw or not tight. One wire per screw on the PE bar.")],
 }
 
@@ -53,15 +53,15 @@ PREP = [
  "Laptop: repo installed (pip install -e .), mosquitto running, keys made (python -m gridsetu.bench.keys).",
  "Firmware flashed once with secrets.h filled in; serial monitor at 115200 prints \"GridSetu edge ready\".",
  "Rehearsal without mains passes: python -m gridsetu.bench.run --device fake --fast.",
- "Ferrule markers printed or written for all 91 wire numbers (C01–C34, W01–W42, U01–U06, E01–E09).",
+ "Ferrule markers printed or written for all 89 wire numbers (C01–C34, W01–W42, U01–U06, E01–E07).",
  "Supervisor booked for the dead checks and power-on (afternoon).",
 ]
 
 PLAN = [  # (who, short, label, start, end) in hours from 09:00
- ("All", "Mount", "Safety brief, test the RCCB, mount DIN rail and all parts", 0, 1),
+ ("All", "Mount", "Safety brief, test the RCCB, mount the DIN rail (F1, Q1) and all parts", 0, 1),
  ("A", "Mod 1–3", "Modules 1–3: X5 perfboard, relay board, buttons, meter bus", 1, 3.5),
  ("A", "Laptop", "Laptop and firmware check, fake-device rehearsal", 3.5, 4.5),
- ("B", "Mod 4, 5, 8", "Modules 4, 5, 8: supply, breaker relays + M1, UPS + L8", 1, 4.5),
+ ("B", "Mod 4, 5, 8", "Modules 4, 5, 8: supply, breaker relays + M1, lab UPS supply + L8", 1, 4.5),
  ("C", "Mod 6, 7, 9", "Modules 6, 7, 9: lamps, household groups + M3, earth (after B has X2 in place)", 1.5, 4.5),
  ("All", "Lunch", "Lunch", 4.5, 5),
  ("All", "Dead", "Dead checks with the supervisor", 5, 6),
@@ -75,15 +75,15 @@ DEAD = [("Plug L–PE and N–PE (insulation tester at 500 V if the lab has one,
         ("Short R1 and R2 COM–NO with test leads, fit the lamps, plug L–N", "a few ohms to a few tens of ohms (cold filaments); rises as each lamp is removed"),
         ("Remove test leads. X4 L and X4 N to anything on X2 or X0", "open"),
         ("ESP32 GND to plug L, N and PE", "open"),
-        ("Lamp holders and E-stop box are plastic. Any metal part (shelf, rail, box) to plug earth pin", "under 1 Ω (earth it to spare screw PE.8 if not)"),
+        ("Lamp holders and E-stop box plastic, lamp board wood. DIN rail not earthed: rail ends taped, no wire lying on it", "checked"),
         ("Walk every wire of modules 1–9 with the supervisor", "all ticked twice")]
 
 POWER = ["Socket tester in the lab socket you will use: it must show correct wiring. If L and N are swapped there, the E-stop would break neutral instead of live: use another socket and tell the supervisor.",
          "Lamps OUT. Plug in. F1 on, Q1 on. Press the RCCB test button: Q1 must trip. Reset it.",
-         "Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (UPS off).",
+         "Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (P2 out).",
          "Press the E-stop: every relay drops and the feeder goes dead. Release it: the relays must STAY OFF (ESP32 LED steady off, laptop log shows supply_lost). Only starting a run or the calibration re-arms them. If they come back on by themselves, stop: the firmware is not the current version.",
-         "Plug the UPS into S1, switch it on. M2 now reads its output voltage.",
-         "Fit the lamps one at a time. Run python -m gridsetu.bench.calibrate: every lamp lights only with its own relay, and M1 rises by about its wattage.",
+         "Plug P2 into the lab UPS socket and switch it on. M2 now reads about 230 V.",
+         "Fit the lamps one at a time. Run python -m gridsetu.bench.calibrate: every lamp lights only with its own relay, and M1 rises by about its wattage. The R3 step (the S1 lamp) must add about 40 W: if calibrate warns that S1 is empty, fit that lamp and run it again.",
          "Scope (isolated probe) on X2 L–N and on L8: clean 50 Hz.",
          "All lamps on: M1 reading vs the lab wattmeter, within 2 %."]
 
@@ -103,10 +103,10 @@ PASS = [("H1", "Reserve call met", "M1 at or under the call target for ≥ 90 % 
         ("H7", "Fairness", "No group paused two intervals running; B1 override honoured"),
         ("H9", "Meter check", "M1 within 2 % of the lab wattmeter, or corrected")]
 
-TPS = [("TP1", "Feeder bus: X2 L to X2 N (after R1/R2 and M1)"), ("TP2", "Critical load: L8 holder L to N (UPS output)"),
-       ("TP3", "UPS input: S1 L to N (after R3)")]
+TPS = [("TP1", "Feeder bus: X2 L to X2 N (after R1/R2 and M1)"), ("TP2", "Critical load: L8 holder L to N (lab UPS supply)"),
+       ("TP3", "S1 L to N, after R3 (40 W battery stand-in lamp)")]
 
-VIDEO = ["Panel walk-around, plug out: label every part, show the red UPS box.",
+VIDEO = ["Panel walk-around, plug out: label every part, show the red lab-UPS box.",
          "RCCB test button trips Q1; E-stop drops every relay.",
          "Calibration: each lamp lights with its own relay, M1 rises.",
          "Baseline evening: the overload trips the emulated breaker (dashboard + panel in one shot).",
@@ -156,7 +156,7 @@ o = out.append
 o(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GridSetu bench build day</title>
-<meta name="claude:search" content="A one-day build sheet for a 1:1000 scale electrical feeder test bench with an ESP32, an 8-channel relay board, three PZEM meters, lamps and a UPS. Nine wiring modules, each with a drawing of only its wires, a two-tick wire list, a meter test and fixes if the test fails. Also a team timeline, parts list, pin map, firmware setup, dead checks, power-on and run commands. Looks like a workshop checklist beside circuit drawings.">
+<meta name="claude:search" content="A one-day build sheet for a 1:1000 scale electrical feeder test bench with an ESP32, an 8-channel relay board, three PZEM meters, lamps and a lab UPS socket. Nine wiring modules, each with a drawing of only its wires, a two-tick wire list, a meter test and fixes if the test fails. Also a team timeline, parts list, pin map, firmware setup, dead checks, power-on and run commands. Looks like a workshop checklist beside circuit drawings.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1424);--ink:light-dark(#151a2b,#e8e9f0);--mut:light-dark(#545b70,#a4a9bd);--ind:light-dark(#1d2f6f,#2c3f80);--mad:light-dark(#b8322a,#ef6b5f);--line:light-dark(#dcdcd2,#2b3350);--card:light-dark(#ffffff,#161c31);--ok:light-dark(#1f7a4d,#5fc48f)}}
@@ -199,7 +199,7 @@ o("""<style>
 <div class="rule"><b>3 · Never skip a test</b>Each module's test takes two minutes. A missed fault costs an hour after power-on.</div>
 <div class="rule"><b>4 · Names, not positions</b>Land each wire on the pin or screw name printed in the table. Every number is on a ferrule marker at both ends.</div>
 </div>
-<div class="warn"><b>Mains.</b> Supervisor present for any 230 V work. Plug out of the wall while wiring. The UPS output stays live when the panel is off: switch the UPS off before touching X4, M2 or L8. <a href="#safety">Isolation steps</a>.</div>
+<div class="warn"><b>Mains.</b> Supervisor present for any 230 V work. Plug out of the wall while wiring. The lab UPS supply stays live when the panel is off: switch the lab UPS socket off and pull P2 before touching X4, M2 or L8. <a href="#safety">Isolation steps</a>.</div>
 """ + X.stats_html(M.summary, VE, VM) + """
 </div>
 <div class="day"><h3 style="margin-top:0">The day, 09:00 to 21:00</h3><div class="hrs">""" + "".join(f"<span>{9+i}</span>" for i in range(12)) + "</div>")
@@ -294,7 +294,7 @@ for idx, (mid, title, when, before, test) in enumerate(MODS):
         return (b.replace(" (drawing below the table)", " (drawing above)").replace(" (page 4)", " (section above)")
                  .replace("on this manual", "on the printed manual"))
     if not lv:
-        o(f'<div class="warn" style="margin-top:0"><ul class="cl" style="margin:0"><li style="border:0">{cb(f"iso-{mid}", "isolation done")}<span><b>Isolation done</b>: panel plug out, UPS off and P2 out, tested dead with the two-pole tester. <a href="#safety">The four steps</a>.</span></li></ul></div>')
+        o(f'<div class="warn" style="margin-top:0"><ul class="cl" style="margin:0"><li style="border:0">{cb(f"iso-{mid}", "isolation done")}<span><b>Isolation done</b>: panel plug out, lab UPS socket off and P2 out, tested dead with the two-pole tester. <a href="#safety">The four steps</a>.</span></li></ul></div>')
     o('<h3 style="margin-top:0">Before you start</h3><ul>' + "".join(f"<li>{E(web(b))}</li>" for b in before) + "</ul>")
     TEST = ('<div class="tst"><b>Test before the next module</b><ul class="cl">' +
       "".join(f'<li>{cb(f"t-{mid}-{i}", t)}<span>{E(t)}</span></li>' for i, t in enumerate(test)) + '</ul></div>' +
@@ -314,7 +314,7 @@ for idx, (mid, title, when, before, test) in enumerate(MODS):
       '</div></div></div></section>')
 
 # dead checks
-o('<section class="band" id="dead"><div class="wrap"><h2>Dead checks, with the supervisor</h2><p>Plug OUT, F1 and Q1 ON, E-stop released, lamps OUT, UPS off and unplugged.</p>')
+o('<section class="band" id="dead"><div class="wrap"><h2>Dead checks, with the supervisor</h2><p>Plug OUT, F1 and Q1 ON, E-stop released, lamps OUT, lab UPS socket off and P2 out.</p>')
 o('<table class="stack"><thead><tr><th>✓</th><th>#</th><th>Measure</th><th>Expect</th></tr></thead><tbody>')
 o("".join(f'<tr><td>{cb(f"dead-{i}", m)}</td><td>{i+1}</td><td class="t">{E(m)}</td><td><b>{E(x)}</b></td></tr>' for i, (m, x) in enumerate(DEAD)))
 o('</tbody></table><div class="warn">Any reading that does not match: do not plug in. Find the module from the wire numbers and run its test again.</div></div></section>')

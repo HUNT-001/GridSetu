@@ -6,7 +6,7 @@ numbers at both ends), then validates:
   2. firmware: relay and button pins in the drawing == RELAY_PIN / BTN_PIN in gridsetu_edge.ino
   3. geometry: every wire starts and ends exactly on its terminal, no two wires overlap,
      no wire passes through a part it is not connected to, every terminal has the wires it should
-  4. isolation: nothing on the UPS-output side shares a net with the feeder side
+  4. isolation: nothing on the lab-UPS side shares a net with the feeder side
 Writes wiring_sheet.svg and validation.json.
 """
 import json, re, sys
@@ -45,7 +45,7 @@ for k in ("L", "N", "PE"):
 S.din("F1", 37, 180, "F1 · MCB 2-pole 6 A", [("1", "L in"), ("3", "N in")], [("2", "L out"), ("4", "N out")])
 S.din("Q1", 37, 340, "Q1 · RCCB 2-pole 30 mA", [("1", "L in"), ("3", "N in")], [("2", "L out"), ("4", "N out")], "test button every session")
 S.estop("S0", 39, 500)
-S.strip("X0", 40, 650, ["L1", "L2", "L3", "N1", "N2", "N3"], "X0 · aux terminal",
+S.strip("X0", 40, 650, ["L1", "L2", "L3", "N1", "N2", "N3"], "X0 · barrier strip: 1–3 = L1–L3, 4–6 = N1–N3",
         [("L1", "L3", "#8a4b17"), ("N1", "N3", "#1f5fbf")], name="X0", lab_side="right")
 
 # top row: everything here has its screws facing DOWN into the wiring channel
@@ -60,12 +60,7 @@ S.strip("X3", 1960, 880, ["L1", "L2", "L3", "L4", "L5"], "X3 · Tier-3 L bus", [
 S.lamp_down("L5", 2150, 896, "25 W grp 1", "#0f766e")
 S.lamp_down("L6", 2230, 896, "25 W grp 2", "#0f766e")
 S.socket("S3", 2320, 870, "S3 · group 3 socket", "d")
-S.box("P1", 2330, 770, 120, 66, "P1 smart plug", "L7 25 W in it")
-S.svg.append('<path d="M2390 836 V870" stroke="#3b4148" stroke-width="6"/>')
-S.box("DIN", 2490, 870, 120, 60, "DIN rail", "earth clamp")
-S.reg("DIN", "E", 2550, 930, "d", "DIN rail earth clamp")
-S.box("SHELF", 2630, 870, 140, 60, "Lamp shelf", "earth screw")
-S.reg("SHELF", "E", 2712, 930, "d", "lamp shelf earth screw")
+S.tx(2320, 800, "L7 25 W lamp: plug it into S3,", "start", 10, c="#5b636b"); S.tx(2320, 814, "or wire the L7 holder in S3's place", "start", 10, c="#5b636b")
 
 # bottom row: screws facing UP into the channel
 S.socket("S4", 50, 1300, "S4 · aux socket", "u")
@@ -125,25 +120,24 @@ S.svg.append(f'<path d="M{rx} {RAIL["RX"]}v4l-5 2.5l10 4l-10 4l10 4l-5 2.5V{RAIL
 S.tx(rx + 8, by0 + 26, "RP 4.7 kΩ", "start", 9, True)
 S.T["X5.RP.a"] = (rx, RAIL["RX"], "u", "X5"); S.T["X5.RP.b"] = (rx, RAIL["3V3"], "u", "X5")
 S.links += [("X5.RP.a", "X5.RAIL_RX"), ("X5.RP.b", "X5.RAIL_3V3")]
-S.tx(bx0, by0 + 112, "X5 · meter-bus board: D1–D3 Schottky 1N5819/BAT85, band towards the meter; RP pull-up 4.7 kΩ", "start", 11.5, True)
+S.tx(bx0, by0 + 112, "X5 · meter bus on the breadboard rails: D1–D3 1N5819, band towards the meter; RP 4.7 kΩ RX line → 3V3", "start", 11.5, True)
 
-# bottom right: earth bar, UPS input socket, UPS, and the separate critical circuit
-S.pebar("PE", 1880, 1300, ["X1", "S1", "S3", "S4", "X4", "DIN rail", "lamp shelf", "spare"])
-S.socket("S1", 2230, 1300, "S1 · UPS input socket", "u")
-S.box("UPS", 2230, 1420, 220, 100, "UPS 600 VA", "line-interactive", fill="#2a2d31", fg="#fff", stroke="#2a2d31")
-S.svg.append('<path d="M2300 1420 V1360" stroke="#3b4148" stroke-width="7"/>')
-S.tx(2308, 1404, "input plug → S1", "start", 10, c="#5b636b")
+# bottom right: earth bar, S1 battery stand-in, lab UPS socket, and the separate critical circuit
+S.pebar("PE", 1880, 1300, ["X1", "S1", "S3", "S4", "X4", "spare", "spare", "spare"])
+S.socket("S1", 2230, 1300, "S1 · battery stand-in", "u")
+S.tx(2230, 1395, "plug in a 40 W lamp (= L8): R3 open = battery carries it", "start", 10, c="#5b636b")
+S.box("UPS", 2230, 1420, 220, 100, "Lab UPS socket", "on the wall, with its switch", fill="#fdf3f2", fg="#b42318", stroke="#b42318")
 S.svg.append('<rect x="2475" y="1292" width="315" height="683" rx="8" fill="#fdf3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="8 6"/>')
-S.tx(2485, 1952, "UPS OUTPUT: a separate source,", "start", 11.5, True, "#b42318")
+S.tx(2485, 1952, "LAB UPS SUPPLY: a separate source,", "start", 11.5, True, "#b42318")
 S.tx(2485, 1968, "live when the panel is off. Never join to X2.", "start", 11.5, True, "#b42318")
 S.pzem("M2", 2500, 1330, "0x02", "critical-load meter", ttl_up=True)
 S.strip("X4", 2500, 1640, ["L1", "L2", "N1", "N2", "PE"], "", [("L1", "L2", "#8a4b17"), ("N1", "N2", "#1f5fbf")], lab_side="none", name="X4")
 S.tx(2500, 1812, "X4 · critical terminal (above)", "start", 11.5, True)
 S.lamp_up("L8", 2700, 1640, "40 W critical", "#b42318")
 S.svg.append('<path d="M2400 1520 V1790 H2660" stroke="#3b4148" stroke-width="12" fill="none" stroke-linejoin="round"/>')
-S.tx(2408, 1560, "P2: plug in the", "start", 10, c="#5b636b"); S.tx(2408, 1574, "UPS outlet", "start", 10, c="#5b636b")
+S.tx(2408, 1560, "P2: plug into the", "start", 10, c="#5b636b"); S.tx(2408, 1574, "lab UPS socket", "start", 10, c="#5b636b")
 for k, x in (("L", 2517), ("N", 2585), ("PE", 2653)):
-    S.reg("P2", k, x, 1784, "u", f"UPS output cord P2, {k} core")
+    S.reg("P2", k, x, 1784, "u", f"P2 cord from the lab UPS socket, {k} core")
 wire("P2.L", "X4.L1b", "UL", [S.T["P2.L"][:2], S.T["X4.L1b"][:2]])
 wire("P2.N", "X4.N1b", "UN", [S.T["P2.N"][:2], S.T["X4.N1b"][:2]])
 wire("P2.PE", "X4.PEb", "PE", [S.T["P2.PE"][:2], S.T["X4.PEb"][:2]])
@@ -169,7 +163,7 @@ for a, b, k, *cond in [
     ("X3.L4b", "K1.R5.COM", "L"), ("K1.R5.NO", "L6.L", "L"), ("L6.N", "X2.N9b", "N"),
     ("X3.L5b", "K1.R6.COM", "L"), ("K1.R6.NO", "S3.L", "L"), ("S3.N", "X2.N10b", "N"),
     ("X2.L8b", "K1.R3.COM", "L"), ("K1.R3.NO", "S1.L", "L"), ("S1.N", "X2.N11b", "N"),
-    ("S1.PE", "PE.2", "PE"), ("S3.PE", "PE.3", "PE"), ("S4.PE", "PE.4", "PE"), ("DIN.E", "PE.6", "PE"), ("SHELF.E", "PE.7", "PE"),
+    ("S1.PE", "PE.2", "PE"), ("S3.PE", "PE.3", "PE"), ("S4.PE", "PE.4", "PE"),
     *[(f"{m}.{p}", f"X5.{m}_{p}", {"5V": "V3", "GND": "G"}.get(p, "S")) for m in ("M1", "M2", "M3") for p in ("5V", "RX", "TX", "GND")],
 ]:
     wire(a, b, k, cond=cond[0] if cond else None, corridor=C)
@@ -262,9 +256,9 @@ MODULES = [
         ("X2.L6b","K1.R8.COM"),("K1.R8.NO","L4.L"),("L4.N","X2.N6b")]),
  ("7", "Household groups (Tier 3)", [("X2.L7b","X3.L1b"),("X2.N7b","M3.VN"),("X3.L2b","M3.VL"),("X3.L3b","K1.R4.COM"),("K1.R4.NO","L5.L"),
         ("L5.N","X2.N8b"),("X3.L4b","K1.R5.COM"),("K1.R5.NO","L6.L"),("L6.N","X2.N9b"),("X3.L5b","K1.R6.COM"),("K1.R6.NO","S3.L"),("S3.N","X2.N10b")]),
- ("8", "UPS and critical load", [("X2.L8b","K1.R3.COM"),("K1.R3.NO","S1.L"),("S1.N","X2.N11b"),("P2.L","X4.L1b"),("P2.N","X4.N1b"),("P2.PE","X4.PEb"),
+ ("8", "Lab UPS supply and critical load", [("X2.L8b","K1.R3.COM"),("K1.R3.NO","S1.L"),("S1.N","X2.N11b"),("P2.L","X4.L1b"),("P2.N","X4.N1b"),("P2.PE","X4.PEb"),
         ("X4.L1t","L8.L"),("L8.N","X4.N1t"),("X4.N2t","M2.VN"),("X4.L2t","M2.VL")]),
- ("9", "Earth", [("X1.PEb","PE.1"),("S1.PE","PE.2"),("S3.PE","PE.3"),("S4.PE","PE.4"),("X4.PEt","PE.5"),("DIN.E","PE.6"),("SHELF.E","PE.7")]),
+ ("9", "Earth", [("X1.PEb","PE.1"),("S1.PE","PE.2"),("S3.PE","PE.3"),("S4.PE","PE.4"),("X4.PEt","PE.5")]),
 ]
 pos = {}
 for mi, (_, _, pairs) in enumerate(MODULES):
@@ -368,10 +362,10 @@ EXPECTED = {
                           *X("X3", ["L1", "L2", "L3", "L4", "L5"]), "M3.VL", "K1.R4.COM", "K1.R5.COM", "K1.R6.COM"},
     "feeder N (X2)": {"K1.R2.NO", *X("X2", N11), "M1.VN", "L1.N", "L2.N", "L3.N", "L4.N", "M3.VN", "L5.N", "L6.N", "S3.N", "S1.N"},
     "R7 → L3": {"K1.R7.NO", "L3.L"}, "R8 → L4": {"K1.R8.NO", "L4.L"},
-    "R4 → L5": {"K1.R4.NO", "L5.L"}, "R5 → L6": {"K1.R5.NO", "L6.L"}, "R6 → S3": {"K1.R6.NO", "S3.L"}, "R3 → UPS input": {"K1.R3.NO", "S1.L"},
-    "earth": {"CORD.PE", *X("X1", ["PE"]), *{f"PE.{i}" for i in range(1, 9)}, "S1.PE", "S3.PE", "S4.PE", *X("X4", ["PE"]), "P2.PE", "DIN.E", "SHELF.E"},
-    "UPS out L (X4)": {"P2.L", *X("X4", ["L1", "L2"]), "M2.VL", "L8.L"},
-    "UPS out N (X4)": {"P2.N", *X("X4", ["N1", "N2"]), "M2.VN", "L8.N"},
+    "R4 → L5": {"K1.R4.NO", "L5.L"}, "R5 → L6": {"K1.R5.NO", "L6.L"}, "R6 → S3": {"K1.R6.NO", "S3.L"}, "R3 → S1 (battery stand-in)": {"K1.R3.NO", "S1.L"},
+    "earth": {"CORD.PE", *X("X1", ["PE"]), *{f"PE.{i}" for i in range(1, 9)}, "S1.PE", "S3.PE", "S4.PE", *X("X4", ["PE"]), "P2.PE"},
+    "lab UPS L (X4)": {"P2.L", *X("X4", ["L1", "L2"]), "M2.VL", "L8.L"},
+    "lab UPS N (X4)": {"P2.N", *X("X4", ["N1", "N2"]), "M2.VN", "L8.N"},
     "coil 0 V": {"K1.JDGND", "G1.M"}, "coil +5 V": {"K1.JDVCC", "G1.P"},
     "logic GND": {"K1.GND", "U1.GND", "U1.GND2", "B1.2", "B2.2", "B3.2", "X5.EGND", "X5.BGND", "X5.RAIL_GND",
                   *{f"X5.{m}_GND" for m in ("M1", "M2", "M3")}, *{f"{m}.GND" for m in ("M1", "M2", "M3")}},
@@ -412,7 +406,7 @@ for n in extra:
 feeder = exp_sets["feeder L (X2, X3)"] | exp_sets["feeder N (X2)"] | exp_sets["aux L (X0)"] | exp_sets["aux N (X0)"]
 for n in der_sets:
     if n & {"P2.L", "P2.N"} and n & feeder:
-        errors.append("UPS output joined to the feeder side")
+        errors.append("lab UPS supply joined to the feeder side")
     if any(t.endswith(".L") or ".L" in t for t in n) and False:
         pass
 for k, v in exp_sets.items():
@@ -468,12 +462,12 @@ for w in WIRES:
             break
 
 legend = [("L", "L (live), 1.0 mm² brown"), ("N", "N (neutral), 1.0 mm² blue"), ("PE", "earth, 1.5 mm² green-yellow"),
-          ("UL", "UPS output, red sleeve"), ("G", "GND jumper"), ("V5", "+5 V jumper"), ("V3", "+3.3 V jumper"), ("S", "signal jumper")]
+          ("UL", "lab UPS supply, red sleeve"), ("G", "GND jumper"), ("V5", "+5 V jumper"), ("V3", "+3.3 V jumper"), ("S", "signal jumper")]
 leg = ['<g font-family="IBM Plex Sans,system-ui,sans-serif">']
 lx, ly = 470, 90
 leg.append(f'<rect x="{lx-10}" y="{ly-30}" width="760" height="300" rx="8" fill="#fff" stroke="#15191d" stroke-width="1.5"/>')
 leg.append(f'<text x="{lx}" y="{ly}" font-size="18" font-weight="700">GridSetu bench · complete wiring diagram</text>')
-leg.append(f'<text x="{lx}" y="{ly+20}" font-size="12" fill="#5b636b">Scale 1:1000 power, 60× time · sheet 1 of 1 · rev C · 13 Dec 2026</text>')
+leg.append(f'<text x="{lx}" y="{ly+20}" font-size="12" fill="#5b636b">Scale 1:1000 power, 60× time · sheet 1 of 1 · rev D (as built) · 26 Dec 2026</text>')
 for i, (k, t) in enumerate(legend):
     x = lx + (i % 2) * 360; y = ly + 48 + (i // 2) * 22
     col = KIND[k][0]

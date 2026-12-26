@@ -60,7 +60,7 @@ class FakeDevice:
             bus += self._lamp("L4") if self.on["R8"] else 0.0
             if self.on["R3"]:
                 bus += self._lamp("L8") + self.cal.ups_idle_w
-        self.p1, self.p2, self.p3 = bus, self._lamp("L8"), tier3     # UPS keeps L8 lit either way
+        self.p1, self.p2, self.p3 = bus, self._lamp("L8"), tier3     # lab UPS socket keeps L8 lit either way; R3 adds the S1 stand-in lamp
 
     # ---- firmware mirror ----
     def _event(self, ev: str, **kw):
