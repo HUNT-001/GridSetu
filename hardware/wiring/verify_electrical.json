@@ -1,5 +1,5 @@
 {
- "states_checked": 4096,
+ "states_checked": 2048,
  "pass": true,
  "failures": [],
  "n_failures": 0,
@@ -11,7 +11,7 @@
   "grid and UPS output never joined",
   "every load live exactly when expected",
   "breaker relays open leave X2 and S1 dead on both poles",
-  "M1 meters every grid load, M3 the groups, M2 L8",
+  "M1's CT wire carries every grid load, M3's the groups, M2's L8",
   "meter voltage inputs across their supply",
   "jumpers never on mains terminals",
   "wire colour matches its net",

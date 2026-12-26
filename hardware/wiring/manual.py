@@ -3,7 +3,7 @@ that module's wires, the wire table, and the test to pass before the next module
 
 Every wire in every diagram is drawn from wirekeys.json (written by gen.py from the validated
 netlist). The script checks that each module's diagram draws exactly that module's wires, that
-all 94 wires are drawn once, and that the union of the modules rebuilds the 42 intended nets.
+all 91 wires are drawn once, and that the union of the modules rebuilds the 39 intended nets.
 """
 import json, html, sys
 from pathlib import Path
@@ -127,6 +127,14 @@ class Fig:
             out[k] = (x, y)
         return out
 
+    def ring(s, x, y, label, horiz=True, lead_to=None):
+        rx, ry = (8, 20) if horiz else (20, 8)
+        if lead_to:
+            s.line([(x - 4, y + (ry if horiz else 0)), (x - 4, lead_to[1])], "#c62828", 2)
+            s.line([(x + 4, y + (ry if horiz else 0)), (x + 4, lead_to[1])], "#1b1f23", 2)
+        s.el.append(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="none" stroke="#15191d" stroke-width="5"/>')
+        s.t(x, y - ry - 8, label, 11, True, "middle")
+
     def note(s, x, y, lines, size=11.5, col="#3b4148"):
         for i, l in enumerate(lines):
             s.t(x, y + i * (size + 5), l, size, col=col)
@@ -140,7 +148,7 @@ def table(mod):
     rows = [w for w in WK if w["module"] == mod]
     out = ['<table class="wt"><thead><tr><th>Wire</th><th>From</th><th>To</th><th>Use</th><th>Done</th></tr></thead><tbody>']
     for w in rows:
-        cond = f'<div class="cond">Fit only if check B6 says so (V·L not joined to the shunt inside).</div>' if w["cond"] else ""
+        cond = f'<div class="cond">Thread it once through {w["ct"]}\'s CT ring.</div>' if w.get("ct") else ""
         out.append(f'<tr><td class="id" style="color:{COL[w["kind"]]}">{w["id"]}</td><td>{E(w["from"])}</td><td>{E(w["to"])}</td>'
                    f'<td>{E(WIRE_TXT[w["kind"]])}{cond}</td><td class="box">☐ ☐</td></tr>')
     out.append("</tbody></table>")
@@ -346,24 +354,24 @@ def fig4():
 
 
 def fig5():
-    f = Fig("5", 400)
-    yL, yN = 110, 280
-    f.r(30, 70, 70, 250, "#cfd3d8", "#8a9097"); f.t(65, 60, "X0", 12.5, True, "middle")
+    f = Fig("5", 420)
+    yL, yN = 110, 300
+    f.r(30, 70, 70, 270, "#cfd3d8", "#8a9097"); f.t(65, 60, "X0", 12.5, True, "middle")
     f.screw(100, yL); f.t(92, yL + 4, "L3 low", 9.5, anchor="end"); f.screw(100, yN); f.t(92, yN + 4, "N3 low", 9.5, anchor="end")
     c1, n1 = f.switch(170, yL, "R1 (breaker, L)"); c2, n2 = f.switch(170, yN, "R2 (breaker, N)")
     f.wire("X0.L3b", "K1.R1.COM", [(100, yL), c1]); f.wire("X0.N3b", "K1.R2.COM", [(100, yN), c2])
-    f.r(330, 60, 160, 140, "#2b4a8a", "#2b4a8a", 8); f.t(410, 108, "M1 · PZEM", 14, True, "middle", "#fff"); f.t(410, 126, "feeder meter 0x01", 11, anchor="middle", col="#dbe4f5")
-    f.screw(330, yL, "I in", "u"); f.screw(490, yL, "I out", "u"); f.screw(380, 200, "V·N", "d"); f.screw(440, 200, "V·L", "d")
-    f.wire("K1.R1.NO", "M1.Iin", [n1, (330, yL)]);
-    f.r(580, 70, 120, 260, "#cfd3d8", "#8a9097"); f.t(640, 60, "X2 · feeder bus", 12.5, True, "middle")
-    f.screw(580, yL, "L1 low", "r", 9.5); f.screw(580, 150, "L2 low", "r", 9.5); f.screw(580, 230, "N2 low", "r", 9.5); f.screw(580, yN, "N1 low", "r", 9.5)
-    f.t(640, 312, "L1–L8 linked, N1–N11 linked", 9.5, anchor="middle", col="#5b636b")
-    f.wire("M1.Iout", "X2.L1b", [(490, yL), (580, yL)])
+    f.r(330, 160, 160, 90, "#2b4a8a", "#2b4a8a", 8); f.t(410, 196, "M1 · PZEM 100 A", 13, True, "middle", "#fff"); f.t(410, 214, "feeder meter 0x01", 11, anchor="middle", col="#dbe4f5")
+    f.ring(410, yL, "M1 CT ring", True, lead_to=(410, 160)); f.t(426, 152, "CT leads", 9.5, col="#5b636b")
+    f.screw(490, 190, "V·L", "u"); f.screw(490, 230, "V·N", "d")
+    f.r(580, 70, 120, 280, "#cfd3d8", "#8a9097"); f.t(640, 60, "X2 · feeder bus", 12.5, True, "middle")
+    f.screw(580, yL, "L1 low", "r", 9.5); f.screw(580, 160, "L2 low", "r", 9.5); f.screw(580, 260, "N2 low", "r", 9.5); f.screw(580, yN, "N1 low", "r", 9.5)
+    f.t(640, 336, "L1–L8 linked, N1–N11 linked", 9.5, anchor="middle", col="#5b636b")
+    f.wire("K1.R1.NO", "X2.L1b", [n1, (580, yL)], tag_at=(520, yL))
     f.wire("K1.R2.NO", "X2.N1b", [n2, (580, yN)])
-    f.wire("X2.N2b", "M1.VN", [(580, 230), (380, 230), (380, 200)], tag_at=(500, 230))
-    f.wire("X2.L2b", "M1.VL", [(580, 150), (530, 150), (530, 215), (440, 215), (440, 200)], tag_at=(540, 182))
-    f.note(30, 360, ["Relays: mains to COM, load from NO. NC is never used. With the ESP32 off, R1 and R2 are open and the bus is dead.",
-                     "Shunt in the N side on your M1 (check B6)? Then the shunt goes between R2 NO and X2 N1, and R1 NO goes straight to X2 L1."], 11)
+    f.wire("X2.L2b", "M1.VL", [(580, 160), (535, 160), (535, 190), (490, 190)], tag_at=(545, 175))
+    f.wire("X2.N2b", "M1.VN", [(580, 260), (545, 260), (545, 230), (490, 230)], tag_at=(555, 245))
+    f.note(30, 380, ["Relays: mains to COM, load from NO. NC is never used. With the ESP32 off, R1 and R2 are open and the bus is dead.",
+                     "W14 is ONE brown wire that passes once through M1's CT ring. Only this live wire goes through the ring, never N."], 11)
     return f
 
 
@@ -387,17 +395,16 @@ def fig6():
 def fig7():
     f = Fig("7", 690)
     Lb = f.bar(30, 120, 70, "X2 · L bar", "#8a4b17", {"L7": (90, "L7 low")}, below=False, name_at=(30, 50))
-    f.r(150, 100, 190, 90, "#2b4a8a", "#2b4a8a", 8); f.t(245, 138, "M3 · PZEM", 14, True, "middle", "#fff"); f.t(245, 156, "Tier-3 meter 0x03", 11, anchor="middle", col="#dbe4f5")
-    f.screw(150, 125); f.t(160, 122, "I in", 10, col="#fff"); f.screw(340, 125); f.t(330, 122, "I out", 10, anchor="end", col="#fff")
-    f.screw(190, 190); f.t(190, 182, "V·N", 10, anchor="middle", col="#fff"); f.screw(300, 190); f.t(300, 182, "V·L", 10, anchor="middle", col="#fff")
+    f.r(150, 160, 190, 50, "#2b4a8a", "#2b4a8a", 8); f.t(245, 182, "M3 · PZEM 100 A · 0x03", 12, True, "middle", "#fff")
+    f.ring(245, 125, "M3 CT ring", True, lead_to=(245, 160))
+    f.screw(190, 210); f.t(176, 226, "V·N", 10, anchor="middle"); f.screw(300, 210); f.t(316, 226, "V·L", 10, anchor="middle")
     X3 = f.bar(390, 725, 250, "X3 · Tier-3 L bar (linked)", "#8a4b17", {"L2": (410, "L2"), "L1": (450, "L1"), "L3": (510, "L3"), "L4": (610, "L4"), "L5": (700, "L5")},
                below=False, name_at=(470, 222))
     f.t(395, 282, "(lower screws)", 10, col="#5b636b")
-    f.wire("X2.L7b", "M3.Iin", [Lb["L7"], (90, 125), (150, 125)], tag_at=(90, 100))
-    f.wire("M3.Iout", "X3.L1b", [(340, 125), (450, 125), X3["L1"]], tag_at=(395, 125))
-    f.wire("X3.L2b", "M3.VL", [X3["L2"], (410, 215), (300, 215), (300, 190)], tag_at=(355, 215))
+    f.wire("X2.L7b", "X3.L1b", [Lb["L7"], (90, 125), (450, 125), X3["L1"]], tag_at=(160, 125))
+    f.wire("X3.L2b", "M3.VL", [X3["L2"], (410, 230), (300, 230), (300, 210)], tag_at=(355, 230))
     Nb = f.bar(160, 740, 560, "X2 · N bar (lower screws)", "#1f5fbf", {"N7": (190, "N7"), "N8": (535, "N8"), "N9": (645, "N9"), "N10": (725, "N10")}, below=False, name_at=(250, 590))
-    f.wire("X2.N7b", "M3.VN", [Nb["N7"], (190, 190)], tag_at=(190, 420))
+    f.wire("X2.N7b", "M3.VN", [Nb["N7"], (190, 210)], tag_at=(190, 420))
     c4, n4 = f.switch(510, 290, "R4", vertical=True, length=60); c5, n5 = f.switch(610, 290, "R5", vertical=True, length=60); c6, n6 = f.switch(700, 290, "R6", vertical=True, length=60)
     l5L, l5N = f.lamp(510, 390, "L5", "25 W grp 1", "#0f766e", h=90, left=True); l6L, l6N = f.lamp(610, 390, "L6", "25 W grp 2", "#0f766e", h=90, left=True)
     f.wire("X3.L3b", "K1.R4.COM", [X3["L3"], c4], tag_at=(486, 272)); f.wire("K1.R4.NO", "L5.L", [n4, l5L], tag_at=(486, 370))
@@ -432,14 +439,13 @@ def fig8():
     for y in (390, 420, 480, 510, 550): f.screw(240, y); f.t(230, y - 8, "up", 9, anchor="end")
     f.wire("P2.L", "X4.L1b", [(66, 340), (66, 390), (90, 390)], tag_at=(66, 370)); f.wire("P2.N", "X4.N1b", [(54, 340), (54, 510), (90, 510)], tag_at=(54, 460))
     f.wire("P2.PE", "X4.PEb", [(42, 340), (42, 550), (90, 550)], tag_at=(42, 590))
-    f.r(390, 360, 170, 100, "#2b4a8a", "#2b4a8a", 8); f.t(475, 404, "M2 · PZEM", 14, True, "middle", "#fff"); f.t(475, 422, "critical meter 0x02", 11, anchor="middle", col="#dbe4f5")
-    f.screw(390, 390); f.t(400, 386, "I in", 10, col="#fff"); f.screw(560, 390); f.t(550, 386, "I out", 10, anchor="end", col="#fff")
-    f.screw(390, 440); f.t(400, 444, "V·L", 10, col="#fff"); f.screw(475, 460); f.t(475, 452, "V·N", 10, anchor="middle", col="#fff")
-    f.wire("X4.L1t", "M2.Iin", [(240, 390), (390, 390)], tag_at=(315, 390))
+    f.r(390, 415, 170, 45, "#2b4a8a", "#2b4a8a", 8); f.t(480, 442, "M2 · PZEM 100 A · 0x02", 11.5, True, "middle", "#fff")
+    f.ring(475, 390, "M2 CT ring", True, lead_to=(475, 415))
+    f.screw(390, 440); f.t(380, 456, "V·L", 10, anchor="end"); f.screw(475, 460); f.t(495, 474, "V·N", 10)
+    f.wire("X4.L1t", "L8.L", [(240, 390), (660, 390), (660, 410)], tag_at=(315, 390))
     f.wire("X4.L2t", "M2.VL", [(240, 420), (340, 420), (340, 440), (390, 440)], tag_at=(290, 420))
     f.wire("X4.N2t", "M2.VN", [(240, 480), (310, 480), (310, 490), (475, 490), (475, 460)], tag_at=(400, 490))
     l8L, l8N = f.lamp(660, 410, "L8", "40 W critical", "#b42318", h=100)
-    f.wire("M2.Iout", "L8.L", [(560, 390), (660, 390), l8L], tag_at=(610, 390))
     f.wire("L8.N", "X4.N1t", [l8N, (660, 530), (280, 530), (280, 510), (240, 510)], tag_at=(470, 530))
     f.t(250, 568, "X4 PE upper → PE bar (module 9)", 10.5, col="#5b636b")
     return f
@@ -524,20 +530,21 @@ MODS = [
   ["Plug out. F1 and Q1 OFF: plug L pin to X0 L reads open. Both ON, E-stop released: under 1 Ω. E-stop pressed: open.",
    "Same for N (the E-stop does not break N). Plug earth pin to X1 PE: under 1 Ω."]),
  ("5", "Breaker relays R1 and R2, meter M1, feeder bus X2", "Day 3 · mains wiring",
-  ["Do check B6 (page 4) on M1 first and mark its four screws.",
+  ["Do check B6 (page 4) on M1 first: CT leads tight, V·L and V·N found from the board's print.",
+   "W14 is one brown wire from R1 NO to X2 L1, threaded once through M1's CT ring. Cable-tie the ring to the board.",
    "X2 is one terminal strip: positions L1–L8 joined by a link bar, N1–N11 joined by another."],
-  ["Relays unpowered: X2 L to X0 L reads open. Short R1 COM to NO with a test lead: under 1 Ω through M1's shunt. Remove the lead.",
+  ["Relays unpowered: X2 L to X0 L reads open. Short R1 COM to NO with a test lead: under 1 Ω. Remove the lead.",
    "X2 N to X0 N: open; with R2 COM–NO shorted: under 1 Ω."]),
  ("6", "Lamps L1 to L4", "Day 4 · mains wiring",
   ["Lamp holders with screw terminals. Lamps OUT of the holders until first power-on.",
    "R7 and R8 belong to the evening profile (the test harness switches them)."],
   ["L1 and L2 holder L screws to X2 L: under 1 Ω. L3 and L4: open until R7/R8 COM–NO is shorted with a test lead."]),
  ("7", "Household groups (Tier 3): meter M3, X3, R4–R6, L5, L6, S3", "Day 4 · mains wiring",
-  ["Check B6 on M3 first.", "X3 carries only L. The neutrals of L5, L6 and S3 go straight back to the X2 N bar.",
+  ["Check B6 on M3 first. W28 is one brown wire from X2 L7 to X3 L1, threaded once through M3's CT ring.", "X3 carries only L. The neutrals of L5, L6 and S3 go straight back to the X2 N bar.",
    "L7 is the plug-in lamp: it plugs into the smart plug P1 in S3, or straight into S3 if you use R6 instead."],
-  ["X3 L to X2 L: under 1 Ω (through M3's shunt).", "With R4 shorted: L5 L to X3 under 1 Ω. Same for R5 → L6 and R6 → S3 L."]),
+  ["X3 L to X2 L: under 1 Ω (W28 through the ring).", "With R4 shorted: L5 L to X3 under 1 Ω. Same for R5 → L6 and R6 → S3 L."]),
  ("8", "UPS and the critical load L8", "Day 5 · mains wiring",
-  ["Check B6 on M2 first.", "Red sleeve or red tape on both ends of every U wire. Label X4 and L8: SECOND SUPPLY (UPS) – LIVE WHEN THE PANEL IS OFF.",
+  ["Check B6 on M2 first. U03 is one brown wire (red sleeve) from X4 L1 to L8's L screw, threaded once through M2's CT ring.", "Red sleeve or red tape on both ends of every U wire. Label X4 and L8: SECOND SUPPLY (UPS) – LIVE WHEN THE PANEL IS OFF.",
    "Look at the UPS outlets first: P2 must be the plug that fits them (Indian 3-pin, or an IEC C14 lead for C13 outlets). The UPS input plug must fit S1.",
    "The E-stop, F1 and Q1 do NOT switch this side off. To work here: switch the UPS off AND pull P2 out of it."],
   ["UPS off and unplugged: X4 L to X2 L reads open, X4 N to X2 N reads open (no back-feed path).",
@@ -604,7 +611,7 @@ pages.append(page(f"""
 """))
 # ---- page 2: parts
 parts = [("U1", "ESP32-S3 DevKitC-1, 44 pins (N8R8 or N16R8) + USB data cable", 1), ("K1", "8-channel relay board, 5 V coils, optocoupled, with JD-VCC jumper, 10 A 250 V AC contacts", 1),
-         ("M1, M2, M3", "PZEM-004T v3.0, 10 A version (built-in shunt)", 3), ("G1", "5 V 1 A adapter with bare DC leads (relay coil supply)", 1),
+         ("M1, M2, M3", "PZEM-004T v3.0, 100 A version with its CT ring (current transformer)", 3), ("G1", "5 V 1 A adapter with bare DC leads (relay coil supply)", 1),
          ("F1", "MCB 2-pole 6 A (C curve)", 1), ("Q1", "RCCB 2-pole 30 mA", 1), ("S0", "Emergency stop, mushroom head, latching (twist to release), 1 NC contact, in a plastic box", 1),
          ("X1", "DIN terminal blocks: 3 positions (L, N, PE)", 1), ("X0", "DIN terminal blocks: 6 positions + 2 link bars (L1–L3, N1–N3)", 1),
          ("X2", "DIN terminal blocks: 19 positions + 2 link bars (L1–L8, N1–N11)", 1), ("X3", "DIN terminal blocks: 5 positions + 1 link bar", 1),
@@ -638,18 +645,19 @@ pages.append(page(f"""
 """))
 # ---- page 4: check B6
 pages.append(page("""
-<span class="tag mains">Before modules 5, 7, 8</span><h2>Check B6 · find each PZEM's shunt with an ohmmeter</h2>
-<p class="sub">The 10 A PZEM's four mains screws are not in the same order on every batch. This test tells you which is which. Do it on all three meters, unpowered.</p>
+<span class="tag mains">Before modules 5, 7, 8</span><h2>Check B6 · get each PZEM (100 A, CT ring) ready</h2>
+<p class="sub">Your meters are the 100 A version: the current is measured by the black CT ring around one live wire, so no load current flows through the meter board. Do this on all three, unpowered.</p>
 <ol>
-<li>Meter set to Ω. Touch the probes to each pair of the four mains screws (six pairs).</li>
-<li>The two screws that read about <b>0 Ω</b> to each other are the <b>shunt</b>: one is "I in", the other "I out". Mark them on the module.</li>
-<li>Of the other two screws (the voltage screws V·L and V·N), see if one of them also reads 0 Ω to a shunt screw.</li>
+<li>The CT ring's red and black leads sit in the two screws marked for the CT (usually the left pair). Check both are tight. Never cut or lengthen them, and never disconnect them while mains is on.</li>
+<li>Find the two <b>voltage</b> screws from the print on the board (often marked AC, L and N). Mark them V·L and V·N with tape.</li>
+<li>Thread the meter's live wire through the ring <b>once</b>, straight through the middle: W14 for M1, W28 for M3, U03 for M2. Only that live wire: if L and N both pass through, the meter reads zero.</li>
+<li>Cable-tie the ring to the board next to its meter so it never hangs on its leads.</li>
 </ol>
-<table><tr><th>What you find</th><th>What to do</th></tr>
-<tr><td>A voltage screw reads 0 Ω to the shunt, and it is the one marked L</td><td>Normal case, as drawn. <b>Leave out</b> the dashed wire to V·L (W18 for M1, W32 for M3, U07 for M2): it is already joined inside.</td></tr>
-<tr><td>No voltage screw reads 0 Ω to the shunt</td><td>Fit the dashed V·L wire as drawn.</td></tr>
-<tr><td>A voltage screw reads 0 Ω to the shunt, and it is the one marked N</td><td>This module's shunt belongs in the <b>neutral</b>. Do not wire it as drawn: mark the change on this manual and have the supervisor check it. The shunt then carries that circuit's N wire, and the L wire goes straight to its bus.</td></tr></table>
-<p class="small" style="margin-top:8pt">Why it matters: wiring the shunt in the wrong conductor can short L to N the moment mains is applied.</p>
+<table><tr><th>Meter</th><th>Wire through its ring</th><th>Voltage wires</th></tr>
+<tr><td>M1 · 0x01 feeder</td><td>W14: relay R1 NO → X2 L1</td><td>W16 (N) and W17 (L), module 5</td></tr>
+<tr><td>M3 · 0x03 groups</td><td>W28: X2 L7 → X3 L1</td><td>W29 (N) and W30 (L), module 7</td></tr>
+<tr><td>M2 · 0x02 critical</td><td>U03: X4 L1 → L8 holder L</td><td>U05 (N) and U06 (L), module 8</td></tr></table>
+<p class="small" style="margin-top:8pt">The ring's direction does not matter: this meter reports power without a sign.</p>
 """))
 for mid, title, when, before, test in MODS:
     extra = ""
@@ -704,7 +712,7 @@ pages.append(page(f"""
 <li>The full one-sheet drawing (hardware/wiring/wiring_sheet_A3.pdf) uses the same wire numbers.</li></ul>
 <h3>What the computer cannot check: you do these in the lab</h3>
 <ul><li>That your parts match the parts list (especially: PZEM 10 A version, relay board with JD-VCC, lamps not LED).</li>
-<li>Check B6 on each PZEM.</li><li>Every screw tight and every ferrule crimped: tug-test each wire.</li><li>The dead checks and the step-by-step power-on, with the supervisor.</li></ul>
+<li>Check B6 on each PZEM: CT leads tight, one live wire through each ring.</li><li>Every screw tight and every ferrule crimped: tug-test each wire.</li><li>The dead checks and the step-by-step power-on, with the supervisor.</li></ul>
 <h3>Connections checked</h3>
 <table><tr><th>Connection</th><th>Terminals</th></tr>{''.join(f'<tr><td><b>{E(k)}</b></td><td class="small">{E(", ".join(v))}</td></tr>' for k, v in EXP.items())}</table>
 """))

@@ -1,14 +1,14 @@
 {
-  "wires": 94,
+  "wires": 91,
   "by_type": {
-    "W": 44,
+    "W": 42,
     "E": 9,
-    "U": 7,
+    "U": 6,
     "C": 34
   },
-  "terminals_drawn": 266,
-  "nets_checked": 42,
-  "nets_matching": 42,
+  "terminals_drawn": 260,
+  "nets_checked": 39,
+  "nets_matching": 39,
   "firmware": {
     "RELAY_PIN": [
       4,

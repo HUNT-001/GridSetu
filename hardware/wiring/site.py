@@ -1,5 +1,5 @@
 """GridSetu bench build day: one web page (tick as you go) generated from the same validated data as
-build_manual.pdf. Imports manual.py, which re-runs the validation (94 wires drawn once, 42 nets rebuilt)
+build_manual.pdf. Imports manual.py, which re-runs the validation (every wire drawn once, every net rebuilt)
 and stops if anything is wrong. Writes build_day.html.
 """
 import html, json, sys
@@ -38,12 +38,12 @@ FIX = {
        ("Open where it should read under 1 Ω", "F1 or Q1 is off, the E-stop is pressed, or a ferrule is clamped on insulation. Tug each wire; re-strip to 8 mm."),
        ("Later: Q1 trips the moment you switch on", "An N wire touches PE, or an N from the UPS side (X4) is joined to the feeder side. Re-do dead check 4.")],
  "5": [("X2 L reads under 1 Ω to X0 L with relays off", "W12/W13 landed on NC instead of NO. On this relay board NO is the screw that reads open to COM with the coil off."),
-       ("Check B6 result does not match the drawing", "Stop. Mark the change on the page and show the supervisor before fitting W14–W18.")],
- "6": [("A lamp holder reads open with its relay shorted", "Holder screws are L and N: the centre contact must be L. Re-check W19–W28 against the table.")],
- "7": [("X3 does not reach X2 L", "M3's shunt is not in the path. Re-do check B6 on M3 and confirm W29/W30 are on the two 0 Ω screws."),
-       ("A group lamp lights from the wrong relay", "R4/R5/R6 NO wires swapped. Follow W33–W38 by hand.")],
+       ("Later: M1 reads 0 W with lamps on", "W14 is not through M1's ring, or a neutral passes through it too. Only W14, once, through the middle.")],
+ "6": [("A lamp holder reads open with its relay shorted", "Holder screws are L and N: the centre contact must be L. Re-check W18–W27 against the table.")],
+ "7": [("X3 does not reach X2 L", "W28 (X2 L7 → X3 L1) is missing or loose. It is one wire, threaded through M3's ring."),
+       ("A group lamp lights from the wrong relay", "R4/R5/R6 NO wires swapped. Follow W31–W38 by hand.")],
  "8": [("X4 reads under 1 Ω to anything on X2 or X0", "Back-feed path. Do not power. A U wire is landed on the feeder side: every U wire must stay inside the red box (X4, M2, L8)."),
-       ("UPS beeps or refuses to start in the test", "S1 has no supply: R3 coil off, or W43/W44 not landed.")],
+       ("UPS beeps or refuses to start in the test", "S1 has no supply: R3 coil off, or W41/W42 not landed.")],
  "9": [("A socket earth reads open to the plug earth", "Its E wire is on the wrong screw or not tight. One wire per screw on the PE bar.")],
 }
 
@@ -53,7 +53,7 @@ PREP = [
  "Laptop: repo installed (pip install -e .), mosquitto running, keys made (python -m gridsetu.bench.keys).",
  "Firmware flashed once with secrets.h filled in; serial monitor at 115200 prints \"GridSetu edge ready\".",
  "Rehearsal without mains passes: python -m gridsetu.bench.run --device fake --fast.",
- "Ferrule markers printed or written for all 94 wire numbers (C01–C34, W01–W44, U01–U07, E01–E09).",
+ "Ferrule markers printed or written for all 91 wire numbers (C01–C34, W01–W42, U01–U06, E01–E09).",
  "Supervisor booked for the dead checks and power-on (afternoon).",
 ]
 
@@ -233,7 +233,7 @@ o('</div></section>')
 o('<section class="band" id="parts"><div class="wrap"><h2>Parts on the bench</h2><p class="note">Tools: multimeter, screwdrivers, wire stripper, ferrule crimper, soldering iron (for X5).</p>')
 o('<table class="stack"><thead><tr><th>✓</th><th>Ref</th><th>Part</th><th>Qty</th></tr></thead><tbody>')
 o("".join(f'<tr><td>{cb(f"part-{i}", r)}</td><td><b>{E(r)}</b></td><td class="t">{E(p)}</td><td>{q}</td></tr>' for i, (r, p, q) in enumerate(PARTS)))
-o('</tbody></table><div class="warn">Check when buying: PZEM-004T <b>10 A version</b> with the built-in shunt (not the 100 A clamp coil). Relay board <b>with a JD-VCC jumper</b>. Lamps <b>incandescent or halogen</b>, not LED.</div></div></section>')
+o('</tbody></table><div class="warn">PZEM-004T v3.0 <b>100 A version with its CT ring</b>, as you have. Relay board <b>with a JD-VCC jumper</b>. Lamps <b>incandescent or halogen</b>, not LED.</div></div></section>')
 
 o(X.layout_html(cb)); o(X.parts_id_html()); o(X.wire_html()); o(X.meter_html())
 # pins
@@ -250,19 +250,19 @@ o('</tbody></table></div></div></section>')
 
 o(X.sheet_html((HERE / "wiring_sheet.svg").read_text().split("?>", 1)[-1]))
 # B6
-o("""<section class="band" id="b6"><div class="wrap"><h2>Check B6: find each PZEM's shunt with the meter</h2>
-<p>The 10 A PZEM's four mains screws are not in the same order on every batch. Do this on all three meters, unpowered, before modules 5, 7 and 8.</p>
-<ol><li>Meter on Ω. Touch the probes to each pair of the four mains screws (six pairs).</li>
-<li>The two screws that read about <b>0 Ω</b> to each other are the <b>shunt</b>: "I in" and "I out". Mark them with tape.</li>
-<li>Of the other two (V·L and V·N), see if one also reads 0 Ω to a shunt screw.</li></ol>
-<table class="stack"><thead><tr><th>What you find</th><th>What to do</th></tr></thead><tbody>
-<tr><td>A voltage screw reads 0 Ω to the shunt, and it is the one marked L</td><td>Normal case. <b>Leave out</b> the dashed V·L wire (W18 for M1, W32 for M3, U07 for M2): it is joined inside.</td></tr>
-<tr><td>No voltage screw reads 0 Ω to the shunt</td><td>Fit the dashed V·L wire as drawn.</td></tr>
-<tr><td>A voltage screw reads 0 Ω to the shunt, and it is the one marked N</td><td><b>Stop.</b> This meter's shunt belongs in the neutral. Mark the change and have the supervisor check it before wiring.</td></tr></tbody></table>
-<table class="stack"><thead><tr><th>Meter</th><th>Shunt pair marked</th><th>V·L joined inside?</th></tr></thead><tbody>""")
-for m in ["M1", "M2", "M3"]:
-    o(f'<tr><td><b>{m}</b></td><td>{cb(f"b6-{m}-s", m+" shunt marked")} done</td><td>{cb(f"b6-{m}-j", m+" V·L joined")} yes, leave out the dashed wire</td></tr>')
-o('</tbody></table><p class="note">Why it matters: a shunt in the wrong conductor can short L to N the moment mains is applied.</p></div></section>')
+o("""<section class="band" id="b6"><div class="wrap"><h2>Check B6: get each PZEM (100 A, CT ring) ready</h2>
+<p>Your meters measure current with the black <b>CT ring</b> around one live wire, so no load current flows through the meter board. Do this on all three, unpowered, before modules 5, 7 and 8.</p>
+<ol><li>The ring's red and black leads sit in the two CT screws (usually the left pair). Check both are tight. Never cut, lengthen or unplug them while mains is on.</li>
+<li>Find the two <b>voltage</b> screws from the board's print (often AC, L and N). Mark them V·L and V·N with tape.</li>
+<li>Thread the meter's live wire through the ring <b>once</b>: W14 for M1, W28 for M3, U03 for M2. Only that live wire, never N: with both inside, the meter reads zero.</li>
+<li>Cable-tie the ring to the board next to its meter.</li></ol>
+<table class="stack"><thead><tr><th>Meter</th><th>Live wire through its ring</th><th>Voltage wires</th><th>Ready</th></tr></thead><tbody>""")
+for m, ring, volt in (("M1 · 0x01 feeder", "W14: relay R1 NO → X2 L1", "W16 (N), W17 (L) · module 5"),
+                      ("M3 · 0x03 groups", "W28: X2 L7 → X3 L1", "W29 (N), W30 (L) · module 7"),
+                      ("M2 · 0x02 critical", "U03: X4 L1 → L8 holder L", "U05 (N), U06 (L) · module 8")):
+    k = m[:2]
+    o(f'<tr><td><b>{m}</b></td><td>{E(ring)}</td><td>{E(volt)}</td><td>{cb(f"b6-{k}-s", k+" CT leads tight")} leads {cb(f"b6-{k}-j", k+" V screws marked")} V·L/V·N</td></tr>')
+o("</tbody></table><p class=\"note\">The ring's direction does not matter: this meter reports power without a sign. The smallest current it reads is about 0.02 A; a 25 W lamp draws about 0.11 A.</p></div></section>")
 
 # modules
 o("""<style>.stp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:18px 0}
@@ -303,7 +303,7 @@ for idx, (mid, title, when, before, test) in enumerate(MODS):
     o('<p class="note" style="margin:0">First box: fitted. Second box: a second person followed the wire by hand.</p>')
     o('<table class="stack wl"><thead><tr><th>Done</th><th>Wire</th><th>From</th><th>To</th><th>Use</th></tr></thead><tbody>')
     for w in [w for w in WK if w["module"] == mid]:
-        cond = '<div class="cond">Only if check B6 says V·L is not joined inside.</div>' if w["cond"] else ""
+        cond = f'<div class="cond">Thread it once through {w["ct"]}&#39;s CT ring.</div>' if w.get("ct") else ""
         o(f'<tr><td class="tick">{cb("w-"+w["id"]+"-f", w["id"]+" fitted")}{cb("w-"+w["id"]+"-c", w["id"]+" checked")}</td>'
           f'<td class="wid" style="color:{COL[w["kind"]]}">{w["id"]}</td><td class="t">{E(w["from"])}</td><td class="t">{E(w["to"])}</td>'
           f'<td><span class="sw" style="background:{COL[w["kind"]]}"></span>{E(WIRE_TXT[w["kind"]])}{cond}</td></tr>')

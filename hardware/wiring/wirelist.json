@@ -317,37 +317,30 @@
  {
   "id": "U03",
   "from": "X4 L1, upper screw",
-  "to": "M2 PZEM, mains screw I in",
-  "kind": "1.0 mm\u00b2 brown, red sleeve",
-  "cond": null
- },
- {
-  "id": "U04",
-  "from": "M2 PZEM, mains screw I out",
   "to": "lamp L8 holder, L screw",
   "kind": "1.0 mm\u00b2 brown, red sleeve",
   "cond": null
  },
  {
-  "id": "U05",
+  "id": "U04",
   "from": "lamp L8 holder, N screw",
   "to": "X4 N1, upper screw",
   "kind": "1.0 mm\u00b2 blue, red sleeve",
   "cond": null
  },
  {
-  "id": "U06",
+  "id": "U05",
   "from": "X4 N2, upper screw",
-  "to": "M2 PZEM, mains screw V\u00b7N",
+  "to": "M2 PZEM, voltage screw V\u00b7N",
   "kind": "1.0 mm\u00b2 blue, red sleeve",
   "cond": null
  },
  {
-  "id": "U07",
+  "id": "U06",
   "from": "X4 L2, upper screw",
-  "to": "M2 PZEM, mains screw V\u00b7L",
+  "to": "M2 PZEM, voltage screw V\u00b7L",
   "kind": "1.0 mm\u00b2 brown, red sleeve",
-  "cond": "only if check B6 shows V\u00b7L is NOT joined to the shunt inside the module"
+  "cond": null
  },
  {
   "id": "W01",
@@ -443,215 +436,201 @@
  {
   "id": "W14",
   "from": "relay board K1, relay R1, NO screw",
-  "to": "M1 PZEM, mains screw I in",
-  "kind": "1.0 mm\u00b2 brown",
-  "cond": null
- },
- {
-  "id": "W15",
-  "from": "M1 PZEM, mains screw I out",
   "to": "X2 L1, lower screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W16",
+  "id": "W15",
   "from": "relay board K1, relay R2, NO screw",
   "to": "X2 N1, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W17",
+  "id": "W16",
   "from": "X2 N2, lower screw",
-  "to": "M1 PZEM, mains screw V\u00b7N",
+  "to": "M1 PZEM, voltage screw V\u00b7N",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W18",
+  "id": "W17",
   "from": "X2 L2, lower screw",
-  "to": "M1 PZEM, mains screw V\u00b7L",
+  "to": "M1 PZEM, voltage screw V\u00b7L",
   "kind": "1.0 mm\u00b2 brown",
-  "cond": "only if check B6 shows V\u00b7L is NOT joined to the shunt inside the module"
+  "cond": null
  },
  {
-  "id": "W19",
+  "id": "W18",
   "from": "X2 L3, lower screw",
   "to": "lamp L1 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W20",
+  "id": "W19",
   "from": "lamp L1 holder, N screw",
   "to": "X2 N3, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W21",
+  "id": "W20",
   "from": "X2 L4, lower screw",
   "to": "lamp L2 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W22",
+  "id": "W21",
   "from": "lamp L2 holder, N screw",
   "to": "X2 N4, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W23",
+  "id": "W22",
   "from": "X2 L5, lower screw",
   "to": "relay board K1, relay R7, COM screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W24",
+  "id": "W23",
   "from": "relay board K1, relay R7, NO screw",
   "to": "lamp L3 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W25",
+  "id": "W24",
   "from": "lamp L3 holder, N screw",
   "to": "X2 N5, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W26",
+  "id": "W25",
   "from": "X2 L6, lower screw",
   "to": "relay board K1, relay R8, COM screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W27",
+  "id": "W26",
   "from": "relay board K1, relay R8, NO screw",
   "to": "lamp L4 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W28",
+  "id": "W27",
   "from": "lamp L4 holder, N screw",
   "to": "X2 N6, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W29",
+  "id": "W28",
   "from": "X2 L7, lower screw",
-  "to": "M3 PZEM, mains screw I in",
-  "kind": "1.0 mm\u00b2 brown",
-  "cond": null
- },
- {
-  "id": "W30",
-  "from": "M3 PZEM, mains screw I out",
   "to": "X3 L1, lower screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W31",
+  "id": "W29",
   "from": "X2 N7, lower screw",
-  "to": "M3 PZEM, mains screw V\u00b7N",
+  "to": "M3 PZEM, voltage screw V\u00b7N",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W32",
+  "id": "W30",
   "from": "X3 L2, lower screw",
-  "to": "M3 PZEM, mains screw V\u00b7L",
+  "to": "M3 PZEM, voltage screw V\u00b7L",
   "kind": "1.0 mm\u00b2 brown",
-  "cond": "only if check B6 shows V\u00b7L is NOT joined to the shunt inside the module"
+  "cond": null
  },
  {
-  "id": "W33",
+  "id": "W31",
   "from": "X3 L3, lower screw",
   "to": "relay board K1, relay R4, COM screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W34",
+  "id": "W32",
   "from": "relay board K1, relay R4, NO screw",
   "to": "lamp L5 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W35",
+  "id": "W33",
   "from": "lamp L5 holder, N screw",
   "to": "X2 N8, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W36",
+  "id": "W34",
   "from": "X3 L4, lower screw",
   "to": "relay board K1, relay R5, COM screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W37",
+  "id": "W35",
   "from": "relay board K1, relay R5, NO screw",
   "to": "lamp L6 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W38",
+  "id": "W36",
   "from": "lamp L6 holder, N screw",
   "to": "X2 N9, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W39",
+  "id": "W37",
   "from": "X3 L5, lower screw",
   "to": "relay board K1, relay R6, COM screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W40",
+  "id": "W38",
   "from": "relay board K1, relay R6, NO screw",
   "to": "S3 \u00b7 group 3 socket, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W41",
+  "id": "W39",
   "from": "S3 \u00b7 group 3 socket, N screw",
   "to": "X2 N10, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
  },
  {
-  "id": "W42",
+  "id": "W40",
   "from": "X2 L8, lower screw",
   "to": "relay board K1, relay R3, COM screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W43",
+  "id": "W41",
   "from": "relay board K1, relay R3, NO screw",
   "to": "S1 \u00b7 UPS input socket, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
-  "id": "W44",
+  "id": "W42",
   "from": "S1 \u00b7 UPS input socket, N screw",
   "to": "X2 N11, lower screw",
   "kind": "1.0 mm\u00b2 blue",

@@ -93,16 +93,18 @@ class Sheet:
         s.rect(x, y, W, H, "#2b4a8a", rx=6)
         mains_y = y + 140
         s.rect(x + 8, y + 126, 140, 24, "#2f7d3a", rx=2)
-        for i, (k, l) in enumerate([("Iin", "I in"), ("Iout", "I out"), ("VL", "V·L"), ("VN", "V·N")]):
+        for i, (k, l) in enumerate([("CT1", "CT"), ("CT2", "CT"), ("VL", "V·L"), ("VN", "V·N")]):
             xx = x + 25 + i * 35; s.screw(xx, mains_y); s.tx(xx, y + 118, l, "middle", 10, c="#fff")
-            s.reg(cid, k, xx, mains_y, "d", f"{cid} PZEM, mains screw {l}")
+            if k in ("VL", "VN"):
+                s.reg(cid, k, xx, mains_y, "d", f"{cid} PZEM, voltage screw {l}")
+        s.tx(x + 42, y + 104, "CT ring leads", "middle", 9, c="#ffd7d2")
         ty = y if ttl_up else y + H
         for i, k in enumerate(["5V", "RX", "TX", "GND"]):
             xx = x + 175 + i * 25; s.pin(xx, ty); s.tx(xx, (y + 20) if ttl_up else (y + H - 10), k, "middle", 9.5, c="#fff")
             s.reg(cid, k, xx, ty, "u" if ttl_up else "d", f"{cid} PZEM, TTL pin {k}")
-        s.tx(x + 14, y + 30 + (14 if ttl_up else 0), f"{cid} · PZEM-004T v3, 10 A", "start", 13, True, "#fff")
+        s.tx(x + 14, y + 30 + (14 if ttl_up else 0), f"{cid} · PZEM-004T v3, 100 A + CT", "start", 13, True, "#fff")
         s.tx(x + 14, y + 48 + (14 if ttl_up else 0), f"address {addr} · {role}", "start", 11, c="#dbe4f5")
-        s.tx(x + 14, y + 66 + (14 if ttl_up else 0), "screw order as found in check B6", "start", 10, c="#b9c8e8")
+        s.tx(x + 14, y + 66 + (14 if ttl_up else 0), "V·L / V·N as printed on your board", "start", 10, c="#b9c8e8")
 
     def lamp_down(s, cid, x, y, watts, col="#3b4148"):
         s.body(cid, x, y, 60, 34)

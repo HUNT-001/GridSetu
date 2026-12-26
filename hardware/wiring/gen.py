@@ -158,13 +158,13 @@ straight("Q1.4", "X0.N1t", "N", [(91, 620), (159, 620)])
 C = "main"
 for a, b, k, *cond in [
     ("X0.L3b", "K1.R1.COM", "L"), ("X0.N3b", "K1.R2.COM", "N"), ("X0.L2b", "S4.L", "L"), ("X0.N2b", "S4.N", "N"),
-    ("K1.R1.NO", "M1.Iin", "L"), ("M1.Iout", "X2.L1b", "L"), ("K1.R2.NO", "X2.N1b", "N"), ("X2.N2b", "M1.VN", "N"),
-    ("X2.L2b", "M1.VL", "L", "only if check B6 shows V·L is NOT joined to the shunt inside the module"),
+    ("K1.R1.NO", "X2.L1b", "L"), ("K1.R2.NO", "X2.N1b", "N"), ("X2.N2b", "M1.VN", "N"),
+    ("X2.L2b", "M1.VL", "L"),
     ("X2.L3b", "L1.L", "L"), ("L1.N", "X2.N3b", "N"), ("X2.L4b", "L2.L", "L"), ("L2.N", "X2.N4b", "N"),
     ("X2.L5b", "K1.R7.COM", "L"), ("K1.R7.NO", "L3.L", "L"), ("L3.N", "X2.N5b", "N"),
     ("X2.L6b", "K1.R8.COM", "L"), ("K1.R8.NO", "L4.L", "L"), ("L4.N", "X2.N6b", "N"),
-    ("X2.L7b", "M3.Iin", "L"), ("M3.Iout", "X3.L1b", "L"), ("X2.N7b", "M3.VN", "N"),
-    ("X3.L2b", "M3.VL", "L", "only if check B6 shows V·L is NOT joined to the shunt inside the module"),
+    ("X2.L7b", "X3.L1b", "L"), ("X2.N7b", "M3.VN", "N"),
+    ("X3.L2b", "M3.VL", "L"),
     ("X3.L3b", "K1.R4.COM", "L"), ("K1.R4.NO", "L5.L", "L"), ("L5.N", "X2.N8b", "N"),
     ("X3.L4b", "K1.R5.COM", "L"), ("K1.R5.NO", "L6.L", "L"), ("L6.N", "X2.N9b", "N"),
     ("X3.L5b", "K1.R6.COM", "L"), ("K1.R6.NO", "S3.L", "L"), ("S3.N", "X2.N10b", "N"),
@@ -176,8 +176,8 @@ for a, b, k, *cond in [
 wire("X1.PEb", "PE.1", "PE", corridor=C, pre_a=[(125, 150), (318, 150)])
 wire("X4.PEt", "PE.5", "PE", corridor=C, pre_a=[(2653, 1612), (2783, 1612)], )
 # critical circuit, its own small channel inside the red box
-for a, b, k, *cond in [("X4.L1t", "M2.Iin", "UL"), ("M2.Iout", "L8.L", "UL"), ("L8.N", "X4.N1t", "UN"), ("X4.N2t", "M2.VN", "UN"),
-                       ("X4.L2t", "M2.VL", "UL", "only if check B6 shows V·L is NOT joined to the shunt inside the module")]:
+for a, b, k, *cond in [("X4.L1t", "L8.L", "UL"), ("L8.N", "X4.N1t", "UN"), ("X4.N2t", "M2.VN", "UN"),
+                       ("X4.L2t", "M2.VL", "UL")]:
     wire(a, b, k, cond=cond[0] if cond else None, corridor="crit")
 # relay coil supply
 straight("K1.JDGND", "G1.M", "G"); straight("K1.JDVCC", "G1.P", "V5")
@@ -256,14 +256,14 @@ MODULES = [
         *[(f"{m}.{p}", f"X5.{m}_{p}") for m in ("M1","M2","M3") for p in ("5V","RX","TX","GND")]]),
  ("4", "Supply and protection", [("CORD.L","X1.Lt"),("CORD.N","X1.Nt"),("CORD.PE","X1.PEt"),("X1.Lb","F1.1"),("X1.Nb","F1.3"),("F1.2","Q1.1"),("F1.4","Q1.3"),
         ("Q1.2","S0.11"),("S0.12","X0.L1t"),("Q1.4","X0.N1t"),("X0.L2b","S4.L"),("X0.N2b","S4.N")]),
- ("5", "Breaker relays, meter M1, feeder bus X2", [("X0.L3b","K1.R1.COM"),("X0.N3b","K1.R2.COM"),("K1.R1.NO","M1.Iin"),("M1.Iout","X2.L1b"),("K1.R2.NO","X2.N1b"),
+ ("5", "Breaker relays, meter M1, feeder bus X2", [("X0.L3b","K1.R1.COM"),("X0.N3b","K1.R2.COM"),("K1.R1.NO","X2.L1b"),("K1.R2.NO","X2.N1b"),
         ("X2.N2b","M1.VN"),("X2.L2b","M1.VL")]),
  ("6", "Lamps L1 to L4", [("X2.L3b","L1.L"),("L1.N","X2.N3b"),("X2.L4b","L2.L"),("L2.N","X2.N4b"),("X2.L5b","K1.R7.COM"),("K1.R7.NO","L3.L"),("L3.N","X2.N5b"),
         ("X2.L6b","K1.R8.COM"),("K1.R8.NO","L4.L"),("L4.N","X2.N6b")]),
- ("7", "Household groups (Tier 3)", [("X2.L7b","M3.Iin"),("M3.Iout","X3.L1b"),("X2.N7b","M3.VN"),("X3.L2b","M3.VL"),("X3.L3b","K1.R4.COM"),("K1.R4.NO","L5.L"),
+ ("7", "Household groups (Tier 3)", [("X2.L7b","X3.L1b"),("X2.N7b","M3.VN"),("X3.L2b","M3.VL"),("X3.L3b","K1.R4.COM"),("K1.R4.NO","L5.L"),
         ("L5.N","X2.N8b"),("X3.L4b","K1.R5.COM"),("K1.R5.NO","L6.L"),("L6.N","X2.N9b"),("X3.L5b","K1.R6.COM"),("K1.R6.NO","S3.L"),("S3.N","X2.N10b")]),
  ("8", "UPS and critical load", [("X2.L8b","K1.R3.COM"),("K1.R3.NO","S1.L"),("S1.N","X2.N11b"),("P2.L","X4.L1b"),("P2.N","X4.N1b"),("P2.PE","X4.PEb"),
-        ("X4.L1t","M2.Iin"),("M2.Iout","L8.L"),("L8.N","X4.N1t"),("X4.N2t","M2.VN"),("X4.L2t","M2.VL")]),
+        ("X4.L1t","L8.L"),("L8.N","X4.N1t"),("X4.N2t","M2.VN"),("X4.L2t","M2.VL")]),
  ("9", "Earth", [("X1.PEb","PE.1"),("S1.PE","PE.2"),("S3.PE","PE.3"),("S4.PE","PE.4"),("X4.PEt","PE.5"),("DIN.E","PE.6"),("SHELF.E","PE.7")]),
 ]
 pos = {}
@@ -364,14 +364,13 @@ EXPECTED = {
     "MCB→RCCB L": {"F1.2", "Q1.1"}, "MCB→RCCB N": {"F1.4", "Q1.3"}, "RCCB→E-stop": {"Q1.2", "S0.11"},
     "aux L (X0)": {"S0.12", *X("X0", ["L1", "L2", "L3"]), "K1.R1.COM", "S4.L"},
     "aux N (X0)": {"Q1.4", *X("X0", ["N1", "N2", "N3"]), "K1.R2.COM", "S4.N"},
-    "R1 → M1 shunt": {"K1.R1.NO", "M1.Iin"},
-    "feeder L (X2)": {"M1.Iout", *X("X2", L8s), "M1.VL", "L1.L", "L2.L", "K1.R7.COM", "K1.R8.COM", "M3.Iin", "K1.R3.COM"},
+    "feeder L (X2, X3)": {"K1.R1.NO", *X("X2", L8s), "M1.VL", "L1.L", "L2.L", "K1.R7.COM", "K1.R8.COM", "K1.R3.COM",
+                          *X("X3", ["L1", "L2", "L3", "L4", "L5"]), "M3.VL", "K1.R4.COM", "K1.R5.COM", "K1.R6.COM"},
     "feeder N (X2)": {"K1.R2.NO", *X("X2", N11), "M1.VN", "L1.N", "L2.N", "L3.N", "L4.N", "M3.VN", "L5.N", "L6.N", "S3.N", "S1.N"},
     "R7 → L3": {"K1.R7.NO", "L3.L"}, "R8 → L4": {"K1.R8.NO", "L4.L"},
-    "Tier-3 L (X3)": {"M3.Iout", *X("X3", ["L1", "L2", "L3", "L4", "L5"]), "M3.VL", "K1.R4.COM", "K1.R5.COM", "K1.R6.COM"},
     "R4 → L5": {"K1.R4.NO", "L5.L"}, "R5 → L6": {"K1.R5.NO", "L6.L"}, "R6 → S3": {"K1.R6.NO", "S3.L"}, "R3 → UPS input": {"K1.R3.NO", "S1.L"},
     "earth": {"CORD.PE", *X("X1", ["PE"]), *{f"PE.{i}" for i in range(1, 9)}, "S1.PE", "S3.PE", "S4.PE", *X("X4", ["PE"]), "P2.PE", "DIN.E", "SHELF.E"},
-    "UPS out L (X4)": {"P2.L", *X("X4", ["L1", "L2"]), "M2.Iin", "M2.VL"}, "M2 → L8": {"M2.Iout", "L8.L"},
+    "UPS out L (X4)": {"P2.L", *X("X4", ["L1", "L2"]), "M2.VL", "L8.L"},
     "UPS out N (X4)": {"P2.N", *X("X4", ["N1", "N2"]), "M2.VN", "L8.N"},
     "coil 0 V": {"K1.JDGND", "G1.M"}, "coil +5 V": {"K1.JDVCC", "G1.P"},
     "logic GND": {"K1.GND", "U1.GND", "U1.GND2", "B1.2", "B2.2", "B3.2", "X5.EGND", "X5.BGND", "X5.RAIL_GND",
@@ -410,7 +409,7 @@ for k in missing:
 for n in extra:
     errors.append(f"unexpected net in drawing: {n}")
 # isolation and short-circuit rules
-feeder = exp_sets["feeder L (X2)"] | exp_sets["feeder N (X2)"] | exp_sets["aux L (X0)"] | exp_sets["aux N (X0)"]
+feeder = exp_sets["feeder L (X2, X3)"] | exp_sets["feeder N (X2)"] | exp_sets["aux L (X0)"] | exp_sets["aux N (X0)"]
 for n in der_sets:
     if n & {"P2.L", "P2.N"} and n & feeder:
         errors.append("UPS output joined to the feeder side")
@@ -506,13 +505,40 @@ for i, (k, v) in enumerate(EXPECTED.items()):
               f'<tspan fill="#5b636b"> · {esc(mtxt)}</tspan></text>')
 nt.append("</g>")
 leg += nt
+# CT rings: the meter's ring sits on its live wire (drawn on the wire's longest straight run)
+CT = {("K1.R1.NO", "X2.L1b"): "M1", ("X2.L7b", "X3.L1b"): "M3", ("X4.L1t", "L8.L"): "M2"}
+ringsvg = []
+for w in WIRES:
+    w["ct"] = CT.get((w["a"], w["b"]))
+    if not w["ct"]:
+        continue
+    mx, my = S.T[f'{w["ct"]}.VL'][0], S.T[f'{w["ct"]}.VL'][1] + 70     # just below the meter's screws
+    def free(px, py):
+        for (bx, by, bw, bh) in S.bodies.values():
+            if bx - 40 <= px <= bx + bw + 40 and by - 40 <= py <= by + bh + 40:
+                return False
+        return all(abs(px - tx_) + abs(py - ty_) > 45 for (tx_, ty_, *_r) in S.T.values())
+    cands = []
+    for (x1, y1), (x2, y2) in zip(w["pts"], w["pts"][1:]):
+        L = abs(x2 - x1) + abs(y2 - y1)
+        for k in range(30, int(L) - 29, 10):
+            t = k / L; px, py = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+            if free(px, py):
+                cands.append(((px - mx) ** 2 + (py - my) ** 2, px, py, y1 == y2))
+    assert cands, w["ct"]
+    _, cx, cy, horiz = min(cands)
+    rx, ry = (7, 17) if horiz else (17, 7)
+    ringsvg.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx+3}" ry="{ry+3}" fill="none" stroke="#15191d" stroke-width="5"/>'
+                   f'<rect x="{cx + (14 if horiz else 24)}" y="{cy - (34 if horiz else 10)}" width="86" height="18" rx="4" fill="#15191d"/>'
+                   f'<text x="{cx + (57 if horiz else 67)}" y="{cy - (21 if horiz else -3)}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">{w["ct"]} CT ring</text>')
+assert len(ringsvg) == 3, "every meter needs its CT wire"
 # channel labels
 chan = ''
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="IBM Plex Sans,system-ui,sans-serif">'
        f'<rect width="{W}" height="{H}" fill="#fbfaf7"/><rect x="6" y="6" width="{W-12}" height="{H-12}" fill="none" stroke="#15191d" stroke-width="2"/>'
-       + chan + "".join(S.svg) + "".join(wsvg) + "".join(S.top) + "".join(tsvg) + "".join(leg) + "</svg>")
+       + chan + "".join(S.svg) + "".join(wsvg) + "".join(ringsvg) + "".join(S.top) + "".join(tsvg) + "".join(leg) + "</svg>")
 Path("wiring_sheet.svg").write_text(svg)
 # wire list for the page
-Path("wirekeys.json").write_text(json.dumps(MODULES and [{"id": w["id"], "a": w["a"], "b": w["b"], "kind": w["kind"], "cond": w["cond"], "module": w["module"], "from": S.desc[w["a"]], "to": S.desc[w["b"]], "pts": w["pts"]} for w in WIRES], indent=0)); Path("wirelist.json").write_text(json.dumps([{"id": w["id"], "from": S.desc[w["a"]], "to": S.desc[w["b"]], "kind": KIND[w["kind"]][1],
+Path("wirekeys.json").write_text(json.dumps(MODULES and [{"id": w["id"], "a": w["a"], "b": w["b"], "kind": w["kind"], "cond": w["cond"], "module": w["module"], "ct": w.get("ct"), "from": S.desc[w["a"]], "to": S.desc[w["b"]], "pts": w["pts"]} for w in WIRES], indent=0)); Path("wirelist.json").write_text(json.dumps([{"id": w["id"], "from": S.desc[w["a"]], "to": S.desc[w["b"]], "kind": KIND[w["kind"]][1],
                                               "cond": w["cond"]} for w in sorted(WIRES, key=lambda w: (w["id"][0], int(w["id"][1:])))], indent=1))
 sys.exit(1 if errors else 0)

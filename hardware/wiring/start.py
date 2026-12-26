@@ -102,12 +102,12 @@ def conn_table(key):
         for w in M.WK:
             for end, here, there in (("a", "from", "to"), ("b", "to", "from")):
                 if w[end].split(".")[0] == p:
-                    rows.append((p, w[end], w["id"], w[here], w[there], w["kind"], w["module"], w["cond"]))
+                    rows.append((p, w[end], w["id"], w[here], w[there], w["kind"], w["module"], w.get("ct")))
     rows.sort(key=lambda r: (pre.index(r[0]), r[1], r[2]))
     body = "".join(
         f'<tr><td class="t"><b>{E(h)}</b></td><td class="wid" style="color:{M.COL[k]}">{i}</td><td>{E(th)}</td>'
-        f'<td><span class="sw" style="background:{M.COL[k]}"></span>{E(M.WIRE_TXT[k])}{" · only if B6 says not joined" if c else ""}</td><td>Module {m}</td></tr>'
-        for _, _, i, h, th, k, m, c in rows)
+        f'<td><span class="sw" style="background:{M.COL[k]}"></span>{E(M.WIRE_TXT[k])}{(" · through " + ct + "&#39;s CT ring") if ct else ""}</td><td>Module {m}</td></tr>'
+        for _, _, i, h, th, k, m, ct in rows)
     return (f'<details class="conn" open><summary>Connections on this part ({len(rows)} wire ends)</summary>'
             '<table class="stack"><thead><tr><th>This terminal</th><th>Wire</th><th>Goes to</th><th>Wire type</th><th>When</th></tr></thead>'
             f'<tbody>{body}</tbody></table></details>')
@@ -139,9 +139,9 @@ C = [
    "Meter on continuity, relay off: COM–NC beeps, COM–NO silent. Hold IN to GND: COM–NO beeps. Mark NO on each relay with a dot."],
   ["Now pull the JD-VCC jumper off and tape it to the board. From here the coils run only from G1.",
    "Mount on four 10 mm standoffs."], "Middle of the board, header towards the ESP32", "Module 1, then 5–8"),
- ("pzem", "PZEM-004T 10 A meters (M1, M2, M3)", "Electronics", X.pzem_svg, [
-   "It must be the 10 A version: four mains screws, no separate round coil (CT) in the box.",
-   "Check B6 with the meter, unpowered: find the two screws that read 0 Ω to each other (the shunt). Mark them I in / I out. Note whether a voltage screw also reads 0 Ω to them (build-day page, Check B6).",
+ ("pzem", "PZEM-004T 100 A meters with CT ring (M1, M2, M3)", "Electronics", X.pzem_svg, [
+   "100 A version: the black CT ring's red and black leads sit in two of the four screws. Check both are tight.",
+   "Check B6 (build-day page): find the two voltage screws from the board's print and mark them V·L and V·N. Later, thread exactly one live wire once through each ring (W14 for M1, W28 for M3, U03 for M2).",
    "Set addresses one at a time with the supervisor (Prep sketch): 0x01, 0x02, 0x03."],
   ["Label each with tape: M1 feeder 0x01, M2 critical 0x02, M3 groups 0x03. Mount on standoffs."], "M1 and M3 middle, M2 in the red box", "Modules 3, 5, 7, 8"),
  ("btn", "Push buttons (B1, B2, B3)", "Electronics", btn_svg, [
@@ -184,7 +184,7 @@ C = [
  ("wire", "Wire, ferrules, markers", "Electrical", None, [
    "Read the print on the insulation: 1.0 mm² brown and blue, 1.5 mm² green-yellow.",
    "Try one practice ferrule: strip 8 mm, crimp, pull hard. It must not come off."],
-  ["Write or print the 94 marker numbers before the day (C01–C34, W01–W44, U01–U07, E01–E09)."], "Everywhere", "Every module"),
+  ["Write or print the 91 marker numbers before the day (C01–C34, W01–W42, U01–U06, E01–E09)."], "Everywhere", "Every module"),
 ]
 
 ORDER = [
@@ -291,7 +291,7 @@ def module_block(mid):
     rows = "".join(
         f'<tr><td class="tick"><input type="checkbox" id="mw-{w["id"]}" aria-label="{w["id"]} fitted"></td><td class="wid" style="color:{M.COL[w["kind"]]}">{w["id"]}</td>'
         f'<td>{E(w["from"])}</td><td>{E(w["to"])}</td><td><span class="sw" style="background:{M.COL[w["kind"]]}"></span>{E(M.WIRE_TXT[w["kind"]])}'
-        f'{"<div class=cond>Only if check B6 says V·L is not joined inside.</div>" if w["cond"] else ""}</td></tr>'
+        f'{("<div class=cond>Thread it once through " + w["ct"] + "&#39;s CT ring.</div>") if w.get("ct") else ""}</td></tr>'
         for w in M.WK if w["module"] == mid)
     extra = f'<h4>X5 perfboard (build first)</h4><div class="fig">{M.X5FIG.svg()}</div>' if mid == "2" else ""
     return (f'<div class="mod" id="mod{mid}"><h3><span class="mn">{mid}</span>{E(ttl)}</h3>'

@@ -6,18 +6,21 @@ HERE = Path(__file__).resolve().parent
 src = HERE.parents[1]
 TMP = Path(tempfile.mkdtemp())
 out = []
+def by(a_, b_, **ch):
+    return lambda w: w.update(**ch) if (w["a"], w["b"]) == (a_, b_) else None
 muts = [
- ("W16 neutral relay to L bar (L-N short)", lambda w: w.update(b="X2.L1b") if w["id"]=="W16" else None),
- ("UPS lamp neutral to grid neutral (back-feed)", lambda w: w.update(b="X2.N3b") if w["id"]=="U05" else None),
- ("lamp N to earth bar", lambda w: w.update(b="PE.8") if w["id"]=="W20" else None),
- ("L5 fed before M3 (bypass)", lambda w: w.update(a="X2.L3b") if w["id"]=="W33" else None),
- ("L3 wired to R8 output", lambda w: w.update(a="K1.R8.NO") if w["id"]=="W24" else None),
- ("socket S3 earth missing", lambda w: w.update(b="S3.PE") if w["id"]=="E05" else None),
- ("relay IN3 on wrong GPIO", lambda w: w.update(b="U1.D27") if w["id"]=="C04" else None),
- ("PZEM 3V3 jumper to mains bus", lambda w: w.update(a="X2.L4t") if w["id"]=="C23" else None),
- ("E-stop bypassed", lambda w: w.update(a="Q1.2") if w["id"]=="W08" else None),
- ("UPS input before breaker relays", lambda w: w.update(a="X0.L1b") if w["id"]=="W42" else None),
- ("blue wire used for L", lambda w: w.update(kind="N") if w["id"]=="W19" else None),
+ ("neutral relay output to the L bar (L-N short)", by("K1.R2.NO", "X2.N1b", b="X2.L1b")),
+ ("UPS lamp neutral to grid neutral (back-feed)", by("L8.N", "X4.N1t", b="X2.N3b")),
+ ("lamp N to earth bar", by("L1.N", "X2.N3b", b="PE.8")),
+ ("group feed bypasses M3's ring", by("X3.L3b", "K1.R4.COM", a="X2.L3b")),
+ ("L3 wired to R8 output", by("K1.R7.NO", "L3.L", a="K1.R8.NO")),
+ ("socket S3 earth missing", by("S3.PE", "PE.3", b="S3.PE")),
+ ("relay IN3 on wrong GPIO", by("K1.IN3", "U1.G6", b="U1.G8")),
+ ("PZEM 3V3 jumper to mains bus", by("M1.5V", "X5.M1_5V", a="X2.L4t")),
+ ("E-stop bypassed", by("S0.12", "X0.L1t", a="Q1.2")),
+ ("UPS input before breaker relays", by("X2.L8b", "K1.R3.COM", a="X0.L1b")),
+ ("blue wire used for L", by("X2.L3b", "L1.L", kind="N")),
+ ("lamp L1 fed before M1's ring", by("X2.L3b", "L1.L", a="K1.R1.NO")),
 ]
 for name, f in muts:
     d = TMP/'gs'; shutil.rmtree(d, ignore_errors=True)

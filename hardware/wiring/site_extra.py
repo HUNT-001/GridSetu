@@ -156,16 +156,18 @@ def relay_svg():
 
 
 def pzem_svg():
-    b = r(10, 10, 300, 200, "#0f3d91", rx=8) + t(160, 34, "PZEM-004T v3.0 (10 A)", 13, True, "middle", "#fff")
-    for i, p in enumerate(["5V", "RX", "TX", "GND"]):
+    b = r(10, 10, 300, 200, "#1f6b3a", rx=8) + t(160, 34, "PZEM-004T v3.0 (100 A)", 13, True, "middle", "#fff")
+    for i, p in enumerate(["GND", "TX", "RX", "5V"]):
         x = 60 + i * 34
-        b += r(x - 8, 60, 16, 16, "#ffcf5c", "#6b4e00", 2) + t(x, 94, p, 10.5, True, "middle", "#fff")
-    b += t(111, 112, "TTL header (low voltage)", 10.5, False, "middle", "#dbe4ff")
-    b += r(30, 135, 260, 55, "#e8e8e8", "#555", 4) + t(160, 152, "4 mains screws (230 V side)", 10.5, True, "middle")
-    for i in range(4):
-        b += screw(70 + i * 60, 172)
-    b += t(160, 228, "Which screw is which: check B6 decides. Labels vary by batch.", 10.5, False, "middle")
-    return svg(320, 240, b, "PZEM meter: TTL header 5V RX TX GND; four mains screws identified by check B6")
+        b += r(x - 8, 50, 16, 16, "#f4f4f4", "#555", 2) + t(x, 84, p, 10.5, True, "middle", "#fff")
+    b += t(111, 102, "TTL header (low voltage)", 10.5, False, "middle", "#d8f0dd")
+    b += r(30, 135, 200, 50, "#2fa84f", "#14602b", 4)
+    for i, lab in enumerate(["CT", "CT", "V", "V"]):
+        b += screw(55 + i * 50, 160) + t(55 + i * 50, 200, lab, 10, True, "middle", "#fff")
+    b += '<path d="M51 168 C 40 230, 140 250, 250 230" stroke="#c62828" stroke-width="3" fill="none"/><path d="M109 168 C 110 220, 180 240, 252 222" stroke="#111" stroke-width="3" fill="none"/>'
+    b += '<ellipse cx="275" cy="228" rx="26" ry="20" fill="none" stroke="#111" stroke-width="9"/>'
+    b += '<line x1="240" y1="228" x2="315" y2="228" stroke="#8a4b17" stroke-width="5"/>' + t(285, 262, "one live wire through", 10.5, True, "middle")
+    return svg(330, 275, b, "PZEM 100 A: TTL header, CT ring leads on two screws, two voltage screws, one live wire passing through the black CT ring")
 
 
 def mcb_svg():
@@ -217,7 +219,7 @@ PARTS_ID = [
    "Relays switch when IN is pulled LOW (active-low). The firmware already knows this."]),
  ("PZEM-004T meters M1, M2, M3", pzem_svg, [
    "The TTL header pin printed 5V gets 3.3 V in this build (it keeps every signal at the ESP32's level).",
-   "Do check B6 on all three before wiring any mains screw.",
+   "Check B6 on all three: CT leads tight, voltage screws marked, and later exactly one live wire through each ring.",
    "Address labels on tape: M1 = 0x01 (feeder), M2 = 0x02 (critical), M3 = 0x03 (Tier-3)."]),
  ("MCB F1 and RCCB Q1", mcb_svg, [
    "Both snap on DIN rail 1. Switch both OFF while wiring.",
@@ -289,7 +291,7 @@ GLOSS = [
  ("COM / NO / NC", "A relay's common, normally-open and normally-closed screws. Mains goes to COM, the load to NO. NC is never used here."),
  ("JD-VCC", "The relay board's coil supply pin. Fed from G1 so the relay coils never load the ESP32."),
  ("Active-low", "The relay switches when its IN pin is pulled to 0 V."),
- ("Shunt", "The low-resistance path inside the PZEM that the current flows through. Check B6 finds it."),
+ ("CT ring", "The black ring (current transformer) on each PZEM. The meter measures the current in the one live wire threaded through it."),
  ("Link bar", "A metal comb that joins several DIN terminal positions into one bus."),
  ("Ferrule", "A metal sleeve crimped on a stranded wire end so every strand is clamped."),
  ("Feeder bus (X2)", "The bench's stand-in for the LV feeder after the breaker. TP1 is measured here."),
@@ -349,7 +351,7 @@ def safety_html(cb):
 # ---------------- whole bench sheet ----------------
 def sheet_html(svgtext):
     return ('<section class="band" id="sheet"><div class="wrap"><h2>The whole bench on one sheet</h2>'
-            '<p>All 94 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
+            '<p>All 91 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
             '<div class="zbar"><button data-z="1">Fit</button><button data-z="2">2×</button><button data-z="3">3×</button><button data-z="4">4×</button></div>'
             f'<div class="zoom" id="zoom"><div id="zin">{svgtext}</div></div></div></section>')
 
@@ -378,7 +380,7 @@ def validation_html(summary, ve, vm):
     caught = sum(1 for m in vm if m["caught"])
     passes = [
      ("Pass 1 · Connections", f"All {summary['wires_total']} wires drawn once, in their own module, and together they rebuild exactly the {summary['nets_total']} intended connections and nothing else.", True),
-     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, for both outcomes of check B6: {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the UPS output never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and S1 dead on both poles; M1 meters every grid load, M3 the groups, M2 the critical lamp.", ve["pass"]),
+     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the UPS output never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and S1 dead on both poles; every grid load's current passes through M1's ring, the groups' through M3's, the critical lamp's through M2's.", ve["pass"]),
      ("Pass 3 · Rules and firmware", "Wire colour matches its net; at most two conductors per screw; no jumper on a mains terminal; every earth point reaches the plug earth; relay roles match the controller's config; relay pins, buttons, meter addresses, active-low drive, safe boot, two-pole trip, watchdog and the new supply-loss interlock match the firmware.", ve["pass"]),
      ("Proof the checks work", f"{len(vm)} deliberate mistakes injected one at a time (an L–N short, a UPS back-feed, a lamp bypassing its meter, a missing earth, a wrong GPIO, the interlock removed …): {caught} of {len(vm)} caught.", caught == len(vm)),
      ("Independent review", "A separate reviewer with no part in the design checked the wiring and firmware from scratch. Its findings and what was done about each are below.", True),

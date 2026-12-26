@@ -43,7 +43,9 @@ RELAYS = [f"R{i}" for i in range(1, 9)]
 LOADS = [("L1", "L1.L", "L1.N"), ("L2", "L2.L", "L2.N"), ("L3", "L3.L", "L3.N"), ("L4", "L4.L", "L4.N"),
          ("L5", "L5.L", "L5.N"), ("L6", "L6.L", "L6.N"), ("S3 (P1 + L7)", "S3.L", "S3.N"),
          ("S1 (UPS input)", "S1.L", "S1.N"), ("S4 (G1 coil supply)", "S4.L", "S4.N"), ("L8", "L8.L", "L8.N")]
-SHUNTS = {"M1": ("M1.Iin", "M1.Iout"), "M2": ("M2.Iin", "M2.Iout"), "M3": ("M3.Iin", "M3.Iout")}
+# PZEM 100 A meters: each measures the current in ONE live wire that passes through its CT ring
+CT_WIRE = {w["ct"]: (w["a"], w["b"]) for w in WK if w.get("ct")}
+assert sorted(CT_WIRE) == ["M1", "M2", "M3"], CT_WIRE
 
 
 def expected_live(st):
@@ -57,14 +59,11 @@ def expected_live(st):
 def build(st, b6_joined, drop_shunt=None, include_shunt=True):
     d = DSU()
     for w in WK:
-        if w["cond"] and b6_joined:
-            continue                      # dashed V·L wire left out
+        if drop_shunt and CT_WIRE[drop_shunt] == (w["a"], w["b"]):
+            continue                      # take away the wire that passes through this meter's ring
         d.u(w["a"], w["b"])
     for a, b in LINKS:
         d.u(a, b)
-    if b6_joined:                         # V·L joined to the shunt inside the PZEM
-        for m in ("M1", "M2", "M3"):
-            d.u(f"{m}.VL", f"{m}.Iin")
     if st["F1"]:
         d.u("F1.1", "F1.2"); d.u("F1.3", "F1.4")
     if st["Q1"]:
@@ -74,9 +73,6 @@ def build(st, b6_joined, drop_shunt=None, include_shunt=True):
     for r in RELAYS:
         if st[r]:
             d.u(f"K1.{r}.COM", f"K1.{r}.NO")
-    for m, (a, b) in SHUNTS.items():
-        if m != drop_shunt:
-            d.u(a, b)
     return d
 
 
@@ -85,7 +81,7 @@ states = 0
 for bits in itertools.product([0, 1], repeat=11):
     st = dict(zip(RELAYS + ["F1", "Q1", "S0"], map(bool, bits)))
     exp = expected_live(st)
-    for b6 in (True, False):
+    for b6 in (False,):
         states += 1
         d = build(st, b6)
         roots = {k: d.f(v) for k, v in SRC.items()}
@@ -153,7 +149,7 @@ dd = DSU()
 for w in WK: dd.u(w["a"], w["b"])
 for a, b in LINKS: dd.u(a, b)
 for x in ["F1.1|F1.2", "F1.3|F1.4", "Q1.1|Q1.2", "Q1.3|Q1.4", "S0.11|S0.12"] + [f"K1.R{i}.COM|K1.R{i}.NO" for i in range(1, 9)] + \
-         [f"{m}.Iin|{m}.Iout" for m in ("M1", "M2", "M3")] + [f"{m}.VL|{m}.Iin" for m in ("M1", "M2", "M3")]:
+         []:
     a, b = x.split("|"); dd.u(a, b)
 for n, lt, nt in LOADS:
     dd.u(lt, nt)              # through the load: a whole mains island
@@ -250,7 +246,7 @@ for pat, msg in [(r"if \(\+\+m1Miss >= 3\) latchSupplyLoss\(\)", "supply-loss in
 ok = not fails
 res = {"states_checked": states, "pass": ok, "failures": fails[:50], "n_failures": len(fails), "notes": notes,
        "checks": ["no L-N, L-PE, N-PE short", "grid and UPS output never joined", "every load live exactly when expected",
-                  "breaker relays open leave X2 and S1 dead on both poles", "M1 meters every grid load, M3 the groups, M2 L8",
+                  "breaker relays open leave X2 and S1 dead on both poles", "M1's CT wire carries every grid load, M3's the groups, M2's L8",
                   "meter voltage inputs across their supply", "jumpers never on mains terminals", "wire colour matches its net",
                   "max 2 conductors per screw", "every earth point reaches supply earth", "relay roles match config.py",
                   "relay pins, buttons, meter addresses, active-low drive, safe boot, two-pole trip, watchdog state match the firmware",

@@ -1,6 +1,6 @@
 [
  {
-  "fault": "W16 neutral relay to L bar (L-N short)",
+  "fault": "neutral relay output to the L bar (L-N short)",
   "caught": true,
   "report": "SHORT grid L = grid N in state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': False, 'R"
  },
@@ -15,7 +15,7 @@
   "report": "L1 live=False, expected True, state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
  },
  {
-  "fault": "L5 fed before M3 (bypass)",
+  "fault": "group feed bypasses M3's ring",
   "caught": true,
   "report": "L5 bypasses M3's shunt, state {'R1': True, 'R2': True, 'R3': False, 'R4': True, 'R5': False, 'R6': False, 'R7'"
  },
@@ -32,12 +32,12 @@
  {
   "fault": "relay IN3 on wrong GPIO",
   "caught": true,
-  "report": "C04: K1.IN3 goes to U1.D27, firmware drives it from GPIO 6"
+  "report": "C04: K1.IN3 goes to U1.G8, firmware drives it from GPIO 6"
  },
  {
   "fault": "PZEM 3V3 jumper to mains bus",
   "caught": true,
-  "report": "low-voltage terminal M3.5V is on a mains net"
+  "report": "low-voltage terminal M2.5V is on a mains net"
  },
  {
   "fault": "E-stop bypassed",
@@ -52,7 +52,12 @@
  {
   "fault": "blue wire used for L",
   "caught": true,
-  "report": "W19 kind N on the L net"
+  "report": "W18 kind N on the L net"
+ },
+ {
+  "fault": "lamp L1 fed before M1's ring",
+  "caught": true,
+  "report": "L1 bypasses M1's shunt, state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': False, 'R7"
  },
  {
   "fault": "firmware trip opens only R1",

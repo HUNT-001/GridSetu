@@ -45,19 +45,18 @@
 "X0.N3b",
 "X0.N3t"
 ],
-"R1 \u2192 M1 shunt": [
+"feeder L (X2, X3)": [
 "K1.R1.NO",
-"M1.Iin"
-],
-"feeder L (X2)": [
 "K1.R3.COM",
+"K1.R4.COM",
+"K1.R5.COM",
+"K1.R6.COM",
 "K1.R7.COM",
 "K1.R8.COM",
 "L1.L",
 "L2.L",
-"M1.Iout",
 "M1.VL",
-"M3.Iin",
+"M3.VL",
 "X2.L1b",
 "X2.L1t",
 "X2.L2b",
@@ -73,7 +72,17 @@
 "X2.L7b",
 "X2.L7t",
 "X2.L8b",
-"X2.L8t"
+"X2.L8t",
+"X3.L1b",
+"X3.L1t",
+"X3.L2b",
+"X3.L2t",
+"X3.L3b",
+"X3.L3t",
+"X3.L4b",
+"X3.L4t",
+"X3.L5b",
+"X3.L5t"
 ],
 "feeder N (X2)": [
 "K1.R2.NO",
@@ -118,23 +127,6 @@
 "K1.R8.NO",
 "L4.L"
 ],
-"Tier-3 L (X3)": [
-"K1.R4.COM",
-"K1.R5.COM",
-"K1.R6.COM",
-"M3.Iout",
-"M3.VL",
-"X3.L1b",
-"X3.L1t",
-"X3.L2b",
-"X3.L2t",
-"X3.L3b",
-"X3.L3t",
-"X3.L4b",
-"X3.L4t",
-"X3.L5b",
-"X3.L5t"
-],
 "R4 \u2192 L5": [
 "K1.R4.NO",
 "L5.L"
@@ -173,17 +165,13 @@
 "X4.PEt"
 ],
 "UPS out L (X4)": [
-"M2.Iin",
+"L8.L",
 "M2.VL",
 "P2.L",
 "X4.L1b",
 "X4.L1t",
 "X4.L2b",
 "X4.L2t"
-],
-"M2 \u2192 L8": [
-"L8.L",
-"M2.Iout"
 ],
 "UPS out N (X4)": [
 "L8.N",
