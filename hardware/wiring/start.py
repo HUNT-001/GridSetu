@@ -87,6 +87,31 @@ def tester_svg():
     return svg(400, 140, b, "Plug-in socket tester with three lights")
 
 
+PREFIX = {"esp": ["U1"], "g1": ["G1"], "relay": ["K1"], "pzem": ["M1", "M2", "M3"], "btn": ["B1", "B2", "B3"],
+          "x5": ["X5"], "mcb": ["F1", "Q1"], "estop": ["S0"], "din": ["X1", "X0", "X2", "X3", "X4", "PE", "DIN"],
+          "lamps": ["L1", "L2", "L3", "L4", "L5", "L6", "L8", "SHELF"], "sock": ["S1", "S3", "S4", "CORD", "P2"]}
+
+
+def conn_table(key):
+    pre = PREFIX.get(key)
+    if not pre:
+        return ""
+    rows = []
+    for p in pre:
+        for w in M.WK:
+            for end, here, there in (("a", "from", "to"), ("b", "to", "from")):
+                if w[end].split(".")[0] == p:
+                    rows.append((p, w[end], w["id"], w[here], w[there], w["kind"], w["module"], w["cond"]))
+    rows.sort(key=lambda r: (pre.index(r[0]), r[1], r[2]))
+    body = "".join(
+        f'<tr><td class="t"><b>{E(h)}</b></td><td class="wid" style="color:{M.COL[k]}">{i}</td><td>{E(th)}</td>'
+        f'<td><span class="sw" style="background:{M.COL[k]}"></span>{E(M.WIRE_TXT[k])}{" · only if B6 says not joined" if c else ""}</td><td>Module {m}</td></tr>'
+        for _, _, i, h, th, k, m, c in rows)
+    return (f'<details class="conn" open><summary>Connections on this part ({len(rows)} wire ends)</summary>'
+            '<table class="stack"><thead><tr><th>This terminal</th><th>Wire</th><th>Goes to</th><th>Wire type</th><th>When</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></details>')
+
+
 def ck(i, s):
     return f'<li><input type="checkbox" id="{E(i)}" aria-label="{E(s)}"><span>{s}</span></li>'
 
@@ -126,6 +151,15 @@ C = [
   ["Solder onto X5 with the band towards each meter's TX terminal (build-day page, X5 drawing)."], "X5 perfboard", "Module 2 (X5 build)"),
  ("res", "Resistor 4.7 kΩ (RP)", "Electronics", res_svg, [
    "Meter on Ω (20 k range): 4.6–4.8 kΩ."], ["Solder onto X5 between the RX trace and the 3V3 trace."], "X5 perfboard", "Module 2 (X5 build)"),
+ ("x5", "Meter-bus perfboard X5", "Electronics", lambda: M.X5FIG.svg(), [
+   "After soldering, USB off, meter on Ω: RX trace to 3V3 trace reads 4.6–4.8 kΩ (the resistor).",
+   "Diode mode on each diode, in place: 0.15–0.45 V towards the TX terminal, OL the other way.",
+   "Continuity: every terminal reaches only its own trace; GND and BGND beep to each other."],
+  ["Screw terminals in a row along one edge, labelled as in the drawing, so each jumper lands without crossing."], "Low-voltage zone, beside the ESP32", "Built in module 2, wired in modules 2–3"),
+ ("sock", "Sockets S1, S3, S4, supply cord and P2", "Electrical", None, [
+   "Open each socket's back: find the L, N and E (earth) letters next to the screws.",
+   "Supply cord and P2: brown = L, blue = N, green-yellow = earth. Check each core end to end with continuity to the plug pin."],
+  ["Ferrules on the cord ends. Red sleeve on both P2 cores (UPS side)."], "Bottom row (sockets); cords at X1 and X4", "Modules 4, 7, 8, 9"),
  ("mcb", "MCB F1 and RCCB Q1", "Electrical", X.mcb_svg, [
    "Lever OFF: 1–2 and 3–4 read open. Lever ON: both under 1 Ω.",
    "RCCB: same test. Its T button only works with mains on (power-on step 2)."],
@@ -183,7 +217,15 @@ input[type=checkbox]{{width:22px;height:22px;flex:none;accent-color:var(--ok);cu
 .note{{font-size:14px;color:var(--mut)}}.warn{{border-left:4px solid var(--mad);padding:8px 12px;background:color-mix(in srgb,var(--mad) 9%,transparent);margin:12px 0}}
 @media (prefers-reduced-motion:reduce){{*,*::before,*::after{{animation:none!important;transition:none!important}}}}
 html{{scroll-padding-top:64px}}
-</style></head><body>
+table{{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}}th,td{{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}}th{{font-weight:600;background:color-mix(in srgb,var(--ind) 8%,transparent)}}
+.wid{{font-weight:800;font-family:Archivo,sans-serif;white-space:nowrap}}.sw{{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid #0003}}.cond{{font-size:13px;color:var(--mad);font-weight:600}}
+.conn summary,.mod summary{{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;font-family:Archivo,sans-serif}}
+.mod{{border-top:2px solid var(--line);padding-top:16px;margin-top:18px}}.mn{{display:inline-block;background:var(--mad);color:#fff;border-radius:6px;padding:0 8px;margin-right:8px}}.mod .fig{{margin:10px 0}}
+.tst{{border-left:4px solid var(--ok);padding:8px 12px;background:color-mix(in srgb,var(--ok) 9%,transparent);margin:12px 0}}
+@media(max-width:600px){{table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}}.stack td{{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}}.stack td::before{{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;font-weight:600;color:var(--mut)}}.stack td:empty{{display:none}}.mod .fig,.cc .fig{{overflow-x:auto}}.mod .fig svg{{min-width:640px}}}}
+</style>
+<script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>
+</head><body>
 <style>
 .hero{{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:30px;align-items:start}}@media(max-width:900px){{.hero{{grid-template-columns:minmax(0,1fr)}}}}
 .road{{counter-reset:s;display:grid;gap:8px}}.road a{{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);text-decoration:none}}
@@ -218,11 +260,12 @@ o('<section class="band" id="check"><div class="wrap"><h2>2 · Check every part 
   "".join(f'<a href="#c-{k}">{E(n.split(" (")[0])}</a>' for k, n, *_ in C) + '</div>')
 for k, name, shop, fn, checks, prep, where, mod in C:
     cls = {"Electronics": "sE", "Electrical": "sM", "Borrow": "sB"}[shop]
-    pic = f'<div class="fig">{fn()}</div>' if fn else '<div class="fig" style="display:grid;place-items:center;min-height:160px;color:#333;font-weight:600">Strip 8 mm → ferrule → crimp → tug</div>'
+    pic = f'<div class="fig">{fn()}</div>' if fn else '<div class="fig" style="display:grid;place-items:center;min-height:160px;color:#333;font-weight:600;text-align:center">L = brown · N = blue · E = green-yellow<br>Strip 8 mm → ferrule → crimp → tug</div>'
     o(f'<div class="cc" id="c-{k}"><div>{pic}</div><div><h3 style="margin-top:0">{E(name)}</h3>'
       f'<div class="tags"><span class="{cls}">{E(shop)} shop</span><span>Goes to: {E(where)}</span><span>Wired in: {E(mod)}</span></div>'
       '<h4>Check now</h4><ul class="cl">' + "".join(ck(f"chk-{k}-{i}", s) for i, s in enumerate(checks)) + '</ul>'
-      '<h4>Prepare</h4><ul class="cl">' + "".join(ck(f"prep-{k}-{i}", s) for i, s in enumerate(prep)) + '</ul></div></div>')
+      '<h4>Prepare</h4><ul class="cl">' + "".join(ck(f"prep-{k}-{i}", s) for i, s in enumerate(prep)) + '</ul></div>'
+      + (f'<div style="grid-column:1/-1">{conn_table(k)}</div>' if conn_table(k) else '') + '</div>')
 o('</div></section>')
 
 # steps 3-9
@@ -236,22 +279,40 @@ steps = [
      "Upload the address sketch from the build-day page (Prep) with NEW_ADDR = 0x01, check the serial monitor, label the meter M1. Repeat 0x02 → M2, 0x03 → M3."], False),
  (5, "Mount everything", ["Follow the board layout on the build-day page: low-voltage zone top left, rails, strips with link bars, standoffs, red box.",
      "Label every part (K1, M1, X2 …) before the first wire."], False),
- (6, "Tier 1 wiring: modules 1, 2, 3", ["Build-day page, modules 1–3. Tick Fitted and Checked for each wire, do each module's test before the next."], False),
+ (6, "Tier 1 wiring: modules 1, 2, 3", ["Wire each module below in order: drawing, then every wire in the table, then its test before the next module."], False),
  (7, "Tier 1 tests", ["Build-day page, Tier 1 finish line: fail-safe within 5 s, 7 of 7 attacks rejected, button override logged. Film them."], False),
- (8, "Tier 2 wiring: modules 4–9", ["Isolation tick at the start of every module. Check B6 before each meter's mains wires."], True),
+ (8, "Tier 2 wiring: modules 4–9", ["Isolation at the start of every module. Check B6 before each meter's mains wires. Wire each module below in order."], True),
  (9, "Dead checks, power-on, runs", ["Supervisor present. Dead checks, then power-on step by step (socket tester, RCCB test, E-stop latch test …), calibrate, then the measured runs."], True),
 ]
+def module_block(mid):
+    title = next(m for m in M.MODS if m[0] == mid)
+    _, ttl, _, before, test = title
+    rows = "".join(
+        f'<tr><td class="tick"><input type="checkbox" id="mw-{w["id"]}" aria-label="{w["id"]} fitted"></td><td class="wid" style="color:{M.COL[w["kind"]]}">{w["id"]}</td>'
+        f'<td>{E(w["from"])}</td><td>{E(w["to"])}</td><td><span class="sw" style="background:{M.COL[w["kind"]]}"></span>{E(M.WIRE_TXT[w["kind"]])}'
+        f'{"<div class=cond>Only if check B6 says V·L is not joined inside.</div>" if w["cond"] else ""}</td></tr>'
+        for w in M.WK if w["module"] == mid)
+    extra = f'<h4>X5 perfboard (build first)</h4><div class="fig">{M.X5FIG.svg()}</div>' if mid == "2" else ""
+    return (f'<div class="mod" id="mod{mid}"><h3><span class="mn">{mid}</span>{E(ttl)}</h3>'
+            + ('' if mid in "123" else '<div class="warn" style="margin-top:0"><b>Isolation first:</b> panel plug out, UPS off and P2 out, tested dead.</div>')
+            + '<ul>' + "".join(f"<li>{E(b.replace(' (drawing below the table)', ' (drawing above)').replace(' (page 4)', ''))}</li>" for b in before) + '</ul>'
+            + extra + f'<div class="fig">{M.F[mid].svg()}</div>'
+            + f'<table class="stack"><thead><tr><th>✓</th><th>Wire</th><th>From</th><th>To</th><th>Wire type</th></tr></thead><tbody>{rows}</tbody></table>'
+            + '<div class="tst"><b>Test before the next module</b><ul class="cl">' + "".join(ck(f"mt-{mid}-{i}", E(x)) for i, x in enumerate(test)) + '</ul></div></div>')
+
+
 o('<section class="band alt" id="order"><div class="wrap"><h2>Then, in this order</h2>')
 for n, title, items, mains in steps:
     o(f'<div class="cc" id="s{n}" style="grid-template-columns:minmax(0,1fr)"><div><h3 style="margin-top:0"><span class="{"t2" if mains else ""}" style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:{"#b8322a" if mains else "var(--ind)"};color:#fff;margin-right:8px">{n}</span>{E(title)}</h3>'
       '<ul class="cl">' + "".join(ck(f"step{n}-{i}", s) for i, s in enumerate(items)) + '</ul>' +
-      (f'<p><a href="GridSetu_build_day.html">Open the build-day page →</a></p>' if n >= 4 else '') + '</div></div>')
+      ("".join(module_block(m) for m in "123") if n == 6 else "") + ("".join(module_block(m) for m in "456789") if n == 8 else "") +
+      (f'<p><a href="GridSetu_build_day.html">Same steps on the build-day page, with fixes if a test fails →</a></p>' if n >= 4 else '') + '</div></div>')
 o('<p class="note">Labels for videos: Tier 1 = REAL ESP32 AND RELAYS, NO MAINS LOAD. Tier 2 runs = MEASURED, BENCH SCALE 1:1000.</p></div></section>')
 
 o("""<script>{
 const K='gridsetu-start-here-v1';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const boxes=[...document.querySelectorAll('input[type=checkbox]')];
-const mark=b=>{const r=b.closest('li');if(r)r.classList.toggle('done',b.checked)};
+const mark=b=>{const r=b.closest('li,tr');if(r)r.classList.toggle('done',b.checked)};
 const prog=()=>{const n=boxes.filter(b=>b.checked).length,t=boxes.length;document.getElementById('prog').textContent=n+' of '+t+' ticks done';document.getElementById('pbar').style.width=Math.round(n/t*100)+'%'};
 boxes.forEach(b=>{if(st[b.id])b.checked=true;mark(b);b.addEventListener('change',()=>{st[b.id]=b.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}mark(b);prog()})});prog();
 }</script></body></html>""")
