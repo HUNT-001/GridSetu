@@ -5,9 +5,9 @@
   "report": "SHORT grid L = grid N in state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': False, 'R"
  },
  {
-  "fault": "UPS lamp neutral to grid neutral (back-feed)",
+  "fault": "critical lamp L8 neutral to grid neutral (back-feed)",
   "caught": true,
-  "report": "L8 not fed by the UPS only, state {'R1': False, 'R2': False, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
+  "report": "L8 not fed by the lab UPS supply only, state {'R1': False, 'R2': False, 'R3': False, 'R4': False, 'R5': False,"
  },
  {
   "fault": "lamp N to earth bar",
@@ -25,9 +25,9 @@
   "report": "L3 live=True, expected False, state {'R1': True, 'R2': True, 'R3': False, 'R4': False, 'R5': False, 'R6': Fals"
  },
  {
-  "fault": "socket S3 earth missing",
+  "fault": "socket S4 earth missing",
   "caught": true,
-  "report": "E05 on no known net"
+  "report": "E06 on no known net"
  },
  {
   "fault": "relay IN3 on wrong GPIO",
@@ -37,7 +37,7 @@
  {
   "fault": "PZEM 3V3 jumper to mains bus",
   "caught": true,
-  "report": "low-voltage terminal M2.5V is on a mains net"
+  "report": "low-voltage terminal M3.5V is on a mains net"
  },
  {
   "fault": "E-stop bypassed",
@@ -45,9 +45,9 @@
   "report": "S4 (G1 coil supply) live=True, expected False, state {'R1': False, 'R2': False, 'R3': False, 'R4': False, 'R5'"
  },
  {
-  "fault": "UPS input before breaker relays",
+  "fault": "L9 feed before breaker relays",
   "caught": true,
-  "report": "S1 (UPS input) L pole still live with the breaker relays open, state {'R1': False, 'R2': False, 'R3': True, 'R"
+  "report": "L9 (battery stand-in) L pole still live with the breaker relays open, state {'R1': False, 'R2': False, 'R3': T"
  },
  {
   "fault": "blue wire used for L",

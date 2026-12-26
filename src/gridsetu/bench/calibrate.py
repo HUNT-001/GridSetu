@@ -3,9 +3,10 @@ measured watts, not nameplate ones. Writes hardware/runs/calibration.json.
 
     python -m gridsetu.bench.calibrate --device mqtt [--plug tasmota:192.168.1.50]
 
-Steps: everything switchable off -> P1 = L1 + L2; then R3 (UPS input), R4, R5, R6 (or the plug),
-R7, R8 one at a time; the rise in P1 is that load. M2 gives L8 directly, so UPS idle draw =
-rise on R3 - M2. Also checks that the smart plug really switches (M3 must drop by > 15 W).
+Steps: everything switchable off -> P1 = L1 + L2; then R3 (L9, the 40 W battery stand-in lamp), R4, R5, R6 (or the plug),
+R7, R8 one at a time; the rise in P1 is that load. The R3 rise is saved as s1_w: the relief the
+virtual battery gives on M1. M2 gives L8 directly (it runs from the lab UPS socket). s1_ok is False
+when the R3 step adds under 15 W (L9 missing or dead): fix lamp L9 before the runs.
 """
 from __future__ import annotations
 
@@ -74,6 +75,8 @@ def calibrate(bus, keys, sleep=time.sleep, tick=None, settle_s: float = 4.0, plu
         if r == "R3":
             out["lamps_w"]["L8"] = round(float(last.get("p2", 0)), 1)
             out["ups_idle_w"] = round(max(p - base - out["lamps_w"]["L8"], 0.0), 1)
+            out["s1_w"] = round(p - base, 1)
+            out["s1_ok"] = p - base > 15
         base = p
     rated12 = LAMPS_W["L1"] + LAMPS_W["L2"]
     out["lamps_w"]["L1"] = round(out["base_w"] * LAMPS_W["L1"] / rated12, 1)   # L1, L2 are always on:
@@ -92,8 +95,10 @@ def main(argv=None) -> None:
     res = calibrate(bus, load_keys(), plug=from_spec(a.plug))
     path = ROOT / "hardware" / "runs" / "calibration.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"lamps_w": res["lamps_w"], "ups_idle_w": res.get("ups_idle_w", 8.0)}, indent=2))
+    path.write_text(json.dumps({"lamps_w": res["lamps_w"], "ups_idle_w": res.get("ups_idle_w", 8.0), "s1_w": res.get("s1_w")}, indent=2))
     print(json.dumps(res, indent=2))
+    if not res.get("s1_ok", True):
+        print("WARNING: R3 added under 15 W on M1. Lamp L9 (40 W battery stand-in) is missing or dead: fix it and calibrate again.")
     print(f"written {path}; pass it to run.py with --cal")
     bus.close()
 
