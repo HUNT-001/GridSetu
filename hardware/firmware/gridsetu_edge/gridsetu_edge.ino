@@ -63,7 +63,7 @@ static const char *T_EVT = "gridsetu/bench/event";
 WiFiClient net;
 PubSubClient mqtt(net);
 PZEM004Tv30 m1(Serial2, PZEM_RX, PZEM_TX, 0x01);  // transformer / feeder
-PZEM004Tv30 m2(Serial2, PZEM_RX, PZEM_TX, 0x02);  // critical circuit (UPS output)
+PZEM004Tv30 m2(Serial2, PZEM_RX, PZEM_TX, 0x02);  // critical circuit (lab UPS socket, L8)
 PZEM004Tv30 m3(Serial2, PZEM_RX, PZEM_TX, 0x03);  // Tier-3 sub-bus
 
 uint8_t keyCtl[32], keyHar[32];
