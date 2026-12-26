@@ -121,10 +121,9 @@ S.T["X5.RP.a"] = (rx, RAIL["RX"], "u", "X5"); S.T["X5.RP.b"] = (rx, RAIL["3V3"],
 S.links += [("X5.RP.a", "X5.RAIL_RX"), ("X5.RP.b", "X5.RAIL_3V3")]
 S.tx(bx0, by0 + 112, "X5 · meter bus on the breadboard rails: D1–D3 1N5819, band towards the meter; RP 4.7 kΩ RX line → 3V3", "start", 11.5, True)
 
-# bottom right: earth bar, S1 battery stand-in, lab UPS socket, and the separate critical circuit
-S.pebar("PE", 1880, 1300, ["X1", "S1", "spare", "S4", "X4", "spare", "spare", "spare"])
-S.socket("S1", 2230, 1300, "S1 · battery stand-in", "u")
-S.tx(2230, 1395, "plug in a 40 W lamp (= L8): R3 open = battery carries it", "start", 10, c="#5b636b")
+# bottom right: earth bar, L9 battery stand-in lamp, lab UPS socket, and the separate critical circuit
+S.pebar("PE", 1880, 1300, ["X1", "spare", "spare", "S4", "X4", "spare", "spare", "spare"])
+S.lamp_up("L9", 2240, 1300, "40 W battery stand-in", "#6d28d9")
 S.box("UPS", 2230, 1420, 220, 100, "Lab UPS socket", "on the wall, with its switch", fill="#fdf3f2", fg="#b42318", stroke="#b42318")
 S.svg.append('<rect x="2475" y="1292" width="315" height="683" rx="8" fill="#fdf3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="8 6"/>')
 S.tx(2485, 1952, "LAB UPS SUPPLY: a separate source,", "start", 11.5, True, "#b42318")
@@ -161,8 +160,8 @@ for a, b, k, *cond in [
     ("X3.L3b", "K1.R4.COM", "L"), ("K1.R4.NO", "L5.L", "L"), ("L5.N", "X2.N8b", "N"),
     ("X3.L4b", "K1.R5.COM", "L"), ("K1.R5.NO", "L6.L", "L"), ("L6.N", "X2.N9b", "N"),
     ("X3.L5b", "K1.R6.COM", "L"), ("K1.R6.NO", "L7.L", "L"), ("L7.N", "X2.N10b", "N"),
-    ("X2.L8b", "K1.R3.COM", "L"), ("K1.R3.NO", "S1.L", "L"), ("S1.N", "X2.N11b", "N"),
-    ("S1.PE", "PE.2", "PE"), ("S4.PE", "PE.4", "PE"),
+    ("X2.L8b", "K1.R3.COM", "L"), ("K1.R3.NO", "L9.L", "L"), ("L9.N", "X2.N11b", "N"),
+    ("S4.PE", "PE.4", "PE"),
     *[(f"{m}.{p}", f"X5.{m}_{p}", {"5V": "V3", "GND": "G"}.get(p, "S")) for m in ("M1", "M2", "M3") for p in ("5V", "RX", "TX", "GND")],
 ]:
     wire(a, b, k, cond=cond[0] if cond else None, corridor=C)
@@ -255,9 +254,9 @@ MODULES = [
         ("X2.L6b","K1.R8.COM"),("K1.R8.NO","L4.L"),("L4.N","X2.N6b")]),
  ("7", "Household groups (Tier 3)", [("X2.L7b","X3.L1b"),("X2.N7b","M3.VN"),("X3.L2b","M3.VL"),("X3.L3b","K1.R4.COM"),("K1.R4.NO","L5.L"),
         ("L5.N","X2.N8b"),("X3.L4b","K1.R5.COM"),("K1.R5.NO","L6.L"),("L6.N","X2.N9b"),("X3.L5b","K1.R6.COM"),("K1.R6.NO","L7.L"),("L7.N","X2.N10b")]),
- ("8", "Lab UPS supply and critical load", [("X2.L8b","K1.R3.COM"),("K1.R3.NO","S1.L"),("S1.N","X2.N11b"),("P2.L","X4.L1b"),("P2.N","X4.N1b"),("P2.PE","X4.PEb"),
+ ("8", "Lab UPS supply and critical load", [("X2.L8b","K1.R3.COM"),("K1.R3.NO","L9.L"),("L9.N","X2.N11b"),("P2.L","X4.L1b"),("P2.N","X4.N1b"),("P2.PE","X4.PEb"),
         ("X4.L1t","L8.L"),("L8.N","X4.N1t"),("X4.N2t","M2.VN"),("X4.L2t","M2.VL")]),
- ("9", "Earth", [("X1.PEb","PE.1"),("S1.PE","PE.2"),("S4.PE","PE.4"),("X4.PEt","PE.5")]),
+ ("9", "Earth", [("X1.PEb","PE.1"),("S4.PE","PE.4"),("X4.PEt","PE.5")]),
 ]
 pos = {}
 for mi, (_, _, pairs) in enumerate(MODULES):
@@ -273,7 +272,7 @@ WIRES.sort(key=lambda w: pos[(w["a"], w["b"])])
 order = {"L": "W", "N": "W", "PE": "E", "UL": "U", "UN": "U", "G": "C", "V5": "C", "V3": "C", "S": "C"}
 cnt = {"W": 0, "E": 0, "U": 0, "C": 0}
 # numbers retired in the as-built change; skipped so every other wire keeps the number already written on it
-RETIRED = {"E05"}
+RETIRED = {"E04", "E05"}
 for w in WIRES:
     p = order[w["kind"]]; cnt[p] += 1
     while f"{p}{cnt[p]:02d}" in RETIRED:
@@ -364,10 +363,10 @@ EXPECTED = {
     "aux N (X0)": {"Q1.4", *X("X0", ["N1", "N2", "N3"]), "K1.R2.COM", "S4.N"},
     "feeder L (X2, X3)": {"K1.R1.NO", *X("X2", L8s), "M1.VL", "L1.L", "L2.L", "K1.R7.COM", "K1.R8.COM", "K1.R3.COM",
                           *X("X3", ["L1", "L2", "L3", "L4", "L5"]), "M3.VL", "K1.R4.COM", "K1.R5.COM", "K1.R6.COM"},
-    "feeder N (X2)": {"K1.R2.NO", *X("X2", N11), "M1.VN", "L1.N", "L2.N", "L3.N", "L4.N", "M3.VN", "L5.N", "L6.N", "L7.N", "S1.N"},
+    "feeder N (X2)": {"K1.R2.NO", *X("X2", N11), "M1.VN", "L1.N", "L2.N", "L3.N", "L4.N", "M3.VN", "L5.N", "L6.N", "L7.N", "L9.N"},
     "R7 → L3": {"K1.R7.NO", "L3.L"}, "R8 → L4": {"K1.R8.NO", "L4.L"},
-    "R4 → L5": {"K1.R4.NO", "L5.L"}, "R5 → L6": {"K1.R5.NO", "L6.L"}, "R6 → L7": {"K1.R6.NO", "L7.L"}, "R3 → S1 (battery stand-in)": {"K1.R3.NO", "S1.L"},
-    "earth": {"CORD.PE", *X("X1", ["PE"]), *{f"PE.{i}" for i in range(1, 9)}, "S1.PE", "S4.PE", *X("X4", ["PE"]), "P2.PE"},
+    "R4 → L5": {"K1.R4.NO", "L5.L"}, "R5 → L6": {"K1.R5.NO", "L6.L"}, "R6 → L7": {"K1.R6.NO", "L7.L"}, "R3 → L9 (battery stand-in)": {"K1.R3.NO", "L9.L"},
+    "earth": {"CORD.PE", *X("X1", ["PE"]), *{f"PE.{i}" for i in range(1, 9)}, "S4.PE", *X("X4", ["PE"]), "P2.PE"},
     "lab UPS L (X4)": {"P2.L", *X("X4", ["L1", "L2"]), "M2.VL", "L8.L"},
     "lab UPS N (X4)": {"P2.N", *X("X4", ["N1", "N2"]), "M2.VN", "L8.N"},
     "coil 0 V": {"K1.JDGND", "G1.M"}, "coil +5 V": {"K1.JDVCC", "G1.P"},

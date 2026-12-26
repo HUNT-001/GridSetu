@@ -18,7 +18,7 @@ muts = [
  ("relay IN3 on wrong GPIO", by("K1.IN3", "U1.G6", b="U1.G8")),
  ("PZEM 3V3 jumper to mains bus", by("M1.5V", "X5.M1_5V", a="X2.L4t")),
  ("E-stop bypassed", by("S0.12", "X0.L1t", a="Q1.2")),
- ("S1 feed before breaker relays", by("X2.L8b", "K1.R3.COM", a="X0.L1b")),
+ ("L9 feed before breaker relays", by("X2.L8b", "K1.R3.COM", a="X0.L1b")),
  ("blue wire used for L", by("X2.L3b", "L1.L", kind="N")),
  ("lamp L1 fed before M1's ring", by("X2.L3b", "L1.L", a="K1.R1.NO")),
 ]

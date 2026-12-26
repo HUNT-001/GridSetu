@@ -10,7 +10,7 @@
   "no L-N, L-PE, N-PE short",
   "grid and lab UPS supply never joined",
   "every load live exactly when expected",
-  "breaker relays open leave X2 and S1 dead on both poles",
+  "breaker relays open leave X2 and L9 dead on both poles",
   "M1's CT wire carries every grid load, M3's the groups, M2's L8",
   "meter voltage inputs across their supply",
   "jumpers never on mains terminals",

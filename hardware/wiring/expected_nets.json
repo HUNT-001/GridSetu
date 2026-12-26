@@ -93,9 +93,9 @@
 "L5.N",
 "L6.N",
 "L7.N",
+"L9.N",
 "M1.VN",
 "M3.VN",
-"S1.N",
 "X2.N10b",
 "X2.N10t",
 "X2.N11b",
@@ -139,9 +139,9 @@
 "K1.R6.NO",
 "L7.L"
 ],
-"R3 \u2192 S1 (battery stand-in)": [
+"R3 \u2192 L9 (battery stand-in)": [
 "K1.R3.NO",
-"S1.L"
+"L9.L"
 ],
 "earth": [
 "CORD.PE",
@@ -154,7 +154,6 @@
 "PE.6",
 "PE.7",
 "PE.8",
-"S1.PE",
 "S4.PE",
 "X1.PEb",
 "X1.PEt",

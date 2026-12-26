@@ -259,13 +259,6 @@
   "cond": null
  },
  {
-  "id": "E04",
-  "from": "S1 \u00b7 battery stand-in, PE screw",
-  "to": "earth bar PE, screw 2 (S1)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
   "id": "E06",
   "from": "S4 \u00b7 aux socket, PE screw",
   "to": "earth bar PE, screw 4 (S4)",
@@ -604,13 +597,13 @@
  {
   "id": "W41",
   "from": "relay board K1, relay R3, NO screw",
-  "to": "S1 \u00b7 battery stand-in, L screw",
+  "to": "lamp L9 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
   "id": "W42",
-  "from": "S1 \u00b7 battery stand-in, N screw",
+  "from": "lamp L9 holder, N screw",
   "to": "X2 N11, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null

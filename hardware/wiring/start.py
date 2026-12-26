@@ -90,7 +90,7 @@ def tester_svg():
 
 PREFIX = {"esp": ["U1"], "g1": ["G1"], "relay": ["K1"], "pzem": ["M1", "M2", "M3"], "btn": ["B1", "B2", "B3"],
           "x5": ["X5"], "mcb": ["F1", "Q1"], "estop": ["S0"], "din": ["X1", "X0", "X2", "X3", "X4", "PE", "DIN"],
-          "lamps": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"], "sock": ["S1", "S4", "CORD", "P2"]}
+          "lamps": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"], "sock": ["S4", "CORD", "P2"]}
 
 
 def conn_table(key):
@@ -157,7 +157,7 @@ C = [
    "Diode mode on each diode, in place: 0.15–0.45 V towards the TX terminal, OL the other way.",
    "Continuity: every terminal reaches only its own trace; GND and BGND beep to each other."],
   ["Screw terminals in a row along one edge, labelled as in the drawing, so each jumper lands without crossing."], "Low-voltage zone, beside the ESP32", "Built in module 2, wired in modules 2–3"),
- ("sock", "Sockets S1, S4, supply cord and P2", "Electrical", None, [
+ ("sock", "Socket S4, supply cord and P2", "Electrical", None, [
    "Open each socket's back: find the L, N and E (earth) letters next to the screws.",
    "Supply cord and P2: brown = L, blue = N, green-yellow = earth. Check each core end to end with continuity to the plug pin."],
   ["Ferrules on the cord ends. Red sleeve on both P2 cores (lab UPS side)."], "Bottom row (sockets); cords at X1 and X4", "Modules 4, 7, 8, 9"),
@@ -173,7 +173,7 @@ C = [
    "Each block: upper and lower screw beep to each other, and not to the next block.",
    "After fitting a link bar: every position on it beeps to every other; nothing beeps across to the other bar."],
   ["Count the strips: X1 = 3 (L, N, PE), X0 = your 6-way barrier strip, X2 = 19, X3 = 5, X4 = 5 (4 + PE). End plate on the open side, end stop on both ends of each strip."], "DIN rails 1 and 2, X4 in the red box", "Modules 4–9"),
- ("lamps", "Lamps and holders (L1–L8 + the 40 W S1 lamp)", "Electrical", lamp_svg, [
+ ("lamps", "Lamps and holders (L1–L9)", "Electrical", lamp_svg, [
    "Each lamp: reads a resistance in the range shown, never OL.",
    "Holders are plastic or Bakelite. Note which screw goes to the centre contact: that one takes L (brown)."],
   ["Lamps stay OUT of the holders until power-on step 6. Write the wattage on tape next to each holder."], "Bottom row; L8 in the red box", "Modules 6–8"),
@@ -184,7 +184,7 @@ C = [
  ("wire", "Wire, ferrules, markers", "Electrical", None, [
    "Read the print on the insulation: 1.0 mm² brown and blue, 1.5 mm² green-yellow.",
    "Try one practice ferrule: strip 8 mm, crimp, pull hard. It must not come off."],
-  ["Write or print the 88 marker numbers before the day (C01–C34, W01–W42, U01–U06, E01–E04, E06, E07; there is no E05)."], "Everywhere", "Every module"),
+  ["Write or print the 87 marker numbers before the day (C01–C34, W01–W42, U01–U06, E01–E03, E06, E07; there is no E04 or E05)."], "Everywhere", "Every module"),
 ]
 
 ORDER = [
@@ -247,7 +247,7 @@ o('</nav></div></header>')
 # sort
 o('<section class="band alt" id="sort"><div class="wrap"><h2>1 · Sort the parts into three trays</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">')
 trays = [("Low voltage tray", ["ESP32 + USB cable", "Relay board", "3 PZEM meters", "5 V adapter", "3 buttons", "3 diodes, 4.7 kΩ resistor", "Perfboard + screw terminals", "40 Dupont jumpers", "Standoffs, M3 screws, nuts"]),
-         ("Mains tray", ["MCB, RCCB, E-stop + box", "36 grey + 2 PE DIN blocks, 7 link bars", "End plates, end stops, earth bar, DIN rail", "9 lamp holders (1 on a cord with a plug: the S1 lamp), 9 lamps", "2 sockets (S1, S4), 3 plugs (cord, P2, S1 lamp), 2 m cord", "Wire brown, blue, green-yellow", "Ferrules, markers, red sleeves, cable ties"]),
+         ("Mains tray", ["MCB, RCCB, E-stop + box", "36 grey + 2 PE DIN blocks, 7 link bars", "End plates, end stops, earth bar, DIN rail", "9 lamp holders, 9 lamps (L9 = 40 W)", "1 socket (S4), 2 plugs (cord, P2), 2 m cord", "Wire brown, blue, green-yellow", "Ferrules, markers, red sleeves, cable ties"]),
          ("Tools tray", ["Multimeter (with fresh battery)", "Socket tester, two-pole voltage tester", "Screwdrivers, stripper, ferrule crimper", "Soldering iron + solder", "Tape, labels, red tape, marker"])]
 for k, (name, items) in enumerate(trays):
     o(f'<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px"><h3 style="margin-top:0">{E(name)}</h3><ul class="cl">' + "".join(ck(f"tray{k}-{j}", E(s)) for j, s in enumerate(items)) + '</ul></div>')

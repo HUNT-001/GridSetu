@@ -2093,13 +2093,13 @@
 {
 "id": "W41",
 "a": "K1.R3.NO",
-"b": "S1.L",
+"b": "L9.L",
 "kind": "L",
 "cond": null,
 "module": "8",
 "ct": null,
 "from": "relay board K1, relay R3, NO screw",
-"to": "S1 \u00b7 battery stand-in, L screw",
+"to": "lamp L9 holder, L screw",
 "pts": [
 [
 437.0,
@@ -2121,21 +2121,21 @@
 },
 {
 "id": "W42",
-"a": "S1.N",
+"a": "L9.N",
 "b": "X2.N11b",
 "kind": "N",
 "cond": null,
 "module": "8",
 "ct": null,
-"from": "S1 \u00b7 battery stand-in, N screw",
+"from": "lamp L9 holder, N screw",
 "to": "X2 N11, lower screw",
 "pts": [
 [
-2295.0,
+2285.0,
 1300.0
 ],
 [
-2295.0,
+2285.0,
 1234.0
 ],
 [
@@ -2360,35 +2360,6 @@
 ],
 [
 1905.0,
-1311.0
-]
-]
-},
-{
-"id": "E04",
-"a": "S1.PE",
-"b": "PE.2",
-"kind": "PE",
-"cond": null,
-"module": "9",
-"ct": null,
-"from": "S1 \u00b7 battery stand-in, PE screw",
-"to": "earth bar PE, screw 2 (S1)",
-"pts": [
-[
-2335.0,
-1300.0
-],
-[
-2335.0,
-1004.0
-],
-[
-1945.0,
-1004.0
-],
-[
-1945.0,
 1311.0
 ]
 ]

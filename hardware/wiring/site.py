@@ -53,7 +53,7 @@ PREP = [
  "Laptop: repo installed (pip install -e .), mosquitto running, keys made (python -m gridsetu.bench.keys).",
  "Firmware flashed once with secrets.h filled in; serial monitor at 115200 prints \"GridSetu edge ready\".",
  "Rehearsal without mains passes: python -m gridsetu.bench.run --device fake --fast.",
- "Ferrule markers printed or written for all 88 wire numbers (C01–C34, W01–W42, U01–U06, E01–E04, E06, E07; no E05).",
+ "Ferrule markers printed or written for all 87 wire numbers (C01–C34, W01–W42, U01–U06, E01–E03, E06, E07; no E04 or E05).",
  "Supervisor booked for the dead checks and power-on (afternoon).",
 ]
 
@@ -83,7 +83,7 @@ POWER = ["Socket tester in the lab socket you will use: it must show correct wir
          "Plug G1 into S4, ESP32 on USB. Relays R1–R6 click on. Serial log: M1 and M3 read about 230 V; M2 reads nothing (P2 out).",
          "Press the E-stop: every relay drops and the feeder goes dead. Release it: the relays must STAY OFF (ESP32 LED steady off, laptop log shows supply_lost). Only starting a run or the calibration re-arms them. If they come back on by themselves, stop: the firmware is not the current version.",
          "Plug P2 into the lab UPS socket and switch it on. M2 now reads about 230 V.",
-         "Fit the lamps one at a time. Run python -m gridsetu.bench.calibrate: every lamp lights only with its own relay, and M1 rises by about its wattage. The R3 step (the S1 lamp) must add about 40 W: if calibrate warns that S1 is empty, fit that lamp and run it again.",
+         "Fit the lamps one at a time. Run python -m gridsetu.bench.calibrate: every lamp lights only with its own relay, and M1 rises by about its wattage. The R3 step (lamp L9) must add about 40 W: if calibrate warns, check the L9 lamp and run it again.",
          "Scope (isolated probe) on X2 L–N and on L8: clean 50 Hz.",
          "All lamps on: M1 reading vs the lab wattmeter, within 2 %."]
 
@@ -104,7 +104,7 @@ PASS = [("H1", "Reserve call met", "M1 at or under the call target for ≥ 90 % 
         ("H9", "Meter check", "M1 within 2 % of the lab wattmeter, or corrected")]
 
 TPS = [("TP1", "Feeder bus: X2 L to X2 N (after R1/R2 and M1)"), ("TP2", "Critical load: L8 holder L to N (lab UPS supply)"),
-       ("TP3", "S1 L to N, after R3 (40 W battery stand-in lamp)")]
+       ("TP3", "L9 holder L to N, after R3 (40 W battery stand-in)")]
 
 VIDEO = ["Panel walk-around, plug out: label every part, show the red lab-UPS box.",
          "RCCB test button trips Q1; E-stop drops every relay.",

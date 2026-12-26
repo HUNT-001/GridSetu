@@ -1,12 +1,12 @@
 {
-  "wires": 88,
+  "wires": 87,
   "by_type": {
     "W": 42,
     "E": 7,
     "U": 6,
     "C": 34
   },
-  "terminals_drawn": 257,
+  "terminals_drawn": 256,
   "nets_checked": 39,
   "nets_matching": 39,
   "firmware": {

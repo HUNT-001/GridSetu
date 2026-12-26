@@ -101,7 +101,7 @@ def layout_svg():
         b += f'<circle cx="{x}" cy="540" r="24" fill="#fff8d6" stroke="#8a6d00" stroke-width="2"/>' + t(x, 545, f"L{i+1}", 12, True, "middle")
     b += t(300, 586, "Lamp row: L1, L2 always on · L3, L4 switched (R7, R8) · L5, L6, L7 household groups", 10.5, False, "middle")
     # sockets + PE
-    for i, (lab, sub) in enumerate([("S1", "40 W stand-in"), ("S4", "aux: G1")]):
+    for i, (lab, sub) in enumerate([("S4", "aux: G1")]):
         x = 620 + i * 85
         b += r(x, 515, 70, 56, "#fff", "#555") + t(x + 35, 540, lab, 12, True, "middle") + t(x + 35, 556, sub, 9.5, False, "middle")
     b += r(30, 360, 250, 34, "#e6f4e6", "#3d9a46", 4, 2) + t(155, 382, "PE earth bar (8 screws)", 11, True, "middle", "#1f6b2a")
@@ -351,7 +351,7 @@ def safety_html(cb):
 # ---------------- whole bench sheet ----------------
 def sheet_html(svgtext):
     return ('<section class="band" id="sheet"><div class="wrap"><h2>The whole bench on one sheet</h2>'
-            '<p>All 88 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
+            '<p>All 87 wires together, same numbers as the modules. Use it to see where a module fits; wire from the module drawings. Zoom, then scroll inside the frame.</p>'
             '<div class="zbar"><button data-z="1">Fit</button><button data-z="2">2×</button><button data-z="3">3×</button><button data-z="4">4×</button></div>'
             f'<div class="zoom" id="zoom"><div id="zin">{svgtext}</div></div></div></section>')
 
@@ -369,8 +369,8 @@ REVIEW = [
  ("Warning", "The firmware safe state keeps loads on.", "Stated as a rule: safe for the grid story, not for hands."),
  ("Warning", "Relay board fed 5 V with 3.3 V GPIO; coil and logic grounds tied; relay screws next to the header.",
   "Module 1 test checks every channel off and on. G1 must be a proper isolated 5 V adapter. Acrylic cover over the relay screws."),
- ("Warning", "The S1 lamp needs a plug and cord; P2 must fit the lab UPS socket.",
-  "Added to the parts list (S1 lamp on a cord, P2 with an Indian 6 A plug) and to modules 7 and 8."),
+ ("Warning", "P2 must fit the lab UPS socket.",
+  "Added to the parts list (P2 with an Indian 6 A plug) and to modules 7 and 8."),
  ("Warning", "Lamp holders or the E-stop box could be metal with no earth.", "Parts list now says plastic or Bakelite; dead check 7 earths any metal part to spare screw PE.8."),
  ("Note", "Nets, colours, screw counts, firmware pins, relay roles: all match.", "Confirmed by passes 1–3."),
 ]
@@ -380,7 +380,7 @@ def validation_html(summary, ve, vm):
     caught = sum(1 for m in vm if m["caught"])
     passes = [
      ("Pass 1 · Connections", f"All {summary['wires_total']} wires drawn once, in their own module, and together they rebuild exactly the {summary['nets_total']} intended connections and nothing else.", True),
-     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the lab UPS supply never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and S1 dead on both poles; every grid load's current passes through M1's ring, the groups' through M3's, the critical lamp's through M2's.", ve["pass"]),
+     ("Pass 2 · Behaviour", f"Every state of R1–R8, F1, Q1 and the E-stop, {ve['states_checked']:,} circuits. No L–N, L–earth or N–earth short; the grid and the lab UPS supply never touch; every lamp and socket is live exactly when it should be; R1+R2 open leaves X2 and L9 dead on both poles; every grid load's current passes through M1's ring, the groups' through M3's, the critical lamp's through M2's.", ve["pass"]),
      ("Pass 3 · Rules and firmware", "Wire colour matches its net; at most two conductors per screw; no jumper on a mains terminal; every earth point reaches the plug earth; relay roles match the controller's config; relay pins, buttons, meter addresses, active-low drive, safe boot, two-pole trip, watchdog and the new supply-loss interlock match the firmware.", ve["pass"]),
      ("Proof the checks work", f"{len(vm)} deliberate mistakes injected one at a time (an L–N short, a lab-UPS back-feed, a lamp bypassing its meter, a missing earth, a wrong GPIO, the interlock removed …): {caught} of {len(vm)} caught.", caught == len(vm)),
      ("Independent review", "A separate reviewer with no part in the design checked the wiring and firmware from scratch. Its findings and what was done about each are below.", True),
