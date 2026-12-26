@@ -1,0 +1,259 @@
+"""'Start here' page: the order to begin in, component by component. For each part: what it is, how
+to check it on the table before it goes on the board (meter readings), how to prepare it, where it
+goes and which module wires it. Writes start_here.html (opens alongside build_day.html)."""
+import html, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import manual as M      # noqa: E402  (validates the wiring; exits on any error)
+import site_extra as X  # noqa: E402
+
+E = html.escape
+svg, t, r, screw = X.svg, X.t, X.r, X.screw
+
+
+def esp_svg():
+    b = r(120, 10, 140, 250, "#111827", rx=8) + r(150, 18, 80, 50, "#6b7280") + t(190, 48, "ESP-WROOM-32", 9.5, True, "middle", "#fff")
+    for i in range(15):
+        y = 80 + i * 11
+        b += f'<circle cx="128" cy="{y}" r="3.2" fill="#ffcf5c"/><circle cx="252" cy="{y}" r="3.2" fill="#ffcf5c"/>'
+    b += r(170, 236, 40, 22, "#9ca3af", rx=3) + t(190, 276, "micro-USB", 10.5, True, "middle")
+    b += f'<circle cx="160" cy="215" r="5" fill="#ef4444"/>' + t(150, 219, "power LED", 10, False, "end")
+    b += f'<circle cx="220" cy="215" r="5" fill="#3b82f6"/>' + t(230, 219, "LED (GPIO 2)", 10, False, "start")
+    b += r(140, 180, 24, 14, "#e5e7eb", "#555", 2) + t(152, 176, "EN", 9, True, "middle") + r(216, 180, 24, 14, "#e5e7eb", "#555", 2) + t(228, 176, "BOOT", 9, True, "middle")
+    return svg(380, 285, b, "ESP32 DevKit: module at the top, 15 pins each side, two buttons EN and BOOT, power LED and GPIO 2 LED, micro-USB at the bottom")
+
+
+def g1_svg():
+    b = r(20, 40, 110, 90, "#f4f4f4", "#555", 10) + t(75, 92, "5 V adapter", 12, True, "middle")
+    b += '<path d="M130 85 C 190 85, 190 60, 240 60" stroke="#222" stroke-width="5" fill="none"/>'
+    b += '<path d="M130 92 C 190 92, 190 118, 240 118" stroke="#222" stroke-width="5" fill="none" stroke-dasharray="10 4"/>'
+    b += t(250, 64, "lead A", 11, True) + t(250, 122, "lead B (striped or printed)", 11, True)
+    b += t(170, 160, "Meter DC V: red on A, black on B. Positive reading → A is +5 V", 10.5, False, "middle")
+    return svg(400, 175, b, "5 V adapter with two bare leads; find plus with the meter")
+
+
+def diode_svg():
+    b = '<line x1="20" y1="50" x2="90" y2="50" stroke="#9aa3ad" stroke-width="4"/><line x1="190" y1="50" x2="260" y2="50" stroke="#9aa3ad" stroke-width="4"/>'
+    b += r(90, 32, 100, 36, "#222", rx=6) + r(165, 32, 14, 36, "#d9d9d9", "#999", 2)
+    b += t(55, 30, "anode", 11, True, "middle") + t(225, 30, "cathode (band)", 11, True, "middle")
+    b += t(140, 95, "Band faces the terminal that goes to the PZEM TX pin", 10.5, False, "middle")
+    return svg(280, 110, b, "Schottky diode: band marks the cathode")
+
+
+def res_svg():
+    b = '<line x1="20" y1="45" x2="80" y2="45" stroke="#9aa3ad" stroke-width="4"/><line x1="200" y1="45" x2="260" y2="45" stroke="#9aa3ad" stroke-width="4"/>'
+    b += r(80, 25, 120, 40, "#e9d7b0", "#8a6d3b", 12)
+    for i, c in enumerate(["#e3c000", "#7b2fbf", "#d32f2f", "#c9a227"]):
+        b += f'<rect x="{100 + i * 22 + (12 if i == 3 else 0)}" y="25" width="10" height="40" fill="{c}"/>'
+    b += t(140, 90, "yellow · violet · red · gold = 4.7 kΩ ± 5 %", 11, True, "middle")
+    return svg(280, 104, b, "4.7 kilo-ohm resistor colour bands")
+
+
+def btn_svg():
+    b = r(40, 30, 80, 80, "#e5e7eb", "#555", 8) + f'<circle cx="80" cy="70" r="24" fill="#2e8b3d" stroke="#1b1f23" stroke-width="2"/>'
+    b += '<line x1="60" y1="110" x2="60" y2="140" stroke="#9aa3ad" stroke-width="4"/><line x1="100" y1="110" x2="100" y2="140" stroke="#9aa3ad" stroke-width="4"/>'
+    b += t(60, 156, "1", 11, True, "middle") + t(100, 156, "2", 11, True, "middle")
+    b += t(150, 60, "Normally open:", 11, True) + t(150, 78, "1–2 beep only while pressed", 11) + t(150, 96, "(4-leg buttons: find the pair", 10.5) + t(150, 112, "that does this, use those two)", 10.5)
+    return svg(340, 165, b, "Push button: legs 1 and 2 connect only while pressed")
+
+
+def lamp_svg():
+    b = '<path d="M60 20 C 10 20, 10 90, 45 110 L 75 110 C 110 90, 110 20, 60 20 Z" fill="#fff8d6" stroke="#8a6d00" stroke-width="2"/>'
+    b += r(45, 110, 30, 30, "#c8ccd2", "#666", 3) + '<path d="M50 70 Q 60 50 70 70" stroke="#8a6d00" stroke-width="2" fill="none"/>'
+    rows = [("100 W", "about 35–60 Ω"), ("60 W", "about 60–100 Ω"), ("40 W", "about 90–140 Ω"), ("25 W", "about 150–220 Ω")]
+    b += t(140, 30, "Cold resistance, base contact to thread", 11, True)
+    for i, (w, o) in enumerate(rows):
+        b += t(140, 54 + i * 20, w, 11, True) + t(200, 54 + i * 20, o, 11)
+    b += t(140, 140, "OL = broken filament. Halogen reads similar.", 10.5)
+    return svg(420, 155, b, "Incandescent lamp and its approximate cold resistance by wattage")
+
+
+def ups_svg():
+    b = r(30, 20, 120, 130, "#222", rx=8) + t(90, 60, "UPS", 16, True, "middle", "#fff") + f'<circle cx="90" cy="100" r="12" fill="#3b82f6"/>' + t(90, 135, "power", 10, False, "middle", "#ccc")
+    b += t(170, 40, "Look at the back:", 11.5, True)
+    b += r(170, 52, 60, 40, "#fff", "#555", 4) + t(200, 108, "Indian 3-pin", 10.5, False, "middle") + f'<circle cx="200" cy="62" r="4" fill="#333"/><circle cx="186" cy="82" r="3" fill="#333"/><circle cx="214" cy="82" r="3" fill="#333"/>'
+    b += r(250, 52, 60, 40, "#fff", "#555", 4) + t(280, 108, "IEC C13", 10.5, False, "middle") + r(262, 62, 36, 20, "#ddd", "#333", 3)
+    b += t(170, 132, "→ buy P2 to match", 11, True)
+    return svg(330, 160, b, "UPS: check whether its outlets are Indian 3-pin or IEC C13")
+
+
+def tester_svg():
+    b = r(30, 20, 140, 110, "#ffe9a8", "#8a6d00", 12) + t(100, 50, "socket tester", 12, True, "middle")
+    for i, c in enumerate(["#22c55e", "#22c55e", "#ef4444"]):
+        b += f'<circle cx="{65 + i * 35}" cy="85" r="10" fill="{c}" stroke="#333"/>'
+    b += t(190, 60, "Plug into the lab socket.", 11, True) + t(190, 80, "Compare the lights with the", 11) + t(190, 98, "chart printed on the tester.", 11) + t(190, 118, "Only 'correct' = use that socket.", 11, True)
+    return svg(400, 140, b, "Plug-in socket tester with three lights")
+
+
+def ck(i, s):
+    return f'<li><input type="checkbox" id="{E(i)}" aria-label="{E(s)}"><span>{s}</span></li>'
+
+
+# (key, name, shop, picture, check list, prepare list, goes to, module)
+C = [
+ ("tester", "Socket tester", "Electrical", tester_svg, [
+   "Plug it into the lab socket you plan to use. The lights must match <b>correct</b> on its chart.",
+   "If it shows L–N reversed or no earth: pick another socket and tell the supervisor."],
+  ["Write the good socket's location on the board in marker."], "Lab wall socket", "Power-on step 1"),
+ ("esp", "ESP32 DevKit V1 (U1)", "Electronics", esp_svg, [
+   "USB into the laptop: red power LED lights.",
+   "Arduino IDE shows a new COM port (Tools → Port). None? Install the CP210x or CH340 driver; try another cable (some are charge-only).",
+   "Upload File → Examples → Basics → Blink: the blue LED (GPIO 2) blinks. The board works."],
+  ["Then upload the GridSetu firmware with secrets.h filled in (build-day page, Firmware). Serial monitor 115200 prints <b>GridSetu edge ready</b>.",
+   "Fix it in the low-voltage zone with double-sided foam tape, USB socket reachable. Its pins stay free for the Dupont jumpers: never solder to them."], "Low-voltage zone", "Module 1"),
+ ("g1", "5 V adapter (G1)", "Electronics", g1_svg, [
+   "Plug into any socket. Meter on DC V 20: about 4.9–5.3 V between the leads.",
+   "Note which lead gave a positive reading with the red probe: that is +5 V. Mark it with red tape."],
+  ["Unplug. Cut one female–female Dupont jumper in half. Solder +5 V to one half and the other lead to the other half, cover each joint with heat-shrink or tape. These plug onto JD-VCC and the 3-pin GND (wires C12, C11)."], "Plugs into S4", "Module 1 (C11, C12)"),
+ ("relay", "8-channel relay board (K1)", "Electronics", X.relay_svg, [
+   "Leave the JD-VCC jumper ON for this one test. Jumpers: ESP32 VIN → VCC, ESP32 GND → GND, ESP32 on USB.",
+   "Touch IN1 to GND with a jumper: relay 1 clicks and its LED lights. Repeat for IN2…IN8. All eight must click.",
+   "Meter on continuity, relay off: COM–NC beeps, COM–NO silent. Hold IN to GND: COM–NO beeps. Mark NO on each relay with a dot."],
+  ["Now pull the JD-VCC jumper off and tape it to the board. From here the coils run only from G1.",
+   "Mount on four 10 mm standoffs."], "Middle of the board, header towards the ESP32", "Module 1, then 5–8"),
+ ("pzem", "PZEM-004T 10 A meters (M1, M2, M3)", "Electronics", X.pzem_svg, [
+   "It must be the 10 A version: four mains screws, no separate round coil (CT) in the box.",
+   "Check B6 with the meter, unpowered: find the two screws that read 0 Ω to each other (the shunt). Mark them I in / I out. Note whether a voltage screw also reads 0 Ω to them (build-day page, Check B6).",
+   "Set addresses one at a time with the supervisor (Prep sketch): 0x01, 0x02, 0x03."],
+  ["Label each with tape: M1 feeder 0x01, M2 critical 0x02, M3 groups 0x03. Mount on standoffs."], "M1 and M3 middle, M2 in the red box", "Modules 3, 5, 7, 8"),
+ ("btn", "Push buttons (B1, B2, B3)", "Electronics", btn_svg, [
+   "Continuity across the two legs: beeps only while pressed. Four-leg type: find the pair that does this."],
+  ["Mark the two legs to use with a marker dot."], "Front edge of the low-voltage zone", "Module 2"),
+ ("diode", "Schottky diodes (D1, D2, D3)", "Electronics", diode_svg, [
+   "Meter on diode mode, red on the plain end, black on the band: about 0.15–0.45 V. Swap the probes: OL."],
+  ["Solder onto X5 with the band towards each meter's TX terminal (build-day page, X5 drawing)."], "X5 perfboard", "Module 2 (X5 build)"),
+ ("res", "Resistor 4.7 kΩ (RP)", "Electronics", res_svg, [
+   "Meter on Ω (20 k range): 4.6–4.8 kΩ."], ["Solder onto X5 between the RX trace and the 3V3 trace."], "X5 perfboard", "Module 2 (X5 build)"),
+ ("mcb", "MCB F1 and RCCB Q1", "Electrical", X.mcb_svg, [
+   "Lever OFF: 1–2 and 3–4 read open. Lever ON: both under 1 Ω.",
+   "RCCB: same test. Its T button only works with mains on (power-on step 2)."],
+  ["Leave both OFF. Snap onto DIN rail 1 with screws 1 and 3 on top."], "DIN rail 1", "Module 4"),
+ ("estop", "E-stop S0", "Electrical", X.misc_svg, [
+   "Released: 11–12 beeps. Pressed (it stays down): open. Twist: it springs back and beeps again.",
+   "If it beeps only when pressed, you have the NO block: use the other block or swap it."],
+  ["Fit it in its plastic box at the top edge of the board."], "Top edge, next to DIN rail 1", "Module 4"),
+ ("din", "DIN terminal blocks, link bars, end stops, earth bar", "Electrical", X.din_svg, [
+   "Each block: upper and lower screw beep to each other, and not to the next block.",
+   "After fitting a link bar: every position on it beeps to every other; nothing beeps across to the other bar."],
+  ["Count the strips: X1 = 3 (L, N, PE), X0 = 6, X2 = 19, X3 = 5, X4 = 5 (4 + PE). End plate on the open side, end stop on both ends of each strip."], "DIN rails 1 and 2, X4 in the red box", "Modules 4–9"),
+ ("lamps", "Lamps and holders (L1–L8)", "Electrical", lamp_svg, [
+   "Each lamp: reads a resistance in the range shown, never OL.",
+   "Holders are plastic or Bakelite. Note which screw goes to the centre contact: that one takes L (brown)."],
+  ["Lamps stay OUT of the holders until power-on step 6. Write the wattage on tape next to each holder."], "Bottom row; L8 in the red box", "Modules 6–8"),
+ ("ups", "UPS", "Borrow", ups_svg, [
+   "Charge it for 8 hours, then switch on with nothing plugged in: it should run on battery when unplugged.",
+   "Look at the outlets on the back: Indian 3-pin or IEC C13. Buy the P2 plug to match."],
+  ["Stand it on the bench beside the board, near S1 and X4."], "Beside the board", "Module 8"),
+ ("wire", "Wire, ferrules, markers", "Electrical", None, [
+   "Read the print on the insulation: 1.0 mm² brown and blue, 1.5 mm² green-yellow.",
+   "Try one practice ferrule: strip 8 mm, crimp, pull hard. It must not come off."],
+  ["Write or print the 94 marker numbers before the day (C01–C34, W01–W44, U01–U07, E01–E09)."], "Everywhere", "Every module"),
+]
+
+ORDER = [
+ ("Sort", "Put the parts in three trays: low voltage, mains, tools. Tick each item off the parts checklist.", "30 min"),
+ ("Check every part", "Go through the cards below one by one, on the table, before anything goes on the board. A dead relay found now costs 5 minutes; found after wiring it costs an hour.", "90 min"),
+ ("Laptop and ESP32", "Install Arduino IDE and the libraries, upload Blink, then the GridSetu firmware. Install the repo, mosquitto, make the keys, run the fake-device rehearsal.", "60 min"),
+ ("Meter addresses", "With the supervisor: set M1 = 0x01, M2 = 0x02, M3 = 0x03, one at a time.", "30 min"),
+ ("Mount", "Board layout from the build-day page: rails, terminal strips, link bars, standoffs, labels on every part.", "60 min"),
+ ("Tier 1 wiring", "Modules 1, 2, 3 on the build-day page: relay board, X5 + buttons, meter bus. Test after each.", "2–3 h"),
+ ("Tier 1 tests", "Fail-safe and signed-command runs with no mains. Film them.", "30 min"),
+ ("Tier 2 wiring", "Modules 4–9 with the plug out, isolation tick at the start of each.", "4 h"),
+ ("Dead checks, power-on, runs", "With the supervisor. Then calibrate and do the measured runs.", "half a day"),
+]
+
+out = []
+o = out.append
+o(f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridSetu bench: start here</title>
+<meta name="claude:search" content="Where to start building a 1:1000 scale electrical feeder test bench: nine steps from sorting the parts to the measured runs, then one card per component with a drawing, the meter checks to do on the table before mounting it, how to prepare it, where it goes on the board and which wiring module uses it. Looks like a workshop checklist with part drawings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1424);--ink:light-dark(#151a2b,#e8e9f0);--mut:light-dark(#545b70,#a4a9bd);--ind:light-dark(#1d2f6f,#2c3f80);--mad:light-dark(#b8322a,#ef6b5f);--line:light-dark(#dcdcd2,#2b3350);--card:light-dark(#ffffff,#161c31);--ok:light-dark(#1f7a4d,#5fc48f)}}
+:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
+*{{box-sizing:border-box;min-width:0}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}}
+h1,h2,h3{{font-family:Archivo,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}}h1{{font-size:clamp(32px,4.6vw,50px)}}h2{{font-size:clamp(24px,3.2vw,34px)}}h3{{font-size:19px}}
+p,li{{max-width:76ch}}a{{color:var(--mad)}}.band{{padding:clamp(26px,4vw,54px) max(5vw,16px)}}.wrap{{max-width:1240px;margin:0 auto}}.alt{{background:color-mix(in srgb,var(--ind) 6%,var(--bg))}}
+.fig{{background:#fff;border-radius:8px;padding:10px;border:1px solid var(--line)}}.fig svg{{width:100%;height:auto;display:block}}
+.cl{{list-style:none;padding:0;margin:8px 0}}.cl li{{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}}.cl li.done span{{color:var(--mut);text-decoration:line-through}}
+input[type=checkbox]{{width:22px;height:22px;flex:none;accent-color:var(--ok);cursor:pointer;margin:1px 0 0}}input:focus-visible,a:focus-visible{{outline:3px solid var(--mad);outline-offset:2px}}
+.note{{font-size:14px;color:var(--mut)}}.warn{{border-left:4px solid var(--mad);padding:8px 12px;background:color-mix(in srgb,var(--mad) 9%,transparent);margin:12px 0}}
+@media (prefers-reduced-motion:reduce){{*,*::before,*::after{{animation:none!important;transition:none!important}}}}
+html{{scroll-padding-top:64px}}
+</style></head><body>
+<style>
+.hero{{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:30px;align-items:start}}@media(max-width:900px){{.hero{{grid-template-columns:minmax(0,1fr)}}}}
+.road{{counter-reset:s;display:grid;gap:8px}}.road a{{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);text-decoration:none}}
+.road a:hover{{border-color:var(--ok)}}.road b{{font-family:Archivo,sans-serif;font-size:17px}}.road .k{{width:40px;height:40px;border-radius:50%;background:var(--ind);color:#fff;display:grid;place-items:center;font-family:Archivo,sans-serif;font-size:18px}}.road .k.t2{{background:#b8322a}}.road small{{color:var(--mut);font-size:13.5px;white-space:nowrap}}.road span{{display:block;color:var(--mut);font-size:14.5px}}
+</style>
+<header class="band"><div class="wrap hero"><div>
+<h1>Start here: what to do first, part by part</h1>
+<p>Before any wire goes on the board, every part gets checked on the table with the meter. Then the laptop, then the meter addresses, then mounting, then the wiring modules on the build-day page. Follow the nine steps in order.</p>
+<div class="warn"><b>No mains until step 9.</b> Steps 1–8 are done with the panel plug out of the wall. The only exceptions are the socket tester (step 2) and setting the meter addresses (step 4), both with the supervisor.</div>
+<p>Wiring detail is on the build-day page: <a href="GridSetu_build_day.html">GridSetu_build_day.html</a> (keep both files in the same folder).</p>
+<div id="prog" style="font-weight:600;margin-top:10px"></div><div style="height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px"><div id="pbar" style="height:100%;width:0;background:var(--ok)"></div></div>
+</div><nav class="road" aria-label="Nine steps">""")
+for i, (a, b, tm) in enumerate(ORDER):
+    href = "#check" if i == 1 else ("#order" if i != 0 else "#sort")
+    o(f'<a href="{href if i < 2 else "#s" + str(i + 1)}"><span class="k{" t2" if i >= 7 else ""}">{i+1}</span><div><b>{E(a)}</b><span>{E(b)}</span></div><small>{E(tm)}</small></a>')
+o('</nav></div></header>')
+
+# sort
+o('<section class="band alt" id="sort"><div class="wrap"><h2>1 · Sort the parts into three trays</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">')
+trays = [("Low voltage tray", ["ESP32 + USB cable", "Relay board", "3 PZEM meters", "5 V adapter", "3 buttons", "3 diodes, 4.7 kΩ resistor", "Perfboard + screw terminals", "40 Dupont jumpers", "Standoffs, M3 screws, nuts"]),
+         ("Mains tray", ["MCB, RCCB, E-stop + box", "36 grey + 2 PE DIN blocks, 7 link bars", "End plates, end stops, earth bar, 2 DIN rails", "8 lamp holders (1 on a cord), 8 lamps", "3 sockets, 2 plugs, 2 m cord", "Wire brown, blue, green-yellow", "Ferrules, markers, red sleeves, cable ties"]),
+         ("Tools tray", ["Multimeter (with fresh battery)", "Socket tester, two-pole voltage tester", "Screwdrivers, stripper, ferrule crimper", "Soldering iron + solder", "Tape, labels, red tape, marker"])]
+for k, (name, items) in enumerate(trays):
+    o(f'<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px"><h3 style="margin-top:0">{E(name)}</h3><ul class="cl">' + "".join(ck(f"tray{k}-{j}", E(s)) for j, s in enumerate(items)) + '</ul></div>')
+o('</div></div></section>')
+
+# component cards
+o("""<style>.cc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}@media(max-width:900px){.cc{grid-template-columns:minmax(0,1fr)}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tags span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,var(--ind) 10%,transparent)}.tags .sE{background:#1f5fbf;color:#fff}.tags .sM{background:#8a4b17;color:#fff}.tags .sB{background:#55607a;color:#fff}
+.cc h4{margin:12px 0 2px;font-family:Archivo,sans-serif;font-size:15px;color:var(--mut)}.jump{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.jump a{font-size:14px;font-weight:600;padding:6px 12px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);background:var(--card)}</style>""")
+o('<section class="band" id="check"><div class="wrap"><h2>2 · Check every part on the table</h2><p>One card per part. Do the checks in the order shown; the socket tester first because it decides which lab socket you use.</p><div class="jump">' +
+  "".join(f'<a href="#c-{k}">{E(n.split(" (")[0])}</a>' for k, n, *_ in C) + '</div>')
+for k, name, shop, fn, checks, prep, where, mod in C:
+    cls = {"Electronics": "sE", "Electrical": "sM", "Borrow": "sB"}[shop]
+    pic = f'<div class="fig">{fn()}</div>' if fn else '<div class="fig" style="display:grid;place-items:center;min-height:160px;color:#333;font-weight:600">Strip 8 mm → ferrule → crimp → tug</div>'
+    o(f'<div class="cc" id="c-{k}"><div>{pic}</div><div><h3 style="margin-top:0">{E(name)}</h3>'
+      f'<div class="tags"><span class="{cls}">{E(shop)} shop</span><span>Goes to: {E(where)}</span><span>Wired in: {E(mod)}</span></div>'
+      '<h4>Check now</h4><ul class="cl">' + "".join(ck(f"chk-{k}-{i}", s) for i, s in enumerate(checks)) + '</ul>'
+      '<h4>Prepare</h4><ul class="cl">' + "".join(ck(f"prep-{k}-{i}", s) for i, s in enumerate(prep)) + '</ul></div></div>')
+o('</div></section>')
+
+# steps 3-9
+steps = [
+ (3, "Laptop and ESP32", ["Arduino IDE 2: add the board URL https://espressif.github.io/arduino-esp32/package_esp32_index.json, install <b>esp32 by Espressif Systems</b>.",
+     "Libraries: <b>PubSubClient</b>, <b>ArduinoJson</b> 7.x, <b>PZEM004Tv30</b>.",
+     "Laptop: <code>pip install -e .</code>, start mosquitto, <code>python -m gridsetu.bench.keys</code>, copy the two key lines into secrets.h with the Wi-Fi name, password and the laptop's IP.",
+     "Upload the firmware (board: ESP32 Dev Module). Serial monitor 115200: <b>GridSetu edge ready</b>.",
+     "Rehearsal with no hardware: <code>python -m gridsetu.bench.run --device fake --fast</code> finishes with no errors."], False),
+ (4, "Meter addresses (with the supervisor)", ["One PZEM at a time on the ESP32 (5V pin → 3V3, GND, TX → GPIO 16, RX → GPIO 17), its mains screws on the lab's protected test lead.",
+     "Upload the address sketch from the build-day page (Prep) with NEW_ADDR = 0x01, check the serial monitor, label the meter M1. Repeat 0x02 → M2, 0x03 → M3."], False),
+ (5, "Mount everything", ["Follow the board layout on the build-day page: low-voltage zone top left, rails, strips with link bars, standoffs, red box.",
+     "Label every part (K1, M1, X2 …) before the first wire."], False),
+ (6, "Tier 1 wiring: modules 1, 2, 3", ["Build-day page, modules 1–3. Tick Fitted and Checked for each wire, do each module's test before the next."], False),
+ (7, "Tier 1 tests", ["Build-day page, Tier 1 finish line: fail-safe within 5 s, 7 of 7 attacks rejected, button override logged. Film them."], False),
+ (8, "Tier 2 wiring: modules 4–9", ["Isolation tick at the start of every module. Check B6 before each meter's mains wires."], True),
+ (9, "Dead checks, power-on, runs", ["Supervisor present. Dead checks, then power-on step by step (socket tester, RCCB test, E-stop latch test …), calibrate, then the measured runs."], True),
+]
+o('<section class="band alt" id="order"><div class="wrap"><h2>Then, in this order</h2>')
+for n, title, items, mains in steps:
+    o(f'<div class="cc" id="s{n}" style="grid-template-columns:minmax(0,1fr)"><div><h3 style="margin-top:0"><span class="{"t2" if mains else ""}" style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:{"#b8322a" if mains else "var(--ind)"};color:#fff;margin-right:8px">{n}</span>{E(title)}</h3>'
+      '<ul class="cl">' + "".join(ck(f"step{n}-{i}", s) for i, s in enumerate(items)) + '</ul>' +
+      (f'<p><a href="GridSetu_build_day.html">Open the build-day page →</a></p>' if n >= 4 else '') + '</div></div>')
+o('<p class="note">Labels for videos: Tier 1 = REAL ESP32 AND RELAYS, NO MAINS LOAD. Tier 2 runs = MEASURED, BENCH SCALE 1:1000.</p></div></section>')
+
+o("""<script>{
+const K='gridsetu-start-here-v1';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const boxes=[...document.querySelectorAll('input[type=checkbox]')];
+const mark=b=>{const r=b.closest('li');if(r)r.classList.toggle('done',b.checked)};
+const prog=()=>{const n=boxes.filter(b=>b.checked).length,t=boxes.length;document.getElementById('prog').textContent=n+' of '+t+' ticks done';document.getElementById('pbar').style.width=Math.round(n/t*100)+'%'};
+boxes.forEach(b=>{if(st[b.id])b.checked=true;mark(b);b.addEventListener('change',()=>{st[b.id]=b.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}mark(b);prog()})});prog();
+}</script></body></html>""")
+(HERE / "start_here.html").write_text("".join(out))
+print("start_here.html written,", "".join(out).count('type="checkbox"'), "checkboxes")
