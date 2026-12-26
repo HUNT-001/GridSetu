@@ -46,6 +46,9 @@ static const uint8_t LED_PIN = 2;
 #endif
 static const uint8_t PZEM_RX = 40, PZEM_TX = 41;
 enum { R1 = 0, R2, R3, R4, R5, R6, R7, R8 };
+// All types are declared here, before the first function, because the Arduino IDE inserts its own
+// function prototypes just above the first function in the sketch.
+enum Mode { IDLE, RUN_GRIDSETU, RUN_BASELINE, RUN_FAILSAFE, RUN_ISLAND, CALIBRATING };
 static const uint8_t GROUP_RELAY[3] = {R4, R5, R6};
 
 // ---------------- bench constants (same values as the laptop controller) ----------------
@@ -93,7 +96,6 @@ bool supplyLatched = false, m1Seen = false; uint8_t m1Miss = 0;
 uint32_t overrideUntil[3] = {0, 0, 0};
 
 // ---------------- run state ----------------
-enum Mode { IDLE, RUN_GRIDSETU, RUN_BASELINE, RUN_FAILSAFE, RUN_ISLAND, CALIBRATING };
 Mode mode = IDLE;
 uint32_t runStartMs = 0; float runDurS = 0;
 bool controllerStopped = false, safeMode = false, promptedB1 = false;
@@ -143,7 +145,7 @@ static bool running() { return mode == RUN_GRIDSETU || mode == RUN_BASELINE || m
 
 static bool controllerActs() { return (mode == RUN_GRIDSETU || mode == RUN_FAILSAFE || mode == RUN_ISLAND) && !controllerStopped && !safeMode; }
 
-static void event(const char *fmt, float a = NAN, float b = NAN) {
+static void event(const char *fmt, float a, float b) {
   char clk[6]; simClock(running() ? runT() : 0, clk);
   Serial.printf("E,%.1f,%s,", running() ? runT() : millis() / 1000.0f, clk);
   Serial.printf(fmt, a, b);
@@ -172,7 +174,7 @@ static void safeIdle() {
 static void latchSupplyLoss() {
   supplyLatched = true;
   allRelaysOff();
-  event("supply_lost: E-stop, MCB, RCCB or coil supply opened. All relays latched OFF. Type r to re-arm.");
+  event("supply_lost: E-stop, MCB, RCCB or coil supply opened. All relays latched OFF. Type r to re-arm.", NAN, NAN);
 }
 
 static void readMeters(bool all) {
@@ -191,7 +193,7 @@ static void readMeters(bool all) {
     event("relief: M1 at %.1f W, reached %.0f ms after the DISCOM call", p1, ms);
     markArmed = false;
   } else if (markArmed && millis() - markStartMs > 10000) {
-    event("relief_timeout: M1 did not reach the call target within 10 s");
+    event("relief_timeout: M1 did not reach the call target within 10 s", NAN, NAN);
     markArmed = false;
   }
 }
@@ -204,7 +206,7 @@ static void protection() {
     if (ms >= tripUntilMs) {
       tripped = false;
       if (!(mode == RUN_ISLAND && runT() >= 20 && runT() < 40)) { setRelay(R1, true); setRelay(R2, true); }
-      event("breaker_reclose: R1 + R2 closed after 60 s");
+      event("breaker_reclose: R1 + R2 closed after 60 s", NAN, NAN);
     }
     return;
   }
@@ -229,7 +231,7 @@ static void watchdog() {
     for (int r = R3; r <= R6; ++r) setRelay(r, true);
     batteryOn = false;
     for (int g = 0; g < 3; ++g) paused[g] = false;
-    event("watchdog_safe: controller silent for 5 s. All homes on, L9 back on the grid.");
+    event("watchdog_safe: controller silent for 5 s. All homes on, L9 back on the grid.", NAN, NAN);
   }
 }
 
@@ -243,7 +245,7 @@ static void buttons() {
       paused[b] = false;
       setRelay(GROUP_RELAY[b], true);
       overridesPressed++;
-      event("button: B%.0f pressed. Group on for 60 s; pause commands for it are refused.", (float)(b + 1));
+      event("button: B%.0f pressed. Group on for 60 s; pause commands for it are refused.", (float)(b + 1), NAN);
     }
   }
 }
@@ -260,8 +262,8 @@ static void harness(float t) {
     setRelay(R7, false); setRelay(R8, false);
     bool lost = t >= 20 && t < 40;
     static bool wasLost = false;
-    if (lost && !wasLost) { setRelay(R1, false); setRelay(R2, false); event("grid_lost: R1 + R2 opened by the test (feeder dead). L8 stays on its own supply."); }
-    if (!lost && wasLost && !tripped) { setRelay(R1, true); setRelay(R2, true); event("grid_back: R1 + R2 closed"); }
+    if (lost && !wasLost) { setRelay(R1, false); setRelay(R2, false); event("grid_lost: R1 + R2 opened by the test (feeder dead). L8 stays on its own supply.", NAN, NAN); }
+    if (!lost && wasLost && !tripped) { setRelay(R1, true); setRelay(R2, true); event("grid_back: R1 + R2 closed", NAN, NAN); }
     wasLost = lost;
   }
 }
@@ -294,7 +296,7 @@ static float updateSoc(float dtS) {
     if (socWh <= floorWh()) {                 // never dig into the 2-hour critical reserve
       socWh = floorWh();                      // hand L9 back to the grid at the reserve, not below it
       batteryOn = false; reserveBlocks++;
-      event("reserve_reached: virtual battery at %.1f Wh. L9 back on the grid.", socWh);
+      event("reserve_reached: virtual battery at %.1f Wh. L9 back on the grid.", socWh, NAN);
     }
     return 0;
   }
@@ -432,7 +434,7 @@ static bool discomCall(int k, float t, float net) {
   callDone[k] = true; callIdx = k;
   callReq[k] = CALLS[k].reduceW;
   if (!(mode == RUN_GRIDSETU) || !controllerActs()) {
-    event("discom_call: %.0f W requested; declined (no coordination in this mode)", CALLS[k].reduceW);
+    event("discom_call: %.0f W requested; declined (no coordination in this mode)", CALLS[k].reduceW, NAN);
     return false;
   }
   float offer = offerW();
@@ -488,7 +490,7 @@ static void resetRunState() {
   lastCharge = 0; lastNet = NAN; settleUntilMs = 0;
 }
 
-static const char *modeName(Mode m) {
+static const char *modeName(int m) {
   switch (m) {
     case RUN_GRIDSETU: return "gridsetu"; case RUN_BASELINE: return "baseline";
     case RUN_FAILSAFE: return "failsafe"; case RUN_ISLAND: return "island";
@@ -499,14 +501,14 @@ static const char *modeName(Mode m) {
 static void rearm() {
   if (!supplyLatched) return;
   supplyLatched = false; m1Miss = 0; tripped = false; overSinceMs = 0;
-  event("re-armed: deliberate restart after a supply loss");
+  event("re-armed: deliberate restart after a supply loss", NAN, NAN);
 }
 
-static void startRun(Mode m) {
+static void startRun(int m) {
   if (running() || mode == CALIBRATING) { Serial.println("A run is already going. Type x to stop it first."); return; }
   rearm();
   resetRunState();
-  mode = m;
+  mode = (Mode)m;
   runDurS = (m == RUN_GRIDSETU || m == RUN_BASELINE) ? RUN_S : 60.0f;
   tripped = false; overSinceMs = 0;
   safeIdle();
@@ -563,7 +565,7 @@ static void runStep() {
   harness(t);
   if (mode == RUN_FAILSAFE && !controllerStopped && t >= 20) {
     controllerStopped = true;
-    event("controller_stopped: the decision logic stops on purpose (fail-safe test). Watch the edge restore the homes.");
+    event("controller_stopped: the decision logic stops on purpose (fail-safe test). Watch the edge restore the homes.", NAN, NAN);
   }
   bool promptRun = (mode == RUN_GRIDSETU && t >= PROMPT_B1_T) || (mode == RUN_FAILSAFE && t >= 40);
   if (promptRun && !promptedB1) { promptedB1 = true; Serial.println("\n>>> PRESS BUTTON B1 NOW (household override) <<<\n"); }
