@@ -170,16 +170,15 @@ Press **Ctrl K** (or **/**) to open a chat panel docked beside the dashboard. It
 - **To test a change:** "What if the battery were 400 kWh?" runs the simulator and compares the result against the reference.
 - **For a written note:** "Draft a note for the DISCOM about Thursday evening."
 
-It works with four interchangeable backends, tried in this order:
+It works with three interchangeable backends, tried in this order:
 
 | Backend | When it is used | What you need |
 |---|---|---|
-| **Claude** (Anthropic Messages API, tool use, streaming, prompt caching) | `ANTHROPIC_API_KEY` is set | An API key. Model via `GRIDSETU_MODEL` (default `claude-sonnet-5`) |
 | **OpenAI-compatible** (any chat API with tool calling) | `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or `OPENAI_API_KEY` is set, or `GRIDSETU_LLM_BASE_URL` points at a server such as vLLM or LM Studio | A key; Groq, Gemini and OpenRouter have free tiers. Model via `GRIDSETU_LLM_MODEL` |
 | **Ollama** (local model with tool calling) | No key, and Ollama is running | `ollama pull qwen2.5:7b-instruct`. Model via `GRIDSETU_OLLAMA_MODEL` |
 | **Offline** (rule-based, no model) | None of the above | Nothing. It understands a fixed set of questions |
 
-Put keys in a `.env` file in the project folder; [`.env.example`](.env.example) lists every setting. Force a backend with `GRIDSETU_COPILOT=claude|openai|ollama|offline`. Whichever backend runs, every figure in an answer comes from a tool call. The model never computes or estimates numbers itself.
+Put keys in a `.env` file in the project folder; [`.env.example`](.env.example) lists every setting. Force a backend with `GRIDSETU_COPILOT=openai|ollama|offline`. Whichever backend runs, every figure in an answer comes from a tool call. The model never computes or estimates numbers itself.
 
 ### Live telemetry replay
 
@@ -373,7 +372,7 @@ sequenceDiagram
     participant O as Operator
     participant P as Copilot panel
     participant A as FastAPI /copilot/chat
-    participant M as Claude / Ollama / offline
+    participant M as LLM / Ollama / offline
     participant T as Tools
     participant S as Run cache + simulator
 
@@ -853,7 +852,7 @@ The first start simulates the reference scenario (3 seeds, plus the 20-feeder fl
 |---|---|
 | `python -m gridsetu serve` | API plus built dashboard on port 8000 |
 | `python -m gridsetu run --seeds 3` | Batch study: charts, CSVs and `outputs/summary.txt` |
-| `pytest -q` | 116 tests: physics and safety invariants, unit commitment, the fleet and the map, copilot tools, the Claude and OpenAI-compatible tool loops, offline answers and replay |
+| `pytest -q` | 190 tests: physics and safety invariants, unit commitment, the fleet and the map, copilot tools, the Claude and OpenAI-compatible tool loops, offline answers and replay |
 | `python -m gridsetu calibrate --seeds 30` | Checks every published reserve confidence against the outcome (about 14 minutes on 2 cores) |
 | `python -m gridsetu numbers --check README.md` | Rebuilds `outputs/numbers.json` and fails if the README quotes a figure that no longer matches |
 | `bash scripts/reproduce.sh` | Re-runs the full study and fails if any committed result changes by more than one part in a billion (install `requirements-lock.txt` first) |
