@@ -837,6 +837,14 @@ GridSetu one household group pauses instead (0 trips, 0 fairness violations). St
 puts every home back on; cut the grid or press the E-stop and the clinic lamp stays on. Every case, photographed
 with the dashboard at the same moment: [hardware/bench_final](hardware/bench_final/README.md).
 
+**Circuit, as built.** Every wire is drawn from the checked wire list (84 wires, each once; R3 is a spare relay).
+
+![Power circuit, 230 V, as built](hardware/bench_final/wiring/power_circuit.png)
+
+![Low-voltage circuit: ESP32-S3, relay board, buttons, meter bus](hardware/bench_final/wiring/low_voltage_circuit.png)
+
+Full-size drawings: [power circuit](hardware/bench_final/wiring/power_circuit.svg) · [low voltage](hardware/bench_final/wiring/low_voltage_circuit.svg).
+
 ## Run it locally
 
 **Live demo:** [gridsetu-live.netlify.app](https://gridsetu-live.netlify.app/) is a static snapshot of the dashboard with the reference runs. In the scenario lab, visitors can switch between 96 pre-run settings (battery, transformer, solar, plant breakdown, lost messages; `python -m gridsetu whatif`). The free-form lab and the copilot need the API.
