@@ -246,7 +246,7 @@
  },
  {
   "id": "E02",
-  "from": "UPS output cord P2, PE core",
+  "from": "P2 cord from the lab UPS socket, PE core",
   "to": "X4 PE, lower screw",
   "kind": "1.5 mm\u00b2 green-yellow",
   "cond": null
@@ -255,20 +255,6 @@
   "id": "E03",
   "from": "X1 PE, lower screw",
   "to": "earth bar PE, screw 1 (X1)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E04",
-  "from": "S1 \u00b7 UPS input socket, PE screw",
-  "to": "earth bar PE, screw 2 (S1)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E05",
-  "from": "S3 \u00b7 group 3 socket, PE screw",
-  "to": "earth bar PE, screw 3 (S3)",
   "kind": "1.5 mm\u00b2 green-yellow",
   "cond": null
  },
@@ -287,29 +273,15 @@
   "cond": null
  },
  {
-  "id": "E08",
-  "from": "DIN rail earth clamp",
-  "to": "earth bar PE, screw 6 (DIN rail)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
-  "id": "E09",
-  "from": "lamp shelf earth screw",
-  "to": "earth bar PE, screw 7 (lamp shelf)",
-  "kind": "1.5 mm\u00b2 green-yellow",
-  "cond": null
- },
- {
   "id": "U01",
-  "from": "UPS output cord P2, L core",
+  "from": "P2 cord from the lab UPS socket, L core",
   "to": "X4 L1, lower screw",
   "kind": "1.0 mm\u00b2 brown, red sleeve",
   "cond": null
  },
  {
   "id": "U02",
-  "from": "UPS output cord P2, N core",
+  "from": "P2 cord from the lab UPS socket, N core",
   "to": "X4 N1, lower screw",
   "kind": "1.0 mm\u00b2 blue, red sleeve",
   "cond": null
@@ -604,13 +576,13 @@
  {
   "id": "W38",
   "from": "relay board K1, relay R6, NO screw",
-  "to": "S3 \u00b7 group 3 socket, L screw",
+  "to": "lamp L7 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
   "id": "W39",
-  "from": "S3 \u00b7 group 3 socket, N screw",
+  "from": "lamp L7 holder, N screw",
   "to": "X2 N10, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null
@@ -625,13 +597,13 @@
  {
   "id": "W41",
   "from": "relay board K1, relay R3, NO screw",
-  "to": "S1 \u00b7 UPS input socket, L screw",
+  "to": "lamp L9 holder, L screw",
   "kind": "1.0 mm\u00b2 brown",
   "cond": null
  },
  {
   "id": "W42",
-  "from": "S1 \u00b7 UPS input socket, N screw",
+  "from": "lamp L9 holder, N screw",
   "to": "X2 N11, lower screw",
   "kind": "1.0 mm\u00b2 blue",
   "cond": null

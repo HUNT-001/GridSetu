@@ -2006,13 +2006,13 @@
 {
 "id": "W38",
 "a": "K1.R6.NO",
-"b": "S3.L",
+"b": "L7.L",
 "kind": "L",
 "cond": null,
 "module": "7",
 "ct": null,
 "from": "relay board K1, relay R6, NO screw",
-"to": "S3 \u00b7 group 3 socket, L screw",
+"to": "lamp L7 holder, L screw",
 "pts": [
 [
 611.0,
@@ -2034,21 +2034,21 @@
 },
 {
 "id": "W39",
-"a": "S3.N",
+"a": "L7.N",
 "b": "X2.N10b",
 "kind": "N",
 "cond": null,
 "module": "7",
 "ct": null,
-"from": "S3 \u00b7 group 3 socket, N screw",
+"from": "lamp L7 holder, N screw",
 "to": "X2 N10, lower screw",
 "pts": [
 [
-2385.0,
+2375.0,
 930.0
 ],
 [
-2385.0,
+2375.0,
 1224.0
 ],
 [
@@ -2093,13 +2093,13 @@
 {
 "id": "W41",
 "a": "K1.R3.NO",
-"b": "S1.L",
+"b": "L9.L",
 "kind": "L",
 "cond": null,
 "module": "8",
 "ct": null,
 "from": "relay board K1, relay R3, NO screw",
-"to": "S1 \u00b7 UPS input socket, L screw",
+"to": "lamp L9 holder, L screw",
 "pts": [
 [
 437.0,
@@ -2121,21 +2121,21 @@
 },
 {
 "id": "W42",
-"a": "S1.N",
+"a": "L9.N",
 "b": "X2.N11b",
 "kind": "N",
 "cond": null,
 "module": "8",
 "ct": null,
-"from": "S1 \u00b7 UPS input socket, N screw",
+"from": "lamp L9 holder, N screw",
 "to": "X2 N11, lower screw",
 "pts": [
 [
-2295.0,
+2285.0,
 1300.0
 ],
 [
-2295.0,
+2285.0,
 1234.0
 ],
 [
@@ -2156,7 +2156,7 @@
 "cond": null,
 "module": "8",
 "ct": null,
-"from": "UPS output cord P2, L core",
+"from": "P2 cord from the lab UPS socket, L core",
 "to": "X4 L1, lower screw",
 "pts": [
 [
@@ -2177,7 +2177,7 @@
 "cond": null,
 "module": "8",
 "ct": null,
-"from": "UPS output cord P2, N core",
+"from": "P2 cord from the lab UPS socket, N core",
 "to": "X4 N1, lower screw",
 "pts": [
 [
@@ -2198,7 +2198,7 @@
 "cond": null,
 "module": "8",
 "ct": null,
-"from": "UPS output cord P2, PE core",
+"from": "P2 cord from the lab UPS socket, PE core",
 "to": "X4 PE, lower screw",
 "pts": [
 [
@@ -2365,64 +2365,6 @@
 ]
 },
 {
-"id": "E04",
-"a": "S1.PE",
-"b": "PE.2",
-"kind": "PE",
-"cond": null,
-"module": "9",
-"ct": null,
-"from": "S1 \u00b7 UPS input socket, PE screw",
-"to": "earth bar PE, screw 2 (S1)",
-"pts": [
-[
-2335.0,
-1300.0
-],
-[
-2335.0,
-1004.0
-],
-[
-1945.0,
-1004.0
-],
-[
-1945.0,
-1311.0
-]
-]
-},
-{
-"id": "E05",
-"a": "S3.PE",
-"b": "PE.3",
-"kind": "PE",
-"cond": null,
-"module": "9",
-"ct": null,
-"from": "S3 \u00b7 group 3 socket, PE screw",
-"to": "earth bar PE, screw 3 (S3)",
-"pts": [
-[
-2425.0,
-930.0
-],
-[
-2425.0,
-1044.0
-],
-[
-1985.0,
-1044.0
-],
-[
-1985.0,
-1311.0
-]
-]
-},
-{
 "id": "E06",
 "a": "S4.PE",
 "b": "PE.4",
@@ -2484,64 +2426,6 @@
 ],
 [
 2065.0,
-1311.0
-]
-]
-},
-{
-"id": "E08",
-"a": "DIN.E",
-"b": "PE.6",
-"kind": "PE",
-"cond": null,
-"module": "9",
-"ct": null,
-"from": "DIN rail earth clamp",
-"to": "earth bar PE, screw 6 (DIN rail)",
-"pts": [
-[
-2550.0,
-930.0
-],
-[
-2550.0,
-1064.0
-],
-[
-2105.0,
-1064.0
-],
-[
-2105.0,
-1311.0
-]
-]
-},
-{
-"id": "E09",
-"a": "SHELF.E",
-"b": "PE.7",
-"kind": "PE",
-"cond": null,
-"module": "9",
-"ct": null,
-"from": "lamp shelf earth screw",
-"to": "earth bar PE, screw 7 (lamp shelf)",
-"pts": [
-[
-2712.0,
-930.0
-],
-[
-2712.0,
-1074.0
-],
-[
-2145.0,
-1074.0
-],
-[
-2145.0,
 1311.0
 ]
 ]

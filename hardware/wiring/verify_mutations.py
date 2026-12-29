@@ -10,15 +10,15 @@ def by(a_, b_, **ch):
     return lambda w: w.update(**ch) if (w["a"], w["b"]) == (a_, b_) else None
 muts = [
  ("neutral relay output to the L bar (L-N short)", by("K1.R2.NO", "X2.N1b", b="X2.L1b")),
- ("UPS lamp neutral to grid neutral (back-feed)", by("L8.N", "X4.N1t", b="X2.N3b")),
+ ("critical lamp L8 neutral to grid neutral (back-feed)", by("L8.N", "X4.N1t", b="X2.N3b")),
  ("lamp N to earth bar", by("L1.N", "X2.N3b", b="PE.8")),
  ("group feed bypasses M3's ring", by("X3.L3b", "K1.R4.COM", a="X2.L3b")),
  ("L3 wired to R8 output", by("K1.R7.NO", "L3.L", a="K1.R8.NO")),
- ("socket S3 earth missing", by("S3.PE", "PE.3", b="S3.PE")),
+ ("socket S4 earth missing", by("S4.PE", "PE.4", b="S4.PE")),
  ("relay IN3 on wrong GPIO", by("K1.IN3", "U1.G6", b="U1.G8")),
  ("PZEM 3V3 jumper to mains bus", by("M1.5V", "X5.M1_5V", a="X2.L4t")),
  ("E-stop bypassed", by("S0.12", "X0.L1t", a="Q1.2")),
- ("UPS input before breaker relays", by("X2.L8b", "K1.R3.COM", a="X0.L1b")),
+ ("L9 feed before breaker relays", by("X2.L8b", "K1.R3.COM", a="X0.L1b")),
  ("blue wire used for L", by("X2.L3b", "L1.L", kind="N")),
  ("lamp L1 fed before M1's ring", by("X2.L3b", "L1.L", a="K1.R1.NO")),
 ]

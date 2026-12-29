@@ -72,12 +72,12 @@ def lamp_svg():
 
 
 def ups_svg():
-    b = r(30, 20, 120, 130, "#222", rx=8) + t(90, 60, "UPS", 16, True, "middle", "#fff") + f'<circle cx="90" cy="100" r="12" fill="#3b82f6"/>' + t(90, 135, "power", 10, False, "middle", "#ccc")
-    b += t(170, 40, "Look at the back:", 11.5, True)
-    b += r(170, 52, 60, 40, "#fff", "#555", 4) + t(200, 108, "Indian 3-pin", 10.5, False, "middle") + f'<circle cx="200" cy="62" r="4" fill="#333"/><circle cx="186" cy="82" r="3" fill="#333"/><circle cx="214" cy="82" r="3" fill="#333"/>'
-    b += r(250, 52, 60, 40, "#fff", "#555", 4) + t(280, 108, "IEC C13", 10.5, False, "middle") + r(262, 62, 36, 20, "#ddd", "#333", 3)
-    b += t(170, 132, "→ buy P2 to match", 11, True)
-    return svg(330, 160, b, "UPS: check whether its outlets are Indian 3-pin or IEC C13")
+    b = r(30, 20, 120, 120, "#fdf3f2", "#b42318", 8) + t(90, 46, "Lab UPS socket", 11.5, True, "middle", "#b42318")
+    b += f'<circle cx="90" cy="82" r="6" fill="#333"/><circle cx="72" cy="112" r="5" fill="#333"/><circle cx="108" cy="112" r="5" fill="#333"/>'
+    b += r(160, 30, 22, 36, "#fff", "#555", 3) + t(171, 82, "switch", 10, False, "middle")
+    b += t(200, 50, "P2: Indian 6 A", 11.5, True) + t(200, 68, "3-pin plug", 11.5, True)
+    b += t(200, 98, "Switch OFF + P2 out", 11, False) + t(200, 114, "= isolated", 11, False)
+    return svg(330, 160, b, "Lab UPS socket with its plate switch; P2 is an Indian 6 A 3-pin plug")
 
 
 def tester_svg():
@@ -90,7 +90,7 @@ def tester_svg():
 
 PREFIX = {"esp": ["U1"], "g1": ["G1"], "relay": ["K1"], "pzem": ["M1", "M2", "M3"], "btn": ["B1", "B2", "B3"],
           "x5": ["X5"], "mcb": ["F1", "Q1"], "estop": ["S0"], "din": ["X1", "X0", "X2", "X3", "X4", "PE", "DIN"],
-          "lamps": ["L1", "L2", "L3", "L4", "L5", "L6", "L8", "SHELF"], "sock": ["S1", "S3", "S4", "CORD", "P2"]}
+          "lamps": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"], "sock": ["S4", "CORD", "P2"]}
 
 
 def conn_table(key):
@@ -157,14 +157,14 @@ C = [
    "Diode mode on each diode, in place: 0.15–0.45 V towards the TX terminal, OL the other way.",
    "Continuity: every terminal reaches only its own trace; GND and BGND beep to each other."],
   ["Screw terminals in a row along one edge, labelled as in the drawing, so each jumper lands without crossing."], "Low-voltage zone, beside the ESP32", "Built in module 2, wired in modules 2–3"),
- ("sock", "Sockets S1, S3, S4, supply cord and P2", "Electrical", None, [
+ ("sock", "Socket S4, supply cord and P2", "Electrical", None, [
    "Open each socket's back: find the L, N and E (earth) letters next to the screws.",
    "Supply cord and P2: brown = L, blue = N, green-yellow = earth. Check each core end to end with continuity to the plug pin."],
-  ["Ferrules on the cord ends. Red sleeve on both P2 cores (UPS side)."], "Bottom row (sockets); cords at X1 and X4", "Modules 4, 7, 8, 9"),
+  ["Ferrules on the cord ends. Red sleeve on both P2 cores (lab UPS side)."], "Bottom row (sockets); cords at X1 and X4", "Modules 4, 7, 8, 9"),
  ("mcb", "MCB F1 and RCCB Q1", "Electrical", X.mcb_svg, [
    "Lever OFF: 1–2 and 3–4 read open. Lever ON: both under 1 Ω.",
    "RCCB: same test. Its T button only works with mains on (power-on step 2)."],
-  ["Leave both OFF. Snap onto DIN rail 1 with screws 1 and 3 on top."], "DIN rail 1", "Module 4"),
+  ["Leave both OFF. Clip onto the DIN rail (about 10 cm, screwed to the board) with screws 1 and 3 on top. The rail is not earthed: tape its ends."], "DIN rail 1", "Module 4"),
  ("estop", "E-stop S0", "Electrical", X.misc_svg, [
    "Released: 11–12 beeps. Pressed (it stays down): open. Twist: it springs back and beeps again.",
    "If it beeps only when pressed, you have the NO block: use the other block or swap it."],
@@ -172,19 +172,19 @@ C = [
  ("din", "DIN terminal blocks, link bars, end stops, earth bar", "Electrical", X.din_svg, [
    "Each block: upper and lower screw beep to each other, and not to the next block.",
    "After fitting a link bar: every position on it beeps to every other; nothing beeps across to the other bar."],
-  ["Count the strips: X1 = 3 (L, N, PE), X0 = 6, X2 = 19, X3 = 5, X4 = 5 (4 + PE). End plate on the open side, end stop on both ends of each strip."], "DIN rails 1 and 2, X4 in the red box", "Modules 4–9"),
- ("lamps", "Lamps and holders (L1–L8)", "Electrical", lamp_svg, [
+  ["Count the strips: X1 = 3 (L, N, PE), X0 = your 6-way barrier strip, X2 = 19, X3 = 5, X4 = 5 (4 + PE). End plate on the open side, end stop on both ends of each strip."], "DIN rails 1 and 2, X4 in the red box", "Modules 4–9"),
+ ("lamps", "Lamps and holders (L1–L9)", "Electrical", lamp_svg, [
    "Each lamp: reads a resistance in the range shown, never OL.",
    "Holders are plastic or Bakelite. Note which screw goes to the centre contact: that one takes L (brown)."],
   ["Lamps stay OUT of the holders until power-on step 6. Write the wattage on tape next to each holder."], "Bottom row; L8 in the red box", "Modules 6–8"),
- ("ups", "UPS", "Borrow", ups_svg, [
-   "Charge it for 8 hours, then switch on with nothing plugged in: it should run on battery when unplugged.",
-   "Look at the outlets on the back: Indian 3-pin or IEC C13. Buy the P2 plug to match."],
-  ["Stand it on the bench beside the board, near S1 and X4."], "Beside the board", "Module 8"),
+ ("ups", "Lab UPS socket and P2", "In the lab", ups_svg, [
+   "Find the lab socket on UPS backup and check it with the socket tester: correct wiring.",
+   "Switch it off: the tester goes dark. P2 (Indian 6 A 3-pin) must fit it firmly."],
+  ["Run P2 from that socket to X4 in the red box. The panel cord goes into a normal (non-UPS) socket."], "Wall, near the red box", "Module 8"),
  ("wire", "Wire, ferrules, markers", "Electrical", None, [
    "Read the print on the insulation: 1.0 mm² brown and blue, 1.5 mm² green-yellow.",
    "Try one practice ferrule: strip 8 mm, crimp, pull hard. It must not come off."],
-  ["Write or print the 91 marker numbers before the day (C01–C34, W01–W42, U01–U06, E01–E09)."], "Everywhere", "Every module"),
+  ["Write or print the 87 marker numbers before the day (C01–C34, W01–W42, U01–U06, E01–E03, E06, E07; there is no E04 or E05)."], "Everywhere", "Every module"),
 ]
 
 ORDER = [
@@ -247,7 +247,7 @@ o('</nav></div></header>')
 # sort
 o('<section class="band alt" id="sort"><div class="wrap"><h2>1 · Sort the parts into three trays</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">')
 trays = [("Low voltage tray", ["ESP32 + USB cable", "Relay board", "3 PZEM meters", "5 V adapter", "3 buttons", "3 diodes, 4.7 kΩ resistor", "Perfboard + screw terminals", "40 Dupont jumpers", "Standoffs, M3 screws, nuts"]),
-         ("Mains tray", ["MCB, RCCB, E-stop + box", "36 grey + 2 PE DIN blocks, 7 link bars", "End plates, end stops, earth bar, 2 DIN rails", "8 lamp holders (1 on a cord), 8 lamps", "3 sockets, 2 plugs, 2 m cord", "Wire brown, blue, green-yellow", "Ferrules, markers, red sleeves, cable ties"]),
+         ("Mains tray", ["MCB, RCCB, E-stop + box", "36 grey + 2 PE DIN blocks, 7 link bars", "End plates, end stops, earth bar, DIN rail", "9 lamp holders, 9 lamps (L9 = 40 W)", "1 socket (S4), 2 plugs (cord, P2), 2 m cord", "Wire brown, blue, green-yellow", "Ferrules, markers, red sleeves, cable ties"]),
          ("Tools tray", ["Multimeter (with fresh battery)", "Socket tester, two-pole voltage tester", "Screwdrivers, stripper, ferrule crimper", "Soldering iron + solder", "Tape, labels, red tape, marker"])]
 for k, (name, items) in enumerate(trays):
     o(f'<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px"><h3 style="margin-top:0">{E(name)}</h3><ul class="cl">' + "".join(ck(f"tray{k}-{j}", E(s)) for j, s in enumerate(items)) + '</ul></div>')
@@ -260,7 +260,7 @@ o("""<style>.cc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr
 o('<section class="band" id="check"><div class="wrap"><h2>2 · Check every part on the table</h2><p>One card per part. Do the checks in the order shown; the socket tester first because it decides which lab socket you use.</p><div class="jump">' +
   "".join(f'<a href="#c-{k}">{E(n.split(" (")[0])}</a>' for k, n, *_ in C) + '</div>')
 for k, name, shop, fn, checks, prep, where, mod in C:
-    cls = {"Electronics": "sE", "Electrical": "sM", "Borrow": "sB"}[shop]
+    cls = {"Electronics": "sE", "Electrical": "sM", "Borrow": "sB", "In the lab": "sB"}[shop]
     pic = f'<div class="fig">{fn()}</div>' if fn else '<div class="fig" style="display:grid;place-items:center;min-height:160px;color:#333;font-weight:600;text-align:center">L = brown · N = blue · E = green-yellow<br>Strip 8 mm → ferrule → crimp → tug</div>'
     o(f'<div class="cc" id="c-{k}"><div>{pic}</div><div><h3 style="margin-top:0">{E(name)}</h3>'
       f'<div class="tags"><span class="{cls}">{E(shop)} shop</span><span>Goes to: {E(where)}</span><span>Wired in: {E(mod)}</span></div>'
@@ -295,7 +295,7 @@ def module_block(mid):
         for w in M.WK if w["module"] == mid)
     extra = f'<h4>X5 perfboard (build first)</h4><div class="fig">{M.X5FIG.svg()}</div>' if mid == "2" else ""
     return (f'<div class="mod" id="mod{mid}"><h3><span class="mn">{mid}</span>{E(ttl)}</h3>'
-            + ('' if mid in "123" else '<div class="warn" style="margin-top:0"><b>Isolation first:</b> panel plug out, UPS off and P2 out, tested dead.</div>')
+            + ('' if mid in "123" else '<div class="warn" style="margin-top:0"><b>Isolation first:</b> panel plug out, lab UPS socket off and P2 out, tested dead.</div>')
             + '<ul>' + "".join(f"<li>{E(b.replace(' (drawing below the table)', ' (drawing above)').replace(' (page 4)', ''))}</li>" for b in before) + '</ul>'
             + extra + f'<div class="fig">{M.F[mid].svg()}</div>'
             + f'<table class="stack"><thead><tr><th>✓</th><th>Wire</th><th>From</th><th>To</th><th>Wire type</th></tr></thead><tbody>{rows}</tbody></table>'
