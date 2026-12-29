@@ -1,5 +1,9 @@
 # GridSetu bench: hardware-in-the-loop demonstrator
 
+> **As built and measured (29 Dec 2026): see [`bench_final/`](bench_final/README.md).** The bench that ran
+> the measured evenings is a standalone ESP32-S3 with a Raspberry Pi 5 dashboard, 8 lamps (24 to 100 W) and
+> the clinic lamp on the lab UPS. This page documents the earlier lab-laptop design (MQTT, signed commands).
+
 The 340 kW pilot feeder, built at **1:1000 power and 60× time**: 1 W on the bench is 1 kW on the
 feeder, and 1 bench second is 1 simulated minute. The 15:00 to 24:00 evening runs in 9 minutes.
 

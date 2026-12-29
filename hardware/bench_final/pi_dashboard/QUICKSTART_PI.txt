@@ -1,0 +1,145 @@
+GRIDSETU ON RASPBERRY PI 5: EXACT STEPS AND COMMANDS
+====================================================
+Type each command in the Pi's Terminal (black icon at the top left) and press Enter.
+Lines starting with # are explanations: do not type them.
+
+
+A. BEFORE YOU START (once)
+--------------------------
+1. SD card flashed with Raspberry Pi Imager:
+   Device: Raspberry Pi 5 / OS: Raspberry Pi OS (64-bit) / Edit settings:
+   hostname  gridsetu
+   username  (yours)      password (yours)
+   Wi-Fi     your phone hotspot (name + password), country IN
+2. Pi connected: official 27 W USB-C supply, monitor on the HDMI port next to the power socket,
+   keyboard, mouse. Turn on your phone hotspot, then power the Pi.
+3. The ESP32 already has the new firmware (gridsetu_pi_bench.ino), uploaded from your laptop.
+   Lamps as built: L1 100, L2 60 (always on), L3 40 (R7, battery stand-in), L4 60 (R8, evening),
+   L5 24 (R4), L6 24 (R5), L7 30 (R6), L8 30 W (UPS). R3 is a spare.
+   Do NOT plug the ESP32 into the Pi yet.
+
+
+B. GET THE FILES ONTO THE PI
+----------------------------
+Option 1: open this chat in Chromium on the Pi and download gridsetu_pi.zip (it goes to Downloads).
+Option 2: copy gridsetu_pi.zip to a USB stick, plug it into the Pi, then:
+
+   cp /media/$USER/*/gridsetu_pi.zip ~/Downloads/
+
+Check it is there:
+
+   ls ~/Downloads/gridsetu_pi.zip
+
+
+C. INSTALL (needs internet once, about 2 minutes)
+-------------------------------------------------
+   cd ~
+   unzip -o ~/Downloads/gridsetu_pi.zip -d ~
+   cd ~/gridsetu_pi
+   bash install.sh --kiosk
+
+# It asks for your Pi password once (for sudo). It ends with:
+#   DONE. Dashboard: http://localhost:8080 ...
+# If it says "The service did not start", run:  journalctl -u gridsetu-dashboard -n 50
+
+
+D. CONNECT THE ESP32 TO THE PI
+------------------------------
+1. Plug the ESP32's USB cable into any USB port of the Pi
+   (the same USB port on the ESP32 that you use with the laptop).
+   The relays may click once: the ESP32 restarted into its safe start. That is normal.
+2. Check the Pi sees it:
+
+   ls /dev/ttyACM* /dev/ttyUSB*
+
+# You should see /dev/ttyACM0 (or /dev/ttyUSB0).
+# "No such file" for both: use another cable (some cables only charge) or another port.
+
+3. Check the dashboard reads it (prints the live data line):
+
+   curl -s localhost:8080/api/state | head -c 400; echo
+
+# Look for "connected": true and "p1": followed by a number (the feeder watts).
+
+
+E. OPEN THE DASHBOARD
+---------------------
+On the Pi:     sudo reboot
+               # after the reboot the dashboard opens full-screen by itself
+               # (or open Chromium and go to http://localhost:8080)
+Top right must say:  ESP32: online (ttyACM0)
+Press "Calibrate lamps" once and wait about 40 s: the chip turns "calibration MEASURED"
+and test 1 in "Test results" shows PASS with every lamp's measured watts
+(expect about L3 40, L4 60, L5 24, L6 24, L7 30, L8 30, and L1+L2 about 160).
+
+
+F. OPEN IT FROM YOUR LAPTOP (to screen-record the video)
+--------------------------------------------------------
+Laptop on the SAME phone hotspot as the Pi. In the laptop's browser:
+
+   http://gridsetu.local:8080
+
+If that does not open, find the Pi's address. On the Pi:
+
+   hostname -I
+
+# It prints something like 192.168.43.57 . On the laptop open  http://192.168.43.57:8080
+
+Optional, control the Pi's terminal from the laptop (Windows PowerShell or Mac Terminal):
+
+   ssh yourusername@gridsetu.local
+
+
+G. RECORD THE 80-SECOND DEMO
+----------------------------
+1. Press "Clear results" (so only the filmed run shows).
+2. Start the phone camera on the bench and the screen recording on the laptop. Clap once.
+3. Press "80-second demo for the video".
+4. At the blue "PRESS BUTTON B1 NOW" banner (about 42 s in), press B1 on the bench.
+5. At the end (about 72 s) the banner says "PRESS THE E-STOP NOW": press it, release it,
+   wait 3 seconds, press "Re-arm" on the dashboard.
+6. All 7 tests should show PASS.
+
+
+H. MEASURED RESULTS FOR THE DECK AND THE FORM (full timing)
+-----------------------------------------------------------
+Press, one after another (each waits for the last to finish):
+   Calibrate lamps -> Baseline run (9 min) -> GridSetu run (9 min, press B1 at the prompt)
+   -> Fail-safe test (1 min) -> Grid-loss test (1 min)
+Then copy the logs to a USB stick:
+
+   cp ~/gridsetu_logs/*.log /media/$USER/*/
+
+# Or download them from "Saved run logs" at the bottom of the dashboard. Send me the
+# baseline and gridsetu logs.
+
+
+I. EVERYDAY COMMANDS
+--------------------
+   sudo systemctl restart gridsetu-dashboard     # restart the dashboard
+   sudo systemctl stop gridsetu-dashboard        # stop it (e.g. to use the Arduino Serial Monitor on the Pi)
+   sudo systemctl start gridsetu-dashboard       # start it again
+   systemctl status gridsetu-dashboard --no-pager   # is it running?
+   journalctl -u gridsetu-dashboard -f           # live messages (Ctrl+C to leave)
+   ls -lt ~/gridsetu_logs | head                 # newest run logs
+
+Leave the full-screen kiosk:  Alt+F4
+Update the dashboard after a new zip:  repeat step C (your logs and results are kept).
+
+
+J. IF SOMETHING IS WRONG
+------------------------
+ESP32: offline .............. step D.2. Close any Arduino Serial Monitor on the Pi. Then
+                                sudo systemctl restart gridsetu-dashboard
+Two USB serial devices ...... sudo systemctl edit gridsetu-dashboard
+                                type these 2 lines, save (Ctrl+O, Enter, Ctrl+X):
+                                [Service]
+                                Environment=GRIDSETU_PORT=/dev/ttyACM0
+                                then: sudo systemctl restart gridsetu-dashboard
+gridsetu.local not found .... use the number from  hostname -I  (step F)
+Laptop cannot open it ....... college Wi-Fi blocks devices from each other: use the phone hotspot
+A test shows FAIL ........... screenshot the Test results panel and send it with that run's log
+Low-voltage warning ......... use the official 27 W power supply
+
+SAFETY: the Pi stays on the low-voltage side. Never plug or unplug the ESP32 during a run.
+Connect nothing to the Pi's GPIO pins.
