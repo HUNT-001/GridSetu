@@ -824,6 +824,19 @@ flowchart LR
 
 ---
 
+## Hardware bench: built and measured
+
+The pilot feeder rebuilt at **1:1000 power** on a real panel: an ESP32-S3 switching eight lamps through eight
+relays, three PZEM-004T meters (feeder, critical load, household groups), MCB, RCCB and a latching E-stop, and a
+Raspberry Pi 5 dashboard. **MEASURED, BENCH SCALE 1:1000**; battery VIRTUAL, DISCOM calls MOCK.
+
+![Bench cases: photo above, dashboard below](hardware/bench_final/evidence/four_cases_photo_and_dashboard.jpg)
+
+Same evening on the bench: without GridSetu the breaker trips (1 trip, peak 324.7 W on a 300 W limit); with
+GridSetu one household group pauses instead (0 trips, 0 fairness violations). Stop the controller and the ESP32
+puts every home back on; cut the grid or press the E-stop and the clinic lamp stays on. Every case, photographed
+with the dashboard at the same moment: [hardware/bench_final](hardware/bench_final/README.md).
+
 ## Run it locally
 
 **Live demo:** [gridsetu-live.netlify.app](https://gridsetu-live.netlify.app/) is a static snapshot of the dashboard with the reference runs. In the scenario lab, visitors can switch between 96 pre-run settings (battery, transformer, solar, plant breakdown, lost messages; `python -m gridsetu whatif`). The free-form lab and the copilot need the API.
