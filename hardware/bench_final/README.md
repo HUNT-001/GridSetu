@@ -34,6 +34,19 @@ R3 is a spare relay with nothing connected.
 | Protection | MCB C6, RCCB 30 mA, mushroom-head E-stop (latching: loads never restart by themselves) |
 | Dashboard | Raspberry Pi 5, Flask, USB serial at 115200, kiosk screen |
 
+## Circuit, as built
+
+Drawn from the checked wire list (`wiring/wirekeys.json`): 84 wires, each drawn once; the script
+`wiring/draw_circuit.py` fails if any wire is missing or drawn twice. R3 is a spare relay (wires W40–W42
+of the earlier design are not fitted).
+
+![Power circuit, 230 V](wiring/power_circuit.png)
+
+![Low-voltage circuit](wiring/low_voltage_circuit.png)
+
+Full size: [power circuit](wiring/power_circuit.svg) · [low voltage](wiring/low_voltage_circuit.svg) ·
+[both, with notes](wiring/GridSetu_complete_circuit.html) (download and open in a browser).
+
 Limit 300 W (the 300 kW transformer), target 291 W. Measured: idle evening about 267 W,
 evening peak about 325 W, critical lamp L8 about 28 W.
 
@@ -78,6 +91,7 @@ supply cut. The firmware now rejects any reading outside 0 to 1500 W and keeps t
 | `pi_dashboard/` | Raspberry Pi 5 dashboard (`app.py`, `static/index.html`), `install.sh`, setup guide |
 | `tools/pzem_doctor/pzem_doctor.ino` | Meter check and address setting (M1/M2/M3) |
 | `evidence/` | Bench photos and one storyboard per case |
+| `wiring/` | Circuit diagrams as built (PNG, SVG, HTML), the wire list and the script that draws them |
 
 ## Run it
 
